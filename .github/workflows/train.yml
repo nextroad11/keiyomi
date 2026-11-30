@@ -5,7 +5,7 @@ on:
     - cron: "13 22 * * 0"   # 月曜 7:13（日本時間）
   push:
     branches: [main]
-    paths: ["model/train.py", "model/prod.py", "model/features.py", "model/pl.py", "model/exotic.py", ".github/workflows/train.yml"]
+    paths: ["model/train.py", "model/prod.py", "model/features.py", "model/pl.py", "model/exotic.py", "model/stage.py", ".github/workflows/train.yml"]
   workflow_dispatch:
 permissions:
   contents: write

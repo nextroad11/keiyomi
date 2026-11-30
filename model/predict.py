@@ -28,6 +28,7 @@ import exotic as X  # noqa: E402
 import features as F  # noqa: E402
 import odds_codec  # noqa: E402
 import prod  # noqa: E402
+import stage  # noqa: E402
 import notify  # noqa: E402
 from store import Store  # noqa: E402
 
@@ -140,7 +141,11 @@ def predict_race(rid, r, rows, ex_snaps, model):
         # 取消の馬を除いた並びに合わせる
         o_t = np.array([tri.get(tuple(nos[i] for i in p), 0.0) for p in P])
         o_f = np.array([trio.get(tuple(nos[i] for i in c), 0.0) for c in C])
-        probs, _ = prod.exotic_probs(sa, sm, o_t, o_f, model["BW"])
+        st = None
+        if model.get("ST") and "t2" in model["BW"]:
+            gs = gg.set_index(gg["no"].astype(int)).loc[nos]
+            st = stage.tri_probs(gs[["logp_mkt"] + prod.Z].to_numpy(float), gs["logp_mkt"].to_numpy(float), model["ST"])
+        probs, _ = prod.exotic_probs(sa, sm, o_t, o_f, model["BW"], stage=st)
         pk = prod.picks(n, probs, o_t, o_f)
         p_t, _ = probs["t"]; p_f, _ = probs["f"]
         out["ex_at"], out["ex_mins"] = ex["at"], ex["mins"]
@@ -281,13 +286,12 @@ def main():
         if "trio" in prod.BET_TYPES and p.get("trio"):
             for x, v in zip(p["trio"], prod.stakes(p["trio"], room)):
                 x["y"] = v
-        # 3連単は別枠：1点100円、1レース・1日の上限まで（確率の高い順に並んでいる）
+        # 3連単：期待値に応じた金額（3連複と同じ決め方）、1レースの上限（3,000円）と1日の残りまで
         if "tri" in prod.BET_TYPES and p.get("tri"):
             trio_now = sum(x.get("y", 0) for x in p.get("trio", []))
-            n = max(0, min(len(p["tri"]), prod.TRI_RACE_CAP // 100, (prod.TRI_DAY_CAP - tri_used) // 100, (room - trio_now) // 100))
-            for i, x in enumerate(p["tri"]):
-                if i < n:
-                    x["y"] = 100
+            for x, v in zip(p["tri"], prod.stakes(p["tri"], min(prod.TRI_RACE_CAP, prod.TRI_DAY_CAP - tri_used, room - trio_now))):
+                if v:
+                    x["y"] = v
                 else:
                     x.pop("y", None)
         # 大穴（3連単・人気薄が1着）：本番。1点100円、1レースの上限まで、1日の上限（3連複・3連単と合わせて）の残りで

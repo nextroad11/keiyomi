@@ -23,7 +23,8 @@ Z = ["z_" + c for c in F.FEATURES]
 RULES = {
     "trio": {"th": 1.0, "pmin": 0.01, "omin": 10},
     # 第8回：3連複で選んだ3頭の並びから、当たる確率の高い順に10点まで（確率≧0.5%・期待値≧1）
-    "tri": {"th": 1.0, "cap": 10, "pmin": 0.005, "from_trio": True},
+    # 第11回：着順ごとの重みのAIで、3連複と切り離して、期待値≧1・確率≧1%を確率の高い順に5点まで
+    "tri": {"th": 1.0, "cap": 5, "pmin": 0.01, "from_trio": False},
 }
 MARKS = ["◎", "○", "▲", "△", "△"]
 
@@ -94,18 +95,20 @@ def strengths(g: pd.DataFrame, W3, WM):
     return s_ai, s_mk
 
 
-def exotic_probs(s_ai, s_mk, odds_tri, odds_trio, BW):
-    """3連単・3連複の各組の確率（実オッズ＋AI＋単勝人気PLの組み合わせ）。s は馬番昇順の並び"""
+def exotic_probs(s_ai, s_mk, odds_tri, odds_trio, BW, stage=None):
+    """3連単・3連複の各組の確率（実オッズ＋AI＋単勝人気PLの組み合わせ）。s は馬番昇順の並び。
+    stage=(着順ごとの重みのAIの3連単の確率, 人気だけの同じ形の確率)：あれば3連単はこちらと BW["t2"] で作る（3連複は今のまま）"""
     n = len(s_ai)
     pt, pmt = X.pl_tri(s_ai), X.pl_tri(s_mk)
     pf, pmf = X.trio_from_tri(pt, n), X.trio_from_tri(pmt, n)
     out = {}
-    for k, o, a, m in (("t", odds_tri, pt, pmt), ("f", odds_trio, pf, pmf)):
+    tri_src = (stage[0], stage[1], BW["t2"]) if stage is not None and "t2" in BW else (pt, pmt, BW["t"])
+    for k, o, a, m, w in (("t", odds_tri, tri_src[0], tri_src[1], tri_src[2]), ("f", odds_trio, pf, pmf, BW["f"])):
         q, ok = X.market_prob(o)
         if ok.sum() == 0:
             out[k] = (None, ok)
             continue
-        out[k] = (X.blend([np.log(q + 1e-9), np.log(a + 1e-12), np.log(m + 1e-12)], BW[k], ok), ok)
+        out[k] = (X.blend([np.log(q + 1e-9), np.log(a + 1e-12), np.log(m + 1e-12)], w, ok), ok)
     return out, pt
 
 
@@ -118,9 +121,10 @@ def picks(n, probs, odds_tri, odds_trio):
         idx = np.where(okf & (ev >= r["th"]) & (pf >= r["pmin"]) & (odds_trio >= r["omin"]))[0]
         res["trio"] = [int(i) for i in idx[np.argsort(-ev[idx])]]
     pt, okt = probs["t"]
-    if pt is not None and res["trio"]:
-        r = RULES["tri"]; ev = pt * odds_tri
-        want = np.isin(M, res["trio"])
+    r = RULES["tri"]
+    if pt is not None and (res["trio"] or not r.get("from_trio", True)):
+        ev = pt * odds_tri
+        want = np.isin(M, res["trio"]) if r.get("from_trio", True) else np.ones(len(pt), bool)
         idx = np.where(okt & want & (ev >= r["th"]) & (pt >= r.get("pmin", 0)))[0]
         res["tri"] = [int(i) for i in idx[np.argsort(-pt[idx])][: r["cap"]]]
     return res

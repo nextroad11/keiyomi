@@ -22,6 +22,7 @@ import exotic as X  # noqa: E402
 import features as F  # noqa: E402
 import pl  # noqa: E402
 import prod  # noqa: E402
+import stage  # noqa: E402
 from store import Store  # noqa: E402
 
 START = "20220301"  # これより前は過去走の履歴づくりにだけ使う
@@ -47,6 +48,8 @@ def main():
     W3 = pl.fit(pl.pack(tr, ["logp_mkt"] + prod.Z), l2=3, stages=3)
     WM = pl.fit(pl.pack(tr, ["logp_mkt"]), l2=3, stages=3)
     print("勝ち馬モデル 学習", tr.rid.nunique(), "レース", flush=True)
+    ST = stage.fit(pl.pack(tr, ["logp_mkt"] + prod.Z)); ST["wm"] = stage.fit_market(pl.pack(tr, ["logp_mkt"]))
+    print("着順ごとの重み 人気だけの段", np.round(ST["wm"], 3), flush=True)
 
     # 3連複・3連単の組み合わせの重み
     byid = {r["id"]: r for r in races}
@@ -71,15 +74,23 @@ def main():
         for i, no in enumerate(g["no"]):
             s_ai[pos[no]], s_mk[pos[no]] = sa[i], sm[i]
         pt, pmt = X.pl_tri(s_ai), X.pl_tri(s_mk)
+        if len(g) == n:
+            gs = g.set_index("no").loc[nos]
+            st_t, st_m = stage.tri_probs(gs[["logp_mkt"] + prod.Z].to_numpy(float), gs["logp_mkt"].to_numpy(float), ST)
+        else:
+            st_t = None
         P, C, _ = X.perms(n)
         w3 = [pos[int(x)] for x in race["pay"]["3連単"][0]["combo"].split("-")]
         wt = int(np.where((P[:, 0] == w3[0]) & (P[:, 1] == w3[1]) & (P[:, 2] == w3[2]))[0][0]); sw = sorted(w3)
         wf = int(np.where((C[:, 0] == sw[0]) & (C[:, 1] == sw[1]) & (C[:, 2] == sw[2]))[0][0])
         for k, o, p, m, wi in (("t", tri, pt, pmt, wt), ("f", trio, X.trio_from_tri(pt, n), X.trio_from_tri(pmt, n), wf)):
             q, ok = X.market_prob(o)
-            data.append((k, np.stack([np.log(q + 1e-9), np.log(p + 1e-12), np.log(m + 1e-12)], 1), ok, wi))
+            data.append((k, np.stack([np.log(q + 1e-9), np.log(p + 1e-12), np.log(m + 1e-12)], 1).astype(np.float32), ok, wi))
+        if st_t is not None:
+            q, ok = X.market_prob(tri)
+            data.append(("t2", np.stack([np.log(q + 1e-9), np.log(st_t + 1e-12), np.log(st_m + 1e-12)], 1).astype(np.float32), ok, wt))
     BW = {}
-    for k in "tf":
+    for k in ("t", "f", "t2"):
         dd = [(Xm, ok, wi) for kk, Xm, ok, wi in data if kk == k]
 
         def nll(w):
@@ -93,7 +104,7 @@ def main():
         BW[k] = minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B").x.tolist()
         print("組み合わせ", k, np.round(BW[k], 3), len(dd), "レース", flush=True)
     model = {"version": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
-             "fig_end": last, "train": [START, last], "races_win": int(tr.rid.nunique()), "races_exotic": len(data) // 2,
+             "fig_end": last, "train": [START, last], "races_win": int(tr.rid.nunique()), "races_exotic": sum(1 for x in data if x[0] == "f"), "ST": ST,
              "W3": np.asarray(W3).tolist(), "WM": np.asarray(WM).tolist(), "BW": BW, "features": F.FEATURES, "rules": prod.RULES}
     D.write("model.json", model)
     print("model.json を保存しました", model["version"])
