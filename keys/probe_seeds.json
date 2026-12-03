@@ -1,9 +1,1 @@
-{
- "max_pages": 20,
- "max_depth": 2,
- "follow": "TodayRaceInfo/(RaceList|DebaTable|Odds)",
- "seeds": [
-  ["GET", "https://www.keiba.go.jp/", null],
-  ["GET", "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/TodayRaceInfoTop", null]
- ]
-}
+{"max_pages": 2, "max_depth": 0, "seeds": [["GET", "https://www.keiba.go.jp/terms.html", null]]}
