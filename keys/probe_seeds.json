@@ -1,8 +1,9 @@
 {
- "max_pages": 6,
- "max_depth": 1,
- "follow": "pw01dud",
+ "max_pages": 20,
+ "max_depth": 2,
+ "follow": "TodayRaceInfo/(RaceList|DebaTable|Odds)",
  "seeds": [
-  ["POST", "/JRADB/accessS.html", "pw01sde1005202605010120261107/7E"]
+  ["GET", "https://www.keiba.go.jp/", null],
+  ["GET", "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/TodayRaceInfoTop", null]
  ]
 }
