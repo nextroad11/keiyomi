@@ -1,0 +1,46 @@
+name: 地方競馬の締切前オッズ
+# 毎日、地方競馬の発走10・5・2分前の単勝・3連複・3連単オッズを記録する（お金は賭けない。検証用のデータ集め）。
+# 朝と午後の2回に分けて動かす（1回の実行は6時間まで）。中央の取得とは別の順番待ち。
+on:
+  schedule:
+    - cron: "47 0 * * *"    # 9:47（日本時間）〜15:40ごろ
+    - cron: "17 6 * * *"    # 15:17 〜 21:30ごろ
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nar-live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: nar ブランチ
+        run: |
+          git clone -q --depth 1 --branch nar "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" nar
+          git -C nar config user.name "keiyomi-bot"; git -C nar config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
+      - run: pip install -r scraper/requirements.txt
+      - name: 1分ごとに記録
+        env:
+          APP_PASS: ${{ secrets.APP_PASS }}
+        run: |
+          set +e
+          save() {
+            git -C nar add -A
+            git -C nar diff --cached --quiet && return
+            git -C nar commit -q -m "地方の締切前オッズ $(TZ=Asia/Tokyo date '+%m/%d %H:%M')"
+            for k in 1 2 3 4; do git -C nar push -q origin nar && return; git -C nar pull -q --rebase -X theirs origin nar; done
+          }
+          end=$((SECONDS + 350*60)); n=0
+          while [ $SECONDS -lt $end ]; do
+            h=$(TZ=Asia/Tokyo date +%H)
+            if [ "$h" -ge 22 ] || [ "$h" -lt 9 ]; then echo "時間外"; break; fi
+            python scraper/nar_live.py --out nar || echo "この回は失敗（次の分に続ける）"
+            n=$((n+1)); [ $((n % 10)) -eq 0 ] && save
+            sec=$(date +%S); sleep $((60 - 10#$sec))
+          done
+          save
