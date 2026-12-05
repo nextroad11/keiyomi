@@ -1,0 +1,31 @@
+"""予想の作り方の版（model_version）。
+
+買い方や予想の作り方を変えたら、必ず VERSIONS に1行足し、RULES_HASH を更新する。
+（test_nexus.py が model/prod.py と config/bet.json の今の中身と RULES_HASH を照らし合わせるので、
+  更新を忘れるとテストが落ちる）
+"""
+
+# (この日から, 版, 内容)  日付は開催日 YYYYMMDD
+VERSIONS = [
+    ("20000101", "v1", "3連複：AI確率と市場の組み合わせ、期待値1以上・確率1%以上・オッズ10倍以上"),
+    ("20261124", "v2", "3連単を追加（3連複の3頭から確率の高い順）"),
+    ("20261127", "v3", "大穴（人気薄を1着にした3連単）を追加"),
+    ("20261201", "v4", "3連単を着順ごとの重みのモデルに切り替え（3連複と切り離して5点まで）"),
+    ("20261206", "v5", "大穴の本番買いをやめる（3連複・3連単のみ）"),
+]
+
+# model/prod.py の RULES・PATTERNS と config/bet.json の types から作る確認用の値
+RULES_HASH = "d023ec1c8c1dd7ae"  # v5（2026-12-05 時点）
+
+
+def version_for(date: str, trained: str | None) -> str:
+    """date: YYYYMMDD、trained: 学習した日時（例 '2026-11-30 20:40'）"""
+    v = VERSIONS[0][1]
+    for start, ver, _ in VERSIONS:
+        if date >= start:
+            v = ver
+    if trained:
+        t = "".join(ch for ch in trained if ch.isdigit())[:12]
+        if len(t) == 12:
+            return f"{v}+m{t[:8]}T{t[8:]}"
+    return v

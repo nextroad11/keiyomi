@@ -1,0 +1,17 @@
+name: NEXUS 口のテスト
+on:
+  push:
+    paths: ["nexus/**", "model/prod.py", "config/bet.json", ".github/workflows/nexus-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r model/requirements.txt -r nexus/requirements.txt
+      - run: python -m unittest nexus/test_nexus.py -v
