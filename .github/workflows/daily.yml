@@ -7,7 +7,9 @@ on:
     branches: [main]
     paths: [".github/workflows/daily.yml"]
   schedule:
-    # 毎時0分・30分ちょうどは GitHub が混んで大きく遅れるので、ずらした時刻にする。7時台に始まった回は8時まで待つ
+    # 毎時0分・30分ちょうどは GitHub が混んで大きく遅れるので、ずらした時刻にする。6〜7時台に始まった回は8時まで待つ
+    # （7時台の予約が GitHub 側で動かない朝があったので、6時台にも予約を置く）
+    - cron: "7,37 21 * * *"
     - cron: "37,52 22 * * *"
     - cron: "7,37 23 * * *"
     - cron: "7,37 0-8 * * *"
@@ -65,7 +67,7 @@ jobs:
           end=$((SECONDS + 345*60)); n=0; fails=0
           while [ $SECONDS -lt $end ]; do
             h=$(TZ=Asia/Tokyo date +%H)
-            if [ "${{ github.event.inputs.force }}" != "1" ] && [ "$h" -eq 7 ]; then echo "8時まで待つ"; sleep 60; continue; fi
+            if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -eq 6 ] || [ "$h" -eq 7 ]; }; then echo "8時まで待つ"; sleep 60; continue; fi
             if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -lt 8 ] || [ "$h" -ge 18 ]; }; then echo "時間外"; break; fi
             git pull -q --ff-only origin main || true
             python scraper/daily.py --data data --odds odds --done-flag /tmp/daily_done; rc=$?
