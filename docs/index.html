@@ -329,18 +329,26 @@ function renderRace(){
       `<div class="small" style="margin-top:6px">記録した3連複 ${rT.pts||0}点 → <b class="${rT.ret?"neg":""}">${rT.ret?"的中 "+yen(rT.ret):"不的中"}</b> ／ 3連単 ${rX.pts||0}点 → <b class="${rX.ret?"neg":""}">${rX.ret?"的中 "+yen(rX.ret):"不的中"}</b></div>`}
     </div>`;
   }
-  html += `<div class="card"><h2>出走馬 <span class="sub">AI勝率と人気（単勝オッズの確率）</span></h2>
-    <div class="tw"><table><thead><tr><th></th><th>馬</th><th class="r">単勝</th><th class="r">AI勝率</th><th class="r">人気</th><th class="r">3着内</th><th>前走</th></tr></thead><tbody>
-    ${horses.map(h=>{ const up = h.ai!=null && h.mkt!=null && h.ai/h.mkt>=1.3;
-      return `<tr class="${top3.includes(h.no)?"hit":""}"><td class="mark">${esc(h.mark||"")}</td>
-        <td><div class="row" style="gap:6px;flex-wrap:nowrap">${W(h.no,n,h.waku)}<div><div class="hn">${esc(h.name||"")}</div>
-        <div class="small muted">${esc(h.jockey||"騎手 取得不可")} ${h.weight?esc(h.weight)+"kg":""} ${h.body?esc(h.body)+(h.body_diff!=null?`(${h.body_diff>0?"+":""}${esc(h.body_diff)})`:""):""}</div></div></div></td>
-        <td class="r num">${h.odds?h.odds.toFixed(1):NA}</td>
-        <td class="r num"><span class="${up?"up":""}">${pct(h.ai,1)}</span><div class="bar"><i style="width:${Math.min(100,(h.ai||0)*250)}%"></i></div></td>
-        <td class="r num muted">${pct(h.mkt,1)}</td><td class="r num">${pct(h.ai3)}</td>
-        <td class="small muted" style="white-space:nowrap">${(h.past||[]).filter(Boolean).slice(0,3).map(x=>esc(String(x).replace(/\s*着/,""))).join("・")||"—"}</td></tr>`; }).join("")}
+  // ---- 予想（分析）：全レース共通。買い目とは分けて表示する ----
+  const ranked = horses.slice().sort((a,b)=>(b.ai??-1)-(a.ai??-1));
+  const whyChip = w => `<span class="chip" style="font-size:11px;padding:1px 6px;margin:2px 3px 0 0">${w[1]>0?"＋":"−"}${esc(w[0])}</span>`;
+  const dat = p.data || {};
+  html += `<div class="card"><h2>予想の分析 <span class="sub">全出走馬・AIの能力順</span></h2>
+    <div class="tw"><table><thead><tr><th class="r">順</th><th>馬・評価の根拠</th><th class="r">勝つ</th><th class="r">2着内</th><th class="r">3着内</th><th class="r">人気</th></tr></thead><tbody>
+    ${ranked.map((h,k)=>{ const up = h.ai!=null && h.mkt!=null && h.ai/h.mkt>=1.3, dn = h.ai!=null && h.mkt!=null && h.ai/h.mkt<=0.77;
+      return `<tr class="${top3.includes(h.no)?"hit":""}"><td class="r num">${h.ai!=null?k+1:"—"}</td>
+        <td><div class="row" style="gap:6px;flex-wrap:nowrap">${W(h.no,n,h.waku)}<div><div class="hn">${esc(h.name||"")} <span class="small muted">${h.odds?h.odds.toFixed(1)+"倍":""}</span></div>
+        <div class="small muted">${esc(h.jockey||"騎手 取得不可")} ${h.weight?esc(h.weight)+"kg":""} ${h.body?esc(h.body)+(h.body_diff!=null?`(${h.body_diff>0?"+":""}${esc(h.body_diff)})`:""):""}${h.debut?" ・初出走":""}</div>
+        <div>${(h.why||[]).map(whyChip).join("")}</div></div></div></td>
+        <td class="r num"><span class="${up?"up":dn?"neg":""}">${pct(h.ai,1)}</span></td><td class="r num">${pct(h.ai2)}</td><td class="r num">${pct(h.ai3)}</td>
+        <td class="r num muted">${pct(h.mkt,1)}</td></tr>`; }).join("")}
     </tbody></table></div>
-    <p class="note" style="margin-top:6px">緑の勝率は、AIが人気（単勝オッズ）より1.3倍以上高く見ている馬。</p></div>`;
+    <p class="note" style="margin-top:6px">「人気」は単勝オッズから出した確率。緑はAIが人気より1.3倍以上高く、赤は0.77倍以下に見ている馬。根拠のチップは、その馬の評価を上げた（＋）・下げた（−）項目です。</p>
+    <div class="small" style="margin-top:8px">${p.reason?`見送り理由：<b>${esc(p.reason)}</b>${p.maxev!=null?`（期待値の最大 ${Number(p.maxev).toFixed(2)}）`:""}`:(p.trio||[]).length||(p.tri||[]).length?"買い目あり（下の「買い目」）":"見送り理由：まだ計算できません（3連複・3連単のオッズ待ち）"}</div>
+    <div class="small muted" style="margin-top:4px">データ：オッズ ${p.odds_mins!=null?minsLabel(p.odds_mins):"取得不可"} ／ 馬体重 ${dat.body!=null?dat.body+"/"+(dat.n||n)+"頭":"—"} ／ 初出走 ${dat.debut!=null?dat.debut+"頭":"—"} ／ 版 ${esc(p.ver||MODEL?.version||"—")}</div>
+    <div class="small muted" style="margin-top:4px">展開予測・不確実性：<span class="chip" style="font-size:11px">研究中（未検証）</span></div>
+    <p class="note" style="margin-top:6px">予想は参考情報です。的中や利益を保証するものではありません。</p></div>
+    <h3 style="margin:14px 2px 6px;font-size:15px">買い目（購入の判断）</h3>`;
   html += `<div class="card"><h2>3連複の買い目 <span class="sub">本線</span></h2>
     ${(p.trio||[]).length?comboTable(p.trio,"trio",hk)+`<p class="small" style="margin:6px 0 0">合計 <b class="num">${yen(p.trio.reduce((a,x)=>a+(x.y??100),0))}</b>${p.cap>50000?' <span class="chip shu">勝負日</span>':""}</p>`:`<p class="muted" style="margin:0">このレースは見送り（割に合う組がありません）。</p>`}
     ${p.ex_mins!=null?`<p class="note" style="margin-top:6px">${minsLabel(p.ex_mins)}の3連複・3連単オッズで計算。</p>`:`<p class="note" style="margin-top:6px">3連複・3連単のオッズは、発走30分前から取れます。</p>`}</div>`;
