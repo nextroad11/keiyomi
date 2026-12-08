@@ -4,10 +4,13 @@ name: 地方競馬の締切前オッズ
 on:
   schedule:
     # GitHub の定時実行は1〜2時間遅れることがあるので、毎時用意しておく（動いている間は1つだけ待機し、終わるとすぐ引き継ぐ）
+    - cron: "7,37 22 * * *"   # 7:07・7:37（日本時間）に起動しておき、9時まで待つ（定時実行が何時間も遅れる日の対策）
+    - cron: "17 23 * * *"     # 8:17
     - cron: "47 0-12 * * *"   # 9:47〜21:47（日本時間）の毎時
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write   # 時間切れの直前に次の実行を自分で起動するため
 concurrency:
   group: nar-live
   cancel-in-progress: false
@@ -27,6 +30,7 @@ jobs:
       - name: 1分ごとに記録
         env:
           APP_PASS: ${{ secrets.APP_PASS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           save() {
@@ -38,9 +42,16 @@ jobs:
           end=$((SECONDS + 350*60)); n=0
           while [ $SECONDS -lt $end ]; do
             h=$(TZ=Asia/Tokyo date +%H)
+            if [ "$h" -eq 7 ] || [ "$h" -eq 8 ]; then echo "9時まで待つ"; sleep 60; continue; fi
             if [ "$h" -ge 22 ] || [ "$h" -lt 9 ]; then echo "時間外"; break; fi
             python scraper/nar_live.py --out nar || echo "この回は失敗（次の分に続ける）"
             n=$((n+1)); [ $((n % 10)) -eq 0 ] && save
             sec=$(date +%S); sleep $((60 - 10#$sec))
           done
           save
+          # 時間切れで終わった（まだ21時前）なら、定時実行を待たずに次の実行を起動して引き継ぐ
+          h=$(TZ=Asia/Tokyo date +%H)
+          if [ $SECONDS -ge $end ] && [ "$h" -ge 7 ] && [ "$h" -lt 21 ]; then
+            echo "次の実行に引き継ぐ"
+            gh workflow run nar-live.yml --ref main -R ${{ github.repository }} || true
+          fi
