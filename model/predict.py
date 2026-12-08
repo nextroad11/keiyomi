@@ -88,6 +88,33 @@ def combo_str(n_idx, nos, ordered):
     return ("→" if ordered else "-").join(str(nos[i]) for i in n_idx)
 
 
+# 予想の根拠：どの項目がその馬の評価を上げた・下げたか（重み×その馬のレース内の偏差）
+WHY = {"fig_last": "走破タイム", "fig_best": "走破タイム", "fig_mean": "走破タイム", "f3_last": "上がりの速さ", "f3_best": "上がりの速さ",
+       "pos_last": "近走の着順", "pos_mean": "近走の着順", "front": "先行力", "days": "休み明け", "dist_chg": "距離の変更",
+       "cls_chg": "クラスの変更", "surf_new": "芝・ダート替わり", "debut": "初出走", "runs_log": "出走経験", "jk_rate": "騎手の勝率",
+       "weight": "斤量", "body_diff": "馬体重の増減", "age": "年齢", "female": "牝馬"}
+
+
+def _version(r, model):
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "nexus"))
+        from versions import version_for
+        return version_for(str(r.get("date") or dt.datetime.now(JST).strftime("%Y%m%d")), model.get("version"))
+    except Exception:  # noqa: BLE001
+        return model.get("version")
+
+
+def why_of(row, W3):
+    """[(項目, 寄与)] を寄与の大きい順に、上げた2つ・下げた1つまで"""
+    agg = {}
+    for k, c in enumerate(F.FEATURES):
+        v = float(row.get("z_" + c, 0) or 0) * float(W3[k + 1])
+        agg[WHY[c]] = agg.get(WHY[c], 0.0) + v
+    pos = sorted([(k, v) for k, v in agg.items() if v > 0.01], key=lambda x: -x[1])[:2]
+    neg = sorted([(k, v) for k, v in agg.items() if v < -0.01], key=lambda x: x[1])[:1]
+    return [[k, round(v, 3)] for k, v in pos + neg]
+
+
 def predict_race(rid, r, rows, ex_snaps, model):
     card = r.get("card") or {}
     tf = latest(r.get("tf"))
@@ -118,6 +145,9 @@ def predict_race(rid, r, rows, ex_snaps, model):
     top3 = np.zeros(n)
     for j in range(3):
         np.add.at(top3, P[:, j], pt)
+    top2 = np.zeros(n)
+    for j in range(2):
+        np.add.at(top2, P[:, j], pt)
     rank = np.argsort(-sa)
     marks = {nos[i]: prod.MARKS[k] for k, i in enumerate(rank[:5])}
     fav = int(gg.loc[gg["odds"].idxmin(), "no"])
@@ -131,8 +161,14 @@ def predict_race(rid, r, rows, ex_snaps, model):
             "odds": o.get("win") if o else x.get("odds"), "mark": marks.get(no, ""),
             "ai": round(float(sa[i]), 4) if i is not None else None, "mkt": round(float(gg.loc[gg.no == no, "p_mkt"].iloc[0]), 4) if i is not None else None,
             "ai3": round(float(top3[i]), 4) if i is not None else None,
+            "ai2": round(float(top2[i]), 4) if i is not None else None,
+            "why": why_of(gg.loc[gg.no == no].iloc[0], model["W3"]) if i is not None else [],
+            "debut": bool(gg.loc[gg.no == no, "debut"].iloc[0] == 1) if i is not None and "debut" in gg else None,
             "past": [(p or {}).get("pos_text") for p in (x.get("past") or [])],
         })
+    out["data"] = {"odds_at": out.get("odds_at"), "n": n, "body": int(sum(1 for h in out["horses"] if h.get("body"))),
+                   "debut": int(sum(1 for h in out["horses"] if h.get("debut")))}
+    out["ver"] = _version(r, model)
     out["fav"] = fav
     out["favout"] = round(float(1 - top3[nos.index(fav)]), 4)
     ex = latest(ex_snaps)
@@ -163,6 +199,7 @@ def predict_race(rid, r, rows, ex_snaps, model):
         if p_f is not None:
             evf = np.where(okf, p_f * o_f, 0)
             top = np.argsort(-np.where(okf, p_f, -1))[:5]
+            out["reason"] = nobet_reason(p_f, okf, o_f); out["maxev"] = round(float(evf.max()), 3)
             out["_virt"] = {"reason": nobet_reason(p_f, okf, o_f), "maxev": round(float(evf.max()), 3), "nos": nos,
                             "top": [{"c": combo_str(C[i], nos, False), "p": round(float(p_f[i]), 4), "q": round(float(q_f[i]), 4), "o": float(o_f[i])} for i in top],
                             "pf": _b16(p_f), "qf": _b16(q_f)}
