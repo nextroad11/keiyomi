@@ -79,7 +79,9 @@ jobs:
               break
             fi
             python model/predict.py --data data --odds odds || echo "予想の計算に失敗（次の分に続ける）"
-            n=$((n+1)); [ $((n % 5)) -eq 0 ] && save
+            n=$((n+1))
+            if [ -f /tmp/keiyomi_save_now ]; then rm -f /tmp/keiyomi_save_now; save   # 買い目の確定・通知の直後はすぐ保存
+            elif [ $((n % 5)) -eq 0 ]; then save; fi
             [ -f /tmp/daily_done ] && break
             sec=$(date +%S); sleep $((60 - 10#$sec))   # 10# がないと 08・09 秒が8進数とみなされて止まる
           done

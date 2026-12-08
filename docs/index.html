@@ -159,8 +159,25 @@ async function deriveKey(pw){
   return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt:new TextEncoder().encode("keiyomi-v1"), iterations:310000},
     base, {name:"AES-GCM", length:256}, true, ["decrypt"]);
 }
+/* data ブランチの最新の保存番号（コミット）を聞き、その番号のURLで読む（配信元の古い控えを避ける）。
+   聞くのは60秒に1回まで・ETag付き。聞けないとき（回数制限など）はブランチ名のURLに戻る。 */
+let SHA=null, SHA_AT=0, SHA_ETAG=null;
+async function refreshSha(){
+  if(Date.now()-SHA_AT < 60000) return;
+  SHA_AT = Date.now();
+  try{
+    const h = {Accept:"application/vnd.github.sha"}; if(SHA_ETAG && SHA) h["If-None-Match"] = SHA_ETAG;
+    const r = await fetch("https://api.github.com/repos/nextroad11/keiyomi/commits/data", {headers:h, cache:"no-store"});
+    if(r.status===304) return;
+    if(!r.ok){ SHA=null; SHA_ETAG=null; return; }
+    const t = (await r.text()).trim();
+    if(/^[0-9a-f]{40}$/.test(t)){ SHA=t; SHA_ETAG=r.headers.get("ETag"); } else { SHA=null; SHA_ETAG=null; }
+  }catch(_){ SHA=null; SHA_ETAG=null; }
+}
 async function fetchEnc(path, key){
-  const r = await fetch(DATA + path + "?t=" + Math.floor(Date.now()/60000), {cache:"no-store"});
+  const base = SHA ? `https://raw.githubusercontent.com/nextroad11/keiyomi/${SHA}/enc/` : DATA;
+  let r = await fetch(base + path + (SHA ? "" : "?t=" + Math.floor(Date.now()/60000)), {cache: SHA ? "default" : "no-store"});
+  if(SHA && !r.ok && r.status!==404){ r = await fetch(DATA + path + "?t=" + Math.floor(Date.now()/60000), {cache:"no-store"}); }
   if(r.status===404) return null;
   if(!r.ok) throw new Error("取得できません（"+r.status+"）");
   const box = await r.json();
@@ -201,8 +218,11 @@ async function start(){
   await load(true);
   clearInterval(timer); timer = setInterval(() => { if(DATE===todayJST() && document.visibilityState==="visible") load(false); }, 60000);
 }
+// アプリを表に戻したら、次の1分を待たずにすぐ読み直す
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible" && KEY && DATE===todayJST()) load(false); });
 async function load(first){
   try{
+    await refreshSha();
     INDEX = await fetchEnc("pred/index.json") || {dates:[]};
     if(first){ DATE = INDEX.dates.includes(todayJST()) ? todayJST() : INDEX.dates[INDEX.dates.length-1] || null; }
     PRED = DATE ? await fetchEnc(`pred/${DATE}.json`) : null;

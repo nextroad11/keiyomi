@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import base64
 import datetime as dt
 import json
@@ -273,7 +274,7 @@ def main():
     old = D.read(f"pred/{date}.json", {"date": date, "races": {}})
     V = D.read(f"virt/{date}.json", {"date": date, "races": {}}); v_old = json.dumps(V, sort_keys=True)
     new = {"date": date, "model": model["version"], "scale": prod.SCALE, "races": {}}
-    alerts = []
+    alerts = []; frozen_now = 0
     day_used, day_ev, cap, tri_used = 0, 0.0, prod.DAY_CAP, 0
     for rid, r in sorted(live["races"].items(), key=lambda kv: kv[1].get("post") or ""):
         prev = old["races"].get(rid, {})
@@ -308,6 +309,8 @@ def main():
         elif rid in res and p.get("ex_mins") is not None and p["ex_mins"] <= 30.5:
             # 5分前が取れずに発走した：取れた中で一番遅い締切前のオッズで固定（何分前かを残す）
             p["paper"] = {"mins": p["ex_mins"], "at": p["ex_at"], "trio": p.get("trio", []), "tri": p.get("tri", []), "ana": p.get("ana", []), "others": p.get("others", {}), "pat": p.get("pat", {}), "late": True}
+        if "paper" in p and "paper" not in prev:
+            frozen_now += 1
         # 仮想予想：記録用の買い目を固定したのと同じ時点で固定する
         if "paper" in p and rid not in V["races"]:
             V["races"][rid] = dict(virt or {"reason": "3連複オッズなし"}, mins=p["paper"]["mins"], late=p["paper"].get("late", False),
@@ -353,6 +356,12 @@ def main():
         new["races"][rid] = p
     for kind, p, q in alerts:
         _send(kind, p, q)
+    if alerts or frozen_now:
+        # 買い目を確定した・通知を送った回は、5分ごとの保存を待たずにすぐ保存してもらう（アプリへの反映を早める）
+        try:
+            Path(os.environ.get("KEIYOMI_SAVE_NOW", "/tmp/keiyomi_save_now")).touch()
+        except OSError:
+            pass
     if json.dumps(V, sort_keys=True) != v_old:
         D.write(f"virt/{date}.json", V)
     if json.dumps(new, sort_keys=True) != json.dumps(old, sort_keys=True):
