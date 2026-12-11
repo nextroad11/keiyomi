@@ -1,6 +1,6 @@
 name: 地方競馬の締切前オッズ
 # 毎日、地方競馬の発走10・5・2分前の単勝・3連複・3連単オッズを記録する（お金は賭けない。検証用のデータ集め）。
-# 朝と午後の2回に分けて動かす（1回の実行は6時間まで）。中央の取得とは別の順番待ち。
+# 1回の実行は約6時間。終わると次の実行を自分で起動して1日中つなぐ（夜は待つだけ）。定時実行は予備。中央の取得とは別の順番待ち。
 on:
   schedule:
     # GitHub の定時実行は1〜2時間遅れることがあるので、毎時用意しておく（動いている間は1つだけ待機し、終わるとすぐ引き継ぐ）
@@ -42,16 +42,16 @@ jobs:
           end=$((SECONDS + 350*60)); n=0
           while [ $SECONDS -lt $end ]; do
             h=$(TZ=Asia/Tokyo date +%H)
-            if [ "$h" -eq 7 ] || [ "$h" -eq 8 ]; then echo "9時まで待つ"; sleep 60; continue; fi
-            if [ "$h" -ge 22 ] || [ "$h" -lt 9 ]; then echo "時間外"; break; fi
+            if [ "$h" -ge 22 ] || [ "$h" -lt 9 ]; then sleep 60; continue; fi   # 夜と早朝は待つだけ（実行を途切れさせない）
             python scraper/nar_live.py --out nar || echo "この回は失敗（次の分に続ける）"
             n=$((n+1)); [ $((n % 10)) -eq 0 ] && save
             sec=$(date +%S); sleep $((60 - 10#$sec))
           done
           save
-          # 時間切れで終わった（まだ21時前）なら、定時実行を待たずに次の実行を起動して引き継ぐ
-          h=$(TZ=Asia/Tokyo date +%H)
-          if [ $SECONDS -ge $end ] && [ "$h" -ge 7 ] && [ "$h" -lt 21 ]; then
-            echo "次の実行に引き継ぐ"
-            gh workflow run nar-live.yml --ref main -R ${{ github.repository }} || true
-          fi
+      # 定時実行は何時間も遅れたり動かなかったりするので、終わるとき（失敗したときも）必ず次の実行を起動して、1日中途切れずにつなぐ。
+      # 同時に動くのは1つ・待機も1つまで（concurrency）なので、二重に起動しても増えない。
+      - name: 次の実行に引き継ぐ
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nar-live.yml --ref main -R ${{ github.repository }} || true
