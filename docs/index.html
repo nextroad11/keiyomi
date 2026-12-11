@@ -266,8 +266,9 @@ function raceState(p){
   if(p.paper) return {k:"fixed", label:"買い目確定"};
   // オッズは発走30・20・15・10・5・3・1分前と、それより前は30分ごとに取る。その間隔を超えて古ければ「古い」
   const oa = p.odds_at ? new Date(p.odds_at) : null, toPost = pa ? (pa.getTime()-now)/60000 : null;
-  const limit = toPost!=null && toPost <= 30 ? 12 : 45;
-  const stale = DATE===todayJST() && (!oa || now-oa.getTime() > limit*60000);
+  // 発走30分より前は、当日のオッズがまだ無い・前日のオッズのまま、が普通なので警告しない（12/12朝の誤表示の修正）
+  if(toPost!=null && toPost > 30) return {k:"pre", label: oa ? "発走前（暫定）" : "発走前（当日のオッズ待ち）", oa};
+  const stale = DATE===todayJST() && (!oa || now-oa.getTime() > 12*60000);
   return {k: stale?"stale":"pre", label: stale?"予測が古い":"発走前（暫定）", oa};
 }
 function healthStrip(){
