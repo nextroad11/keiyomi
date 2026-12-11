@@ -1,0 +1,39 @@
+name: 朝の起動係
+# GitHub の定時実行は朝に何時間も遅れたり動かなかったりする（12/5・6・12 で発生）。
+# この実行は1回約6時間で、終わるとき必ず次の自分を起動して1日中つなぐ。毎朝7:55〜8:05（日本時間）に「開催日の取得」を起動する。
+# 開催日でない日は、取得側がすぐ終わるので害はない。JRA へのアクセスはしない（起動するだけ）。
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # 途切れたときの予備
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: 毎朝8時前に取得を起動
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          end=$((SECONDS + 350*60)); done_day=""
+          while [ $SECONDS -lt $end ]; do
+            hm=$(TZ=Asia/Tokyo date +%H%M); day=$(TZ=Asia/Tokyo date +%Y%m%d)
+            if [ "$hm" -ge 0755 ] && [ "$hm" -le 0805 ] && [ "$done_day" != "$day" ]; then
+              # すでに取得が動いていれば起動しない
+              busy=$(gh run list -R ${{ github.repository }} -w daily.yml -L 3 --json status --jq '[.[]|select(.status=="in_progress" or .status=="queued")]|length')
+              if [ "$busy" = "0" ]; then gh workflow run daily.yml --ref main -R ${{ github.repository }} && echo "取得を起動 $day"; else echo "取得はすでに動いている"; fi
+              done_day=$day
+            fi
+            sleep 60
+          done
+      - name: 次の自分に引き継ぐ
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keeper.yml --ref main -R ${{ github.repository }} || true
