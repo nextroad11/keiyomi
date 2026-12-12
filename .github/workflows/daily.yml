@@ -86,3 +86,10 @@ jobs:
             sec=$(date +%S); sleep $((60 - 10#$sec))   # 10# がないと 08・09 秒が8進数とみなされて止まる
           done
           save
+          # 時間切れ（約6時間）で終わったのに、まだ全レースが終わっていなければ、定時実行を待たずに次の実行を自分で起動して引き継ぐ
+          # （12/12 は定時実行が動かず、14時から取得が止まった）
+          h=$(TZ=Asia/Tokyo date +%H)
+          if [ $SECONDS -ge $end ] && [ ! -f /tmp/daily_done ] && { [ "$h" -lt 18 ] || [ "${{ github.event.inputs.force }}" = "1" ]; }; then
+            echo "次の実行に引き継ぐ"
+            gh workflow run daily.yml --ref main -f force=${{ github.event.inputs.force || '0' }} -R ${{ github.repository }} || true
+          fi

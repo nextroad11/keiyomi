@@ -1,6 +1,7 @@
 name: 朝の起動係
 # GitHub の定時実行は朝に何時間も遅れたり動かなかったりする（12/5・6・12 で発生）。
-# この実行は1回約6時間で、終わるとき必ず次の自分を起動して1日中つなぐ。毎朝7:55〜8:05（日本時間）に「開催日の取得」を起動する。
+# この実行は1回約6時間で、終わるとき必ず次の自分を起動して1日中つなぐ。毎朝7:55〜8:05（日本時間）に「開催日の取得」を起動し、
+# 8:10〜17:30 に取得が止まっていれば30分に1回まで起動し直す。
 # 開催日でない日は、取得側がすぐ終わるので害はない。JRA へのアクセスはしない（起動するだけ）。
 on:
   schedule:
@@ -29,6 +30,11 @@ jobs:
               busy=$(gh run list -R ${{ github.repository }} -w daily.yml -L 3 --json status --jq '[.[]|select(.status=="in_progress" or .status=="queued")]|length')
               if [ "$busy" = "0" ]; then gh workflow run daily.yml --ref main -R ${{ github.repository }} && echo "取得を起動 $day"; else echo "取得はすでに動いている"; fi
               done_day=$day
+            fi
+            # 見張り：8:10〜17:30 に取得が動いていなければ、30分に1回まで起動し直す（途中で止まったときの保険）
+            if [ "$hm" -ge 0810 ] && [ "$hm" -le 1730 ] && [ $((SECONDS - ${last_kick:-0})) -ge 1800 ]; then
+              busy=$(gh run list -R ${{ github.repository }} -w daily.yml -L 3 --json status --jq '[.[]|select(.status=="in_progress" or .status=="queued")]|length')
+              if [ "$busy" = "0" ]; then gh workflow run daily.yml --ref main -R ${{ github.repository }} && echo "取得を起動し直す $hm"; last_kick=$SECONDS; fi
             fi
             sleep 60
           done
