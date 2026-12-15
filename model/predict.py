@@ -63,12 +63,12 @@ def nobet_reason(pf, okf, of):
         return "3連複オッズなし"
     ev = pf * of; a = okf & (ev >= r["th"])
     if not a.any():
-        return "期待値1以上の組なし"
+        return f"期待値{r['th']:g}以上の組なし"
     b = a & (pf >= r["pmin"])
     if not b.any():
-        return "期待値1以上は確率1%未満のみ"
+        return f"期待値{r['th']:g}以上は確率1%未満のみ"
     if not (b & (of >= r["omin"])).any():
-        return "期待値1以上・確率1%以上はオッズ10倍未満のみ"
+        return f"期待値{r['th']:g}以上・確率1%以上はオッズ10倍未満のみ"
     return "買い"
 
 
@@ -324,10 +324,12 @@ def main():
         if "trio" in prod.BET_TYPES and p.get("trio"):
             for x, v in zip(p["trio"], prod.stakes(p["trio"], room)):
                 x["y"] = v
-        # 3連単：期待値に応じた金額（3連複と同じ決め方）、1レースの上限（3,000円）と1日の残りまで
+        # 3連単：tri_unit があれば1点その金額の均等、無ければ期待値に応じた金額。1レースの上限と1日の残りまで
         if "tri" in prod.BET_TYPES and p.get("tri"):
             trio_now = sum(x.get("y", 0) for x in p.get("trio", []))
-            for x, v in zip(p["tri"], prod.stakes(p["tri"], min(prod.TRI_RACE_CAP, prod.TRI_DAY_CAP - tri_used, room - trio_now))):
+            tri_room = min(prod.TRI_RACE_CAP, prod.TRI_DAY_CAP - tri_used, room - trio_now)
+            tri_st = prod.flat_stakes(len(p["tri"]), prod.TRI_UNIT, tri_room) if prod.TRI_UNIT else prod.stakes(p["tri"], tri_room)
+            for x, v in zip(p["tri"], tri_st):
                 if v:
                     x["y"] = v
                 else:

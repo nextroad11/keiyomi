@@ -21,7 +21,8 @@ import features as F  # noqa: E402
 
 Z = ["z_" + c for c in F.FEATURES]
 RULES = {
-    "trio": {"th": 1.0, "pmin": 0.01, "omin": 10},
+    # 2026-12-19〜：期待値の下限を 1.0 → 1.1（6年の年ごと検証で 1.0〜1.25 の組は回収率94%。research/results/20261215_trio_ev.md）
+    "trio": {"th": 1.1, "pmin": 0.01, "omin": 10},
     # 第8回：3連複で選んだ3頭の並びから、当たる確率の高い順に10点まで（確率≧0.5%・期待値≧1）
     # 第11回：着順ごとの重みのAIで、3連複と切り離して、期待値≧1・確率≧1%を確率の高い順に5点まで
     "tri": {"th": 1.0, "cap": 5, "pmin": 0.01, "from_trio": False},
@@ -230,10 +231,11 @@ def pattern_picks(n, probs, o_t, o_f, win_odds_first):
 
 # 3連単は3連複と別の枠。1点100円の均等買い（検証と同じ）。1レース・1日の上限だけ決める
 TRI_RACE_CAP, TRI_DAY_CAP = 1000, 5000
+TRI_UNIT = 0          # 0 なら期待値に応じた金額。100 なら1点100円の均等（config/bet.json の tri_unit）
 ANA_RACE_CAP = 2000   # 大穴：1点100円・20点まで
 try:
     TRI_RACE_CAP = int(_cfg.get("tri_race_cap", TRI_RACE_CAP)); TRI_DAY_CAP = int(_cfg.get("tri_day_cap", TRI_DAY_CAP))
-    ANA_RACE_CAP = int(_cfg.get("ana_race_cap", ANA_RACE_CAP))
+    ANA_RACE_CAP = int(_cfg.get("ana_race_cap", ANA_RACE_CAP)); TRI_UNIT = int(_cfg.get("tri_unit", TRI_UNIT))
 except Exception:  # noqa: BLE001
     pass
 # 上限を直接決めたとき（config/bet.json の race_cap・day_cap・big_cap）はそちらを使う
@@ -258,3 +260,9 @@ def stakes(entries: list[dict], room: int) -> list[int]:
         while sum(st) > cap:
             i = min((i for i, v in enumerate(st) if v), key=lambda i: entries[i]["p"] * entries[i]["o"]); st[i] = 0
     return st
+
+
+def flat_stakes(n: int, unit: int, room: int) -> list[int]:
+    """均等買い：先頭（確率の高い順）から unit 円ずつ、room に収まる点数まで。残りは 0（買わない）"""
+    k = max(0, min(n, room // unit)) if unit > 0 else 0
+    return [unit] * k + [0] * (n - k)
