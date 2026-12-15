@@ -1,0 +1,43 @@
+name: 研究用の控えを作り直す
+# 本番データを読むだけ。書き込むのは research-out ブランチだけ（中身は研究用公開鍵で封）。
+on:
+  push:
+    branches: [research]
+    paths: ["research/reseal.py", ".github/workflows/research-reseal.yml", "keys/research_pub.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: research-reseal
+jobs:
+  reseal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 本番データを読む（読むだけ）
+        run: |
+          for b in data odds; do
+            git clone -q --depth 1 --filter=blob:none --sparse --branch $b "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" src_$b
+          done
+          git -C src_data sparse-checkout set enc/results
+          git -C src_odds sparse-checkout set enc/exotic
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q cryptography==43.0.3
+      - name: 封をし直す
+        env: { APP_PASS: "${{ secrets.APP_PASS }}" }
+        run: python research/reseal.py src_data src_odds out/reseal keys/research_pub.txt
+      - name: research-out に置く
+        run: |
+          if git ls-remote --exit-code --heads origin research-out >/dev/null; then
+            git clone -q --depth 1 --branch research-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ro
+          else
+            mkdir ro && cd ro && git init -q -b research-out && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" && echo "# research-out（研究の出力。すべて封をして置く）" > README.md && cd ..
+          fi
+          rm -rf ro/reseal && cp -r out/reseal ro/reseal
+          cd ro
+          git config user.name "keiyomi-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git diff --cached --quiet && exit 0
+          git commit -q -m "研究用の控え（封）を作り直し"
+          git push -q -u origin research-out
