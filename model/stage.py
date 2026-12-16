@@ -34,29 +34,22 @@ def _ll(theta, P, K, l2=3.0, l2d=30.0):
     return -L, -g
 
 
-def fit(P) -> dict:
-    K = P["X"].shape[2]
-    r = minimize(_ll, np.zeros(3 * K), args=(P, K), jac=True, method="L-BFGS-B")
-    import pl as _pl; _pl.check_fit("stage.fit", r); th = r.x
+def fit(P, x0=None) -> dict:
+    K = P["X"].shape[2]; import pl as _pl
+    r = minimize(_ll, np.zeros(3 * K) if x0 is None else np.asarray(x0, float), args=(P, K), jac=True, method="L-BFGS-B", options=_pl.OPT)
+    _pl.check_fit("stage.fit", r, n=len(P["X"])); th = r.x
     return {"w": th[:K].tolist(), "D": th[K:].reshape(2, K).tolist()}
 
 
-def fit_market(P) -> list:
-    """人気だけ：k着のスコア = t_k · log(人気の確率)"""
-    def f(t):
-        Xa, M, O = P["X"], P["M"], P["O"]; R = np.arange(len(Xa)); alive = M.copy(); L = 0
-        T = P.get("T") or {}; tied = np.zeros(len(Xa), bool); tied[list(T)] = True
-        if T:
-            import pl as _pl
-            L += _pl.tie_ll([t[k] * Xa[:, :, 0] for k in range(3)], M, T, 3)[0]
-        for k in range(3):
-            s = t[k] * Xa[:, :, 0]; o = O[:, k]; ok = (o >= 0) & ~tied
-            sk = np.where(alive, s, -1e9); mx = sk.max(1, keepdims=True); e = np.exp(sk - mx) * alive
-            L += (s[R[ok], o[ok]] - np.log(e.sum(1)[ok]) - mx[ok, 0]).sum(); alive[R[ok], o[ok]] = False
-        return -L
-    r = minimize(f, np.ones(3), method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-6, "maxiter": 2000})
-    import pl as _pl; _pl.check_fit("stage.fit_market", r)
-    return r.x.tolist()
+def fit_market(P, x0=None) -> list:
+    """人気だけ：k着のスコア = t_k · log(人気の確率)。
+    2026-12-17：勾配を使わない方法（Nelder-Mead）をやめ、着順別モデルと同じ尤度・勾配（正則化なし）で解く（第2回指示書 第9条）。
+    係数は (t1, t2−t1, t3−t1) の形で解いて、t に戻す。同着は周辺尤度。"""
+    import pl as _pl
+    Q = {"X": P["X"][:, :, :1], "M": P["M"], "O": P["O"], "T": P.get("T") or {}}
+    r = minimize(_ll, np.array([1.0, 0.0, 0.0]) if x0 is None else np.array([x0[0], x0[1] - x0[0], x0[2] - x0[0]], float), args=(Q, 1, 0.0, 0.0), jac=True, method="L-BFGS-B", options=_pl.OPT)
+    _pl.check_fit("stage.fit_market", r, n=len(P["X"]))
+    return [float(r.x[0]), float(r.x[0] + r.x[1]), float(r.x[0] + r.x[2])]
 
 
 def tri_from_scores(S, n):

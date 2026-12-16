@@ -104,22 +104,28 @@ def _loglik(w, P, l2, stages):
 FITS = []   # 最適化の記録（外部監査 指摘7）：[{name, success, message, nit, finite, grad_max}]
 
 
-def check_fit(name, r, x=None):
-    """最適化の結果を記録する。係数が有限でなければ止める。収束しなかった場合は記録に残し、呼ぶ側のテストで不合格にする。"""
+def check_fit(name, r, x=None, n=None):
+    """最適化の結果を記録する。係数が有限でなければ止める。収束しなかった場合は記録に残し、呼ぶ側のテストで不合格にする。
+    成功フラグだけでなく、終了理由・関数値・反復回数・勾配の最大（全体と1レースあたり）・係数の最大を残す（第2回指示書 第9条）。"""
     x = r.x if x is None else x
-    rec = {"name": name, "success": bool(r.success), "message": str(r.message)[:80], "nit": int(getattr(r, "nit", -1)),
-           "finite": bool(np.isfinite(np.asarray(x, float)).all()), "fun_finite": bool(np.isfinite(r.fun)),
-           "grad_max": float(np.abs(r.jac).max()) if getattr(r, "jac", None) is not None else None}
+    gm = float(np.abs(r.jac).max()) if getattr(r, "jac", None) is not None else None
+    rec = {"name": name, "success": bool(r.success), "message": str(r.message)[:80], "nit": int(getattr(r, "nit", -1)), "nfev": int(getattr(r, "nfev", -1)),
+           "finite": bool(np.isfinite(np.asarray(x, float)).all()), "fun_finite": bool(np.isfinite(r.fun)), "fun": float(r.fun),
+           "grad_max": gm, "grad_max_per_race": (gm / n if gm is not None and n else None), "coef_abs_max": float(np.abs(np.asarray(x, float)).max()), "n_races": n}
     FITS.append(rec)
     if not (rec["finite"] and rec["fun_finite"]):
         raise FloatingPointError(f"最適化の結果が有限でない：{rec}")
     return rec
 
 
-def fit(P, l2=1.0, stages=3, name="pl.fit"):
+# 最適化の止める条件（第2回指示書 第9条）。既定（関数値の変化 2e-9）では勾配が 0.3〜0.9 残ったまま止まる例があったので、厳しくした。
+OPT = {"maxiter": 5000, "maxfun": 20000, "ftol": 1e-13, "gtol": 1e-7}
+
+
+def fit(P, l2=1.0, stages=3, name="pl.fit", x0=None):
     K = P["X"].shape[2]
-    r = minimize(_loglik, np.zeros(K), args=(P, l2, stages), jac=True, method="L-BFGS-B")
-    check_fit(name, r)
+    r = minimize(_loglik, np.zeros(K) if x0 is None else np.asarray(x0, float), args=(P, l2, stages), jac=True, method="L-BFGS-B", options=OPT)
+    check_fit(name, r, n=len(P["X"]))
     return r.x
 
 

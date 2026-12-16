@@ -80,7 +80,7 @@ def fit_t2(items, ST):
             s = np.where(ok, Xm @ w, -1e9); mx = s.max(); e = np.exp(s - mx) * ok; Zs = e.sum(); p = e / Zs
             L += s[wi] - mx - np.log(Zs); Gr += Xm[wi] - (p[:, None] * Xm).sum(0)
         return -L, -Gr
-    r = minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B"); pl.check_fit("tri_points.fit_t2", r)
+    r = minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B", options=pl.OPT); pl.check_fit("tri_points.fit_t2", r)
     return r.x
 
 
