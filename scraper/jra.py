@@ -27,14 +27,19 @@ _JST = _dt.timezone(_dt.timedelta(hours=9))
 
 
 class Client:
-    def __init__(self, wait: float = WAIT):
+    def __init__(self, wait: float = WAIT, record: bool = False):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "ja"})
         self.wait, self.last, self.count, self.ok = wait, 0.0, 0, 0
-        self.events = []   # 取得の記録：成功・失敗・やり直しを1回のアクセスごとに（scraper/prerace.py が保存する）
+        # record=True のときだけ、取得の記録と取得できたページの元データをためる（scraper/prerace.py が保存する。daily.py が設定ありのときに使う）。
+        # 既定（False）では何もためない＝これまでと同じ。長時間動く取得（過去データの取り込みなど）でメモリを使わない。
+        self.record = record
+        self.events = []   # 取得の記録：成功・失敗・やり直しを1回のアクセスごとに
         self.pages = []    # 取得できたページの元データ（バイト列のまま）
 
     def _event(self, t0, path, cname, i, status=None, size=None, ok=False, err=None):
+        if not self.record:
+            return
         self.events.append({"t": _dt.datetime.fromtimestamp(t0, _JST).isoformat(timespec="milliseconds"), "path": path, "cname": cname,
                             "try": i + 1, "status": status, "bytes": size, "ok": ok, "err": err, "ms": int((time.time() - t0) * 1000)})
 
@@ -51,8 +56,9 @@ class Client:
                 if r.status_code == 200 and len(r.content) > 2000:
                     self.ok += 1
                     self._event(t0, path, cname, i, r.status_code, len(r.content), True)
-                    self.pages.append({"t": self.events[-1]["t"], "done": _dt.datetime.now(_JST).isoformat(timespec="milliseconds"),
-                                       "path": path, "cname": cname, "raw": r.content})
+                    if self.record:
+                        self.pages.append({"t": self.events[-1]["t"], "done": _dt.datetime.now(_JST).isoformat(timespec="milliseconds"),
+                                           "path": path, "cname": cname, "raw": r.content})
                     return r.content.decode("cp932", errors="replace")
                 print(f"  JRAの応答 {r.status_code} {len(r.content)}バイト")
                 self._event(t0, path, cname, i, r.status_code, len(r.content), False, "応答が不正（状態コードまたは大きさ）")

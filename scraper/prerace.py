@@ -26,6 +26,7 @@ import datetime as dt
 import gzip
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -68,17 +69,20 @@ def schedule_of(live: dict) -> list:
     return [[rid, r.get("post")] for rid, r in sorted((live or {}).get("races", {}).items())]
 
 
+def _put(f: Path, text: str) -> None:
+    """一時ファイルに書いてから名前を付け替える（途中まで書けて壊れたファイルを残さない）"""
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8"); os.replace(tmp, f)
+
+
 def _write(S, rel: str, obj) -> None:
     """暗号化して書く（開発用の控え dev/ は作らない。data を重くしないため）"""
-    f = S.data / "enc" / rel
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(encrypt_bytes(S.key, gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 6))), encoding="utf-8")
+    _put(S.data / "enc" / rel, json.dumps(encrypt_bytes(S.key, gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 6))))
 
 
 def write_raw(R, rel: str, raw: bytes) -> None:
-    f = R.data / "enc" / rel
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(encrypt_bytes(R.key, gzip.compress(raw, 6))), encoding="utf-8")
+    _put(R.data / "enc" / rel, json.dumps(encrypt_bytes(R.key, gzip.compress(raw, 6))))
 
 
 def read_raw(R, rel: str):
@@ -90,7 +94,7 @@ def read_raw(R, rel: str):
 
 def _chunks(S, sub: str, date: str) -> list:
     d = S.data / "enc" / sub / date
-    return sorted(p for p in d.glob("[0-9]*.json")) if d.exists() else []
+    return sorted(p for p in d.glob("*.json") if re.fullmatch(r"\d{5}", p.stem)) if d.exists() else []   # 連番（数字5桁）のファイルだけ
 
 
 def _next_no(files) -> int:

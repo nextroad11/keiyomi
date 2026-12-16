@@ -163,8 +163,9 @@ def dump(root):
 
 
 
-def simulate(H, start, end, tmp, inject=None, raw=True):
+def simulate(H, start, end, tmp, inject=None, raw=True, post=0.0):
     """ワークフローの毎分のループをまねる：1回終わったら次の分の境目まで待つ（60秒を超えたら1分飛ぶ）。
+    post：daily.py の後の処理（予想と保存）にかかる秒数の仮定。
     独立監査（第2回）の部品を取り込んだ。戻り値：各回の {start, dur, end, out, req}"""
     inject = inject or {}; recs = []
     H.clock.set(start); t = H.clock.t; H.clock.set(end); t_end = H.clock.t
@@ -172,7 +173,7 @@ def simulate(H, start, end, tmp, inject=None, raw=True):
         s = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M:%S")
         for k, v in inject.get(s[:5], {}).items(): setattr(H.site, k, v)
         n0 = len(H.site.requests)
-        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t
+        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t; H.clock.t += post
         H.site.fail, H.site.boom, H.site.raise_on = set(), 0, None
         recs.append({"start": s, "dur": round(dur, 1), "end": e, "out": o, "req": len(H.site.requests) - n0})
         if (tmp / "done").exists(): break

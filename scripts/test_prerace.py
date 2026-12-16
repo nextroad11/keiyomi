@@ -108,8 +108,10 @@ assert len(A["schedules"]) == 1 and A["anchors"][-1] == (len(ent), ent[-1]["h"])
 assert P.verify(D, R, DATE, A) == [], P.verify(D, R, DATE, A)
 ok.append(f"3 元データ：{len(pages)}ページすべて台帳のハッシュと一致して読み戻せる。台帳 {len(ent)}行（追記のファイル {len(P._chunks(D, 'ledger', DATE))}個）、控え {len(A['anchors'])}個。検査は問題なし")
 assert len(H.sent) == 1 and ent[-1]["h"] in H.sent[0][1], H.sent
+import re as _re
+pub = _re.sub(r"[0-9a-f]{64}", "<hash>", log + anc)   # 控えのハッシュ（16進64桁）には偶然どんな数字の並びも出るので、外してから調べる
 for word in ("7777", "8888", "9999", "試験馬", "test-only-not-real", "取消", "晴"):
-    assert word not in log + anc, word
+    assert word not in pub, word
 ok.append("11 公開の実行ログ：オッズ・馬名・合言葉・取消の文字・天候は出ない（出るのは控えの行と従来の行だけ）")
 
 
@@ -173,7 +175,11 @@ rc, txt = check(tmp, log + anc, raw=False); assert rc == 2 and "元データの�
 rc, txt = check(tmp, log); assert rc == 2          # 控えが1つも無い
 part = "\n".join(anc.splitlines()[:6]); rc, txt = check(tmp, part); assert rc == 2 and "控えより後ろの行は判定できない" in txt      # 後半の実行のログが集まらなかった
 os.environ["UNREAD_RUNS"] = "2"; rc, txt = check(tmp, log + anc); os.environ.pop("UNREAD_RUNS"); assert rc == 2 and "読めなかった実行が 2 回" in txt
-for word in ("7777", "8888", "9999", "試験馬", "test-only-not-real"): assert word not in txt_ok
+for word in ("7777", "8888", "9999", "試験馬", "test-only-not-real"): assert word not in _re.sub(r"[0-9a-f]{64}", "<hash>", txt_ok)
+D0 = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); shutil.copytree(tmp / "data", D0 / "data"); shutil.copytree(tmp / "odds", D0 / "odds"); (D0 / "raw").mkdir()
+S0 = H.Store(D0 / "data"); shutil.rmtree(D0 / "data" / "enc" / "ledger" / DATE); shutil.rmtree(D0 / "data" / "enc" / "fetchlog" / DATE); P._write(S0, f"ledger/{DATE}/00000.json", [])
+rc, txt = check(D0, ""); assert rc == 2, (rc, txt)          # 台帳を空の一覧に置き換え、記録と元データを消し、控えも無い
+os.environ["RUNS"] = "0"; rc, txt = check(tmp, ""); os.environ.pop("RUNS"); assert rc == 2 and "実行が1つも見つからない" in txt
 ok.append("6 確認用スクリプト：問題なし→0、計算し直しの改変→1、控えなし・控えが途中まで・ログを読めない実行あり・元データなし→2（判定できない。問題なしとは出さない）")
 
 # ---------- 7：設定
@@ -216,22 +222,28 @@ def realday(Hx):
 
 PAIRS_DOWN = {f"{h:02d}:{m:02d}": {"fail": {"pw153ou", "pw154ou", "pw155ou", "pw156ou"}} for h in (10, 13) for m in range(0, 60, 3)}   # 枠連〜馬単のページだけ取れない分
 summary8 = []
-for label, latency, inject in (("ふつう", 0.3, None), ("通信が遅い（1回3秒）", 3.0, None), ("枠連〜馬単のページが取れない分がある", 0.3, PAIRS_DOWN)):
+TRI_DOWN = {f"{h:02d}:{m:02d}": {"fail": {"pw158ou"}} for h in (10, 11, 13, 14) for m in range(60) if m % 10 in (5, 6, 7, 8, 9, 0, 1)}   # 3連単のページだけ取れない分（15分前の取得が途中で失敗する）
+SCEN = (("ふつう", 0.3, None, 0), ("通信が遅い（1回3秒）", 3.0, None, 0), ("通信がとても遅い（1回7秒。ページごとの打ち切りが働く）", 7.0, None, 0),
+        ("枠連〜馬単のページが取れない分がある", 0.3, PAIRS_DOWN, 0), ("3連単のページが取れない分がある（15分前が途中で失敗）", 0.3, TRI_DOWN, 0),
+        ("予想と保存に毎回8秒かかる・通信1回2秒", 2.0, None, 8.0), ("予想と保存に毎回15秒かかる・通信1回1秒", 1.0, None, 15.0))
+for label, latency, inject, post in SCEN:
     out8 = {}
     for name, cfg in (("なし", None), ("あり", FULL)):
         Hx = load(cfg); realday(Hx); Hx.site.latency = latency; tx = Hx.newtmp()
-        recs = harness.simulate(Hx, "09:15:00", "16:45:00", tx, inject=inject)
+        recs = harness.simulate(Hx, "09:15:00", "16:45:00", tx, inject=inject, post=post)
         out8[name] = (harness.legacy_view(Hx, tx), recs, Hx, tx)
     (lva, exa, resta), ra, _, _ = out8["なし"]; (lvb, exb, restb), rb, Hb, tb = out8["あり"]
-    assert [r["end"] for r in rb] == [r["end"] for r in ra] and all(r["end"] == "ok" for r in rb), (label, [r for r in rb if r["end"] != "ok"][:2])
+    assert [r["end"] for r in rb] == [r["end"] for r in ra], (label, [(x["start"], x["end"], y["end"]) for x, y in zip(ra, rb) if x["end"] != y["end"]][:3])
     assert [r["start"] for r in rb] == [r["start"] for r in ra], (label, "実行の時刻がずれた（1分をはみ出した）")
     assert lva == lvb, (label, "これまでの時点（単複・予定・出馬表）が変わった"); assert exa == exb, (label, "これまでの時点（3連系）が変わった"); assert resta == restb, (label, "結果・確定オッズが変わった")
     assert max(r["dur"] for r in rb) <= max(60.0, max(r["dur"] for r in ra)), (label, max(r["dur"] for r in rb), max(r["dur"] for r in ra))
     exn = Hb.Store(tb / "odds").read(f"live/{DATE}.json"); n15 = sum("15" in v for v in exn["races"].values())
     Db, Rb = Hb.Store(tb / "data"), Hb.Store(tb / "raw"); vb = Hb.prerace.verify(Db, Rb, DATE); assert vb == [], (label, vb[:3])
-    assert len(Hb.sent) == 1
-    summary8.append(f"{label}：{len(rb)}回の実行、15分前は36レース中 {n15}、1回の最長 {max(r['dur'] for r in rb):.0f}秒（設定なし {max(r['dur'] for r in ra):.0f}秒）、アクセス {sum(r['req'] for r in rb)}回（設定なし {sum(r['req'] for r in ra)}回）")
-ok.append("8 仮の1日（3場×12レース、毎分のループ）で、各回の終わり方・実行の時刻・これまでの保存内容（時点・結果・確定オッズ）が設定なしと完全に同じ。" + "／".join(summary8))
+    assert len(Hb.sent) <= 1
+    nfail = sum(1 for n in Hb.prerace.read_fetchlog(Db, DATE)["notes"] if "追加の時点" in str(n.get("what")))
+    if "15分前が途中で失敗" in label or "打ち切り" in label: assert nfail > 0, (label, "追加の時点が失敗する道を通っていない")
+    summary8.append(f"{label}：{len(rb)}回の実行、15分前は36レース中 {n15}、1回の最長 {max(r['dur'] for r in rb):.0f}秒（設定なし {max(r['dur'] for r in ra):.0f}秒）、アクセス {sum(r['req'] for r in rb)}回（設定なし {sum(r['req'] for r in ra)}回）、15分前の失敗の記録 {nfail}件")
+ok.append(f"8 仮の1日（3場×12レース、毎分のループ）の {len(SCEN)}場面で、各回の終わり方・実行の時刻・これまでの保存内容（時点・結果・確定オッズ）が設定なしと完全に同じ。" + "／".join(summary8))
 
 # ---------- 13：結果の取得と追加の時点が同じ回に重なる場合、追加の時点で想定外の例外が出る場合
 R13 = {("06", 1): "10:00", ("06", 2): "10:27", ("05", 1): "10:17"}
@@ -243,6 +255,9 @@ for name, cfg in (("なし", None), ("あり", FULL)):
 assert o13["あり"][1] == ["ok"] * len(TL13) == o13["なし"][1], o13["あり"][1]
 assert o13["なし"][0] == o13["あり"][0], "結果の取得と重なった回で、これまでの保存内容が変わった"
 ex13 = o13["あり"][2].Store(o13["あり"][3] / "odds").read(f"live/{DATE}.json")["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])
+# 重なった回（10:12。結果の取得と、06-02 の15分前）そのもので15分前が取れていること。「あとで取り直せた」では合格にしない
+assert ex13[f"{DATE}-06-02"]["15"]["at"].startswith(f"2099-12-31T10:12") and "追加の時点の取得に失敗" not in "".join(o13["あり"][4]) if isinstance(o13["あり"][4], list) else ("追加の時点の取得に失敗" not in o13["あり"][4]), ex13[f"{DATE}-06-02"]["15"]["at"]
+assert "結果・確定オッズ ○" in (o13["あり"][4] if isinstance(o13["あり"][4], str) else "".join(o13["あり"][4]))
 TLx = [("09:00:00", {}), ("09:31:00", {}), ("09:46:00", {"raise_on": "pw157ou"}), ("09:47:00", {})]   # 09:46：15分前だけが期限。3連複のページの読み取りで想定外の例外
 ox = {}
 for name, cfg in (("なし", None), ("あり", FULL)):

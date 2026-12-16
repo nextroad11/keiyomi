@@ -64,8 +64,8 @@ CFG = _cfg()
 EX_MARKS = list(CFG.get("ex_marks") or LEGACY_EX)
 RESULT_AFTER = 12  # 発走から何分後に結果を見にいくか
 BUDGET = 50  # 1回で使う秒数の目安（次の分にはみ出さない）
-EXTRA_START = 30    # 追加の時点：この秒数を過ぎていたら、そのレースの分は始めない
-EXTRA_PAGE = 45     # 追加の時点：この秒数を過ぎていたら、次のページは取らない（その時点は保存しない）
+EXTRA_START = 20    # 追加の時点：この秒数を過ぎていたら、そのレースの分は始めない
+EXTRA_PAGE = 35     # 追加の時点：この秒数を過ぎていたら、次のページは取らない（その時点は保存しない）。この後に予想と保存の時間が要るので、早めに切り上げる
 EXTRA_TIMEOUT = 8   # 追加の時点：1ページの通信の待ち時間（秒）。やり直しはしない
 
 
@@ -120,7 +120,7 @@ def _run(ctx):
     now = now_jst()
     date = a.date or (now + dt.timedelta(days=1 if a.preview else 0)).strftime("%Y%m%d")
     D, O = Store(Path(a.data)), Store(Path(a.odds))
-    cl = jra.Client()
+    cl = jra.Client(record=True) if CFG.get("prerace") and not a.preview else jra.Client()
     ctx.update(cl=cl, D=D, date=date, raw=a.raw, preview=a.preview)
     live = D.read(f"live/{date}.json", None)
 
@@ -295,8 +295,10 @@ def _run(ctx):
                     return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=EXTRA_TIMEOUT)
                 page = tf_pages.get(rid) or one(r["odds_cname"])
                 c7, c8 = _exotic_links(page, rid)
-                trio = jra.parse_odds_trio(one(c7)) if c7 else {}
-                tri = jra.parse_odds_trifecta(one(c8)) if c8 else {}
+                if not c7 or not c8:
+                    raise RuntimeError("3連複・3連単へのリンクが無い")   # 空のまま「取れた」ことにしない
+                trio = jra.parse_odds_trio(one(c7))
+                tri = jra.parse_odds_trifecta(one(c8))
                 nos = sorted(no for x in (r["card"] or {}).get("runners", []) if (no := x.get("no")))
                 pairs = {}
                 for kind, pre in PAIR_PAGES.items():
