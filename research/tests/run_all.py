@@ -6,6 +6,7 @@ import exotic as X, pl, prod, stage, scoring  # noqa: E402
 
 R = pickle.load(open("/tmp/ten/races.pkl", "rb")); BY = {r["id"]: r for r in R}; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
 B = pd.read_pickle("/tmp/research/wf_bets.pkl"); W = pd.read_pickle("/tmp/research/wf_races.pkl")
+T = pd.read_pickle("/tmp/research/tri_points_bets.pkl")   # 3連単の検証の買い目（tri_points.py、全9通り）
 DF = pd.read_pickle("/tmp/research/feat2_20250531_20261113.pkl"); COLS = ["logp_mkt"] + prod.Z
 
 
@@ -91,7 +92,10 @@ def t5_deadheat():
     b = B[B.rid.isin(dh.rid)]; hits = 0
     for x in b.itertuples():
         want = scoring.pays(BY[x.rid], "3連複").get(x.combo, 0); assert x.ret == want, (x.rid, x.combo, x.ret, want); hits += want > 0
-    return f"同着の払戻を組ごとに採点。検証に同着 {len(dh)}レースを含む（買い目 {len(b)}点、的中 {hits}点が公式の払戻と一致）"
+    dt = {rid for rid in T.rid.unique() if len(scoring.pays(BY[rid], "3連単")) > 1}; th = 0
+    for x in T[T.rid.isin(dt)].itertuples():
+        want = scoring.pays(BY[x.rid], "3連単").get(x.combo, 0); assert x.ret == want, (x.rid, x.combo); th += want > 0
+    return f"同着の払戻を組ごとに採点。3連複の検証に同着 {len(dh)}レース（買い目 {len(b)}点、的中 {hits}点が公式と一致）、3連単の検証に同着 {len(dt)}レース（的中 {th}点が公式と一致）"
 
 
 def t6_refund():
@@ -106,7 +110,12 @@ def t6_refund():
         sc = scoring.scratched(BY[rid])
         if sc: bad += sum(any(int(h) in sc for h in c.split("-")) for c in g.combo)
     assert bad == 0, bad
-    return f"取消・除外の馬を含む買い目は返還、競走中止は外れ、不成立は全額返還。検証の買い目 {len(B)}点に取消・除外の馬を含むものは0"
+    badt = 0
+    for rid, g in T.groupby("rid"):
+        sc = scoring.scratched(BY[rid])
+        if sc: badt += sum(any(int(h) in sc for h in c.split("-")) for c in g.combo)
+    assert badt == 0, badt
+    return f"3連単の買い目 {len(T)}点にも取消・除外の馬を含むものは0。" + f"取消・除外の馬を含む買い目は返還、競走中止は外れ、不成立は全額返還。検証の買い目 {len(B)}点に取消・除外の馬を含むものは0"
 
 
 def t7_scoring():
@@ -120,7 +129,11 @@ def t7_scoring():
         fin = sorted([r for r in BY[rid]["runners"] if r.get("pos")], key=lambda r: r["pos"])[:3]
         if len(combos) == 1 and len(fin) == 3: order += "-".join(str(n) for n in sorted(r["no"] for r in fin)) not in combos
     assert order == 0, order
-    return f"買い目 {len(B)}点すべてで、払戻が公式の払戻と一致（的中 {hit}点）。公式の当たりの組は着順の上位3頭と一致"
+    badt = 0; hitt = 0
+    for x in T.itertuples():
+        want = scoring.pays(BY[x.rid], "3連単").get(x.combo, 0); badt += x.ret != want; hitt += want > 0
+    assert badt == 0, badt
+    return f"3連単の買い目 {len(T)}点も公式の払戻と一致（的中 {hitt}点）。" + f"買い目 {len(B)}点すべてで、払戻が公式の払戻と一致（的中 {hit}点）。公式の当たりの組は着順の上位3頭と一致"
 
 
 if __name__ == "__main__":

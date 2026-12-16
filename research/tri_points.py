@@ -37,10 +37,41 @@ def arrays(g, race, v):
     return dict(n=n, tri=tri, Xg=gs[COLS].to_numpy(float), lm=gs["logp_mkt"].to_numpy(float), wt=wt, pay=race["pay"]["3連単"][0]["yen"])
 
 
+def arrays2(g, race, v):
+    """修正版（2026-12-16）：取消・除外の馬がいるレース、同着のレースを外さない。競走中止の馬は出走表に残る（feats 側）。
+    取消・除外の馬（g に居ない）を含む並びは確率0。当たりの並びは同着なら複数。"""
+    if g is None or race is None or v is None or not (race.get("pay") or {}).get("3連単"):
+        return None
+    nos = v["nos"]; n = len(nos)
+    tri = np.frombuffer(base64.b64decode(v["tri"]), dtype="<u4") / 10
+    if len(tri) != n * (n - 1) * (n - 2) or set(g["no"]) - set(nos) or len(g) < 3:
+        return None
+    have = set(int(x) for x in g["no"]); pres = np.array([no in have for no in nos]); sub = [no for no in nos if no in have]
+    gs = g.set_index(g["no"].astype(int)).loc[sub]; pos = {no: i for i, no in enumerate(nos)}
+    P, _, _ = X.perms(n); mask = pres[P[:, 0]] & pres[P[:, 1]] & pres[P[:, 2]]
+    pays = {}
+    for r in race["pay"]["3連単"]:
+        w3 = [pos[int(x)] for x in r["combo"].replace(" ", "").split("-")]
+        pays[int(np.where((P[:, 0] == w3[0]) & (P[:, 1] == w3[1]) & (P[:, 2] == w3[2]))[0][0])] = r["yen"]
+    return dict(n=n, nos=nos, P=P, mask=mask, tri=tri, Xg=gs[COLS].to_numpy(float), lm=gs["logp_mkt"].to_numpy(float),
+                pays=pays, wt=next(iter(pays)) if len(pays) == 1 else None)
+
+
+def stage_full(a, ST):
+    """出走表にいる馬だけで着順ごとの確率を作り、全部の並びの番号に戻す（居ない馬を含む並びは0）"""
+    t, m = stage.tri_probs(a["Xg"], a["lm"], ST); ft = np.zeros(len(a["mask"])); fm = np.zeros(len(a["mask"]))
+    ft[a["mask"]] = t; fm[a["mask"]] = m
+    return ft, fm
+
+
 def fit_t2(items, ST):
     dd = []
     for a in items:
-        st_t, st_m = stage.tri_probs(a["Xg"], a["lm"], ST); q, ok = X.market_prob(a["tri"])
+        if "mask" in a:
+            if a["wt"] is None: continue
+            st_t, st_m = stage_full(a, ST); q, ok = X.market_prob(a["tri"]); ok = ok & a["mask"]
+        else:
+            st_t, st_m = stage.tri_probs(a["Xg"], a["lm"], ST); q, ok = X.market_prob(a["tri"])
         if ok[a["wt"]]:
             dd.append((np.stack([np.log(q + 1e-9), np.log(st_t + 1e-12), np.log(st_m + 1e-12)], 1).astype(np.float32), ok, a["wt"]))
     def nll(w):
@@ -62,23 +93,24 @@ def run():
             tr = df[(df.date >= a0) & (df.date <= a1)]
             ST = stage.fit(pl.pack(tr, COLS)); ST["wm"] = stage.fit_market(pl.pack(tr, ["logp_mkt"]))
             trr = sorted(r for r in tr.rid.unique() if r in EX); samp = rng.choice(trr, min(6000, len(trr)), replace=False)
-            items = [a for a in (arrays(G.get(r), byid.get(r), EX.get(r)) for r in samp) if a]
+            items = [a for a in (arrays2(G.get(r), byid.get(r), EX.get(r)) for r in samp) if a]
             bw = fit_t2(items, ST)
         meta[name] = {"bw_t2": np.round(bw, 4).tolist()}
         te = df[(df.date >= b0) & (df.date <= b1)]; n_ok = 0
         for rid in te.rid.unique():
-            a = arrays(G.get(rid), byid[rid], EX.get(rid))
+            a = arrays2(G.get(rid), byid[rid], EX.get(rid))
             if not a: continue
             n_ok += 1
-            st_t, st_m = stage.tri_probs(a["Xg"], a["lm"], ST); q, ok = X.market_prob(a["tri"])
+            st_t, st_m = stage_full(a, ST); q, ok = X.market_prob(a["tri"]); ok = ok & a["mask"]
             if ok.sum() == 0: continue
+            q = np.where(ok, q, 0); q = q / q.sum()
             p = X.blend([np.log(q + 1e-9), np.log(st_t + 1e-12), np.log(st_m + 1e-12)], bw, ok); ev = p * a["tri"]
             for vn, (th, pmin, cap) in VARIANTS.items():
                 idx = np.where(ok & (ev >= th) & (p >= pmin))[0]; idx = idx[np.argsort(-p[idx])][:cap]
                 for i in idx:
-                    bets.append((vn, name, rid, byid[rid]["date"], float(p[i]), float(a["tri"][i]), a["pay"] if i == a["wt"] else 0))
+                    bets.append((vn, name, rid, byid[rid]["date"], float(p[i]), float(a["tri"][i]), a["pays"].get(int(i), 0), "-".join(str(a["nos"][j]) for j in a["P"][i])))
         nraces[name] = n_ok; print(name, n_ok, "レース", meta[name], f"{time.time()-t0:.0f}秒", flush=True)
-    B = pd.DataFrame(bets, columns=["v", "fold", "rid", "date", "p", "odds", "ret"])
+    B = pd.DataFrame(bets, columns=["v", "fold", "rid", "date", "p", "odds", "ret", "combo"])
     B.to_pickle("/tmp/research/tri_points_bets.pkl"); json.dump({"meta": meta, "nraces": nraces}, open("/tmp/research/tri_points_meta.json", "w"), ensure_ascii=False)
 
 
