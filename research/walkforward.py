@@ -23,7 +23,8 @@ def load():
 
 
 def arrays(g, race, v, W3, WM):
-    if g is None or race is None or v is None or "3連単" not in race["pay"] or len(race["pay"]["3連単"]) > 1 or len(race["pay"].get("3連複", [])) > 1:
+    # 2026-12-16 修正：同着（払戻が複数）のレースを外さない。以前は結果を見て外していた。
+    if g is None or race is None or v is None or "3連単" not in race["pay"] or not race["pay"].get("3連複"):
         return None
     nos = v["nos"]; n = len(nos)
     tri = np.frombuffer(base64.b64decode(v["tri"]), dtype="<u4") / 10; trio = np.frombuffer(base64.b64decode(v["trio"]), dtype="<u4") / 10
@@ -34,16 +35,19 @@ def arrays(g, race, v, W3, WM):
     for i, no in enumerate(g["no"]):
         s_ai[pos[no]], s_mk[pos[no]] = sa[i], sm[i]
     P, Cc, M = X.perms(n)
-    w3 = [pos[int(x)] for x in race["pay"]["3連単"][0]["combo"].split("-")]
-    wf = int(np.where((Cc == sorted(w3)).all(1))[0][0])
-    return dict(n=n, tri=tri, trio=trio, s_ai=s_ai, s_mk=s_mk, wf=wf, pay_f=race["pay"]["3連複"][0]["yen"])
+    pays_f = {}   # 当たりの組の番号 → 払戻（同着なら複数）
+    for r in race["pay"]["3連複"]:
+        c = sorted(pos[int(x)] for x in r["combo"].replace(" ", "").split("-"))
+        pays_f[int(np.where((Cc == c).all(1))[0][0])] = r["yen"]
+    wf = next(iter(pays_f)) if len(pays_f) == 1 else None   # 当てはまりの計算は同着のレースを除く（件数は別に数える）
+    return dict(n=n, nos=nos, C=Cc, tri=tri, trio=trio, s_ai=s_ai, s_mk=s_mk, wf=wf, pays_f=pays_f)
 
 
 def fit_bw(G, byid, EX, rids, W3, WM):
     dd = []
     for rid in rids:
         a = arrays(G.get(rid), byid.get(rid), EX.get(rid), W3, WM)
-        if not a: continue
+        if not a or a["wf"] is None: continue
         n = a["n"]; pt, pmt = X.pl_tri(a["s_ai"]), X.pl_tri(a["s_mk"])
         q, ok = X.market_prob(a["trio"])
         if ok[a["wf"]]:
@@ -90,10 +94,12 @@ def run():
             o = a["trio"]; ev = pf * o; c3 = okf & (ev >= 1) & (pf >= 0.01) & (o >= 10)
             q, _ = X.market_prob(o)
             rows.append(dict(base, status="買い" if c3.any() else "見送り",
-                             nll_trio=float(-np.log(pf[a["wf"]] + 1e-12)) if okf[a["wf"]] else np.nan,
-                             nll_trio_mkt=float(-np.log(q[a["wf"]] + 1e-12)) if okf[a["wf"]] else np.nan))
+                             deadheat=len(a["pays_f"]) > 1,
+                             nll_trio=float(-np.log(pf[a["wf"]] + 1e-12)) if a["wf"] is not None and okf[a["wf"]] else np.nan,
+                             nll_trio_mkt=float(-np.log(q[a["wf"]] + 1e-12)) if a["wf"] is not None and okf[a["wf"]] else np.nan))
             for i in np.where(c3)[0]:
-                bets.append(dict(base, odds=float(o[i]), p=float(pf[i]), ev=float(ev[i]), ret=a["pay_f"] if i == a["wf"] else 0))
+                bets.append(dict(base, odds=float(o[i]), p=float(pf[i]), ev=float(ev[i]), ret=a["pays_f"].get(int(i), 0),
+                                 combo="-".join(str(a["nos"][j]) for j in a["C"][i])))
         print(name, meta[name], f"{time.time()-t0:.0f}秒", flush=True)
     pd.DataFrame(bets).to_pickle("/tmp/research/wf_bets.pkl"); pd.DataFrame(rows).to_pickle("/tmp/research/wf_races.pkl")
     json.dump(meta, open("/tmp/research/wf_meta.json", "w"), ensure_ascii=False, indent=1)

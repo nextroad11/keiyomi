@@ -1,0 +1,134 @@
+"""自動テスト7項目（研究計画書12章）。1つでも落ちたら、その検証結果は有効としない。
+使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
+import sys, pickle, copy, base64, subprocess, traceback, numpy as np, pandas as pd
+sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
+import exotic as X, pl, prod, stage, scoring  # noqa: E402
+
+R = pickle.load(open("/tmp/ten/races.pkl", "rb")); BY = {r["id"]: r for r in R}; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
+B = pd.read_pickle("/tmp/research/wf_bets.pkl"); W = pd.read_pickle("/tmp/research/wf_races.pkl")
+DF = pd.read_pickle("/tmp/research/feat2_20250531_20261113.pkl"); COLS = ["logp_mkt"] + prod.Z
+
+
+def sample_races(k=400, seed=1):
+    rng = np.random.default_rng(seed); te = DF[DF.date >= "20260601"]; rids = [r for r in te.rid.unique() if r in EX]
+    for rid in rng.choice(rids, min(k, len(rids)), replace=False):
+        g = te[te.rid == rid]; v = EX[rid]; nos = v["nos"]; n = len(nos)
+        if len(g) != n or set(g.no) != set(nos): continue
+        tri = np.frombuffer(base64.b64decode(v["tri"]), dtype="<u4") / 10; trio = np.frombuffer(base64.b64decode(v["trio"]), dtype="<u4") / 10
+        if len(tri) != n * (n - 1) * (n - 2): continue
+        yield rid, g.set_index("no").loc[nos], n, tri, trio
+
+
+def t1_outcome_leak():
+    out = subprocess.run([sys.executable, "/home/claude/rs/research/test_outcome_leak.py"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-300:]
+    return out.stdout.strip().splitlines()[-1]
+
+
+def t2_future_leak():
+    """後の日付のデータを消しても、それより前のレースの特徴量が変わらない"""
+    import feats
+    rs = [r for r in R if "20230101" <= r["date"] <= "20240630"]; cut = "20240331"
+    a = feats.build(rs, "20231231"); b = feats.build([r for r in rs if r["date"] <= cut], "20231231")
+    a = a[a.date <= cut].set_index(["rid", "no"]); b = b.set_index(["rid", "no"])
+    assert len(a) == len(b); d = np.nanmax(np.abs(a.loc[b.index, prod.Z].to_numpy(float) - b[prod.Z].to_numpy(float)))
+    assert d < 1e-9, d
+    return f"{len(b)}頭で、{cut} より後のデータを消しても特徴量は同じ（最大差 {d:.1e}）"
+
+
+def _probs(g, n, tri, trio, rng):
+    K = len(COLS); W3 = np.r_[0.85, rng.normal(0, 0.05, K - 1)]; WM = np.array([0.9])
+    ST = {"w": W3.tolist(), "D": rng.normal(0, 0.02, (2, K)).tolist(), "wm": [1.0, 0.8, 0.7]}
+    Xg = g[COLS].to_numpy(float); lm = g["logp_mkt"].to_numpy(float)
+    # 本番と同じ道筋（prod.strengths は合計1に正規化して返す）。X.pl_tri は入力の合計が1であることが前提（自分では正規化しない）
+    s_ai, s_mk = prod.strengths(g.reset_index(), W3, WM); assert abs(s_ai.sum() - 1) < 1e-9 and abs(s_mk.sum() - 1) < 1e-9
+    st = stage.tri_probs(Xg, lm, ST); bw = [0.7, 0.8, -0.5]
+    pr, pt = prod.exotic_probs(s_ai, s_mk, tri, trio, {"t": bw, "f": bw, "t2": bw}, stage=st)
+    return pr, pt, st
+
+
+def t3_normalization():
+    rng = np.random.default_rng(3); m = 0; worst = 0
+    for rid, g, n, tri, trio in sample_races():
+        pr, pt, st = _probs(g, n, tri, trio, rng)
+        for name, v in (("PLの3連単", pt), ("着順ごとの3連単AI", st[0]), ("着順ごとの3連単人気", st[1]), ("PLの3連複", X.trio_from_tri(pt, n)), ("混ぜた3連単", pr["t"][0]), ("混ぜた3連複", pr["f"][0])):
+            if v is None: continue
+            e = abs(float(v.sum()) - 1); worst = max(worst, e); assert e < 1e-6, (rid, name, v.sum()); assert (v >= 0).all()
+        for k in ("t", "f"):
+            p, ok = pr[k]
+            if p is not None: assert p[~ok].sum() == 0, (rid, "オッズの無い組に確率がある")
+        m += 1
+    assert m >= 200, m
+    return f"{m}レース×6種類の確率で、合計が1（最大のずれ {worst:.1e}）、負の値なし、オッズの無い組は0"
+
+
+def t4_exclusivity():
+    rng = np.random.default_rng(4); m = 0
+    for rid, g, n, tri, trio in sample_races(200, 2):
+        P, C, M = X.perms(n); assert (P[:, 0] != P[:, 1]).all() and (P[:, 1] != P[:, 2]).all() and (P[:, 0] != P[:, 2]).all()
+        assert len(P) == n * (n - 1) * (n - 2) and len(C) == n * (n - 1) * (n - 2) // 6
+        pr, pt, st = _probs(g, n, tri, trio, rng)
+        for v in (pt, st[0], pr["t"][0]):
+            if v is None: continue
+            top3 = sum(np.bincount(P[:, k], weights=v, minlength=n) for k in range(3))
+            assert abs(top3.sum() - 3) < 1e-6 and (top3 <= 1 + 1e-9).all(), (rid, top3.sum(), top3.max())
+            for k in range(3): assert abs(np.bincount(P[:, k], weights=v, minlength=n).sum() - 1) < 1e-6
+        f = X.trio_from_tri(pt, n); j = rng.integers(0, len(C)); assert abs(f[j] - pt[M == j].sum()) < 1e-12 and (M == j).sum() == 6
+        m += 1
+    return f"{m}レースで、同じ馬が2つの着順に入る並びなし、各馬の3着以内の確率は1以下で合計3、3連複は3連単6通りの合計"
+
+
+def _race(pay, runners):
+    return {"pay": pay, "runners": runners}
+
+
+def t5_deadheat():
+    run = [{"no": i, "pos": p, "pos_text": None} for i, p in ((1, 1), (2, 2), (3, 3), (4, 3), (5, 5))]
+    r = _race({"3連複": [{"combo": "1-2-3", "yen": 800}, {"combo": "1-2-4", "yen": 1200}]}, run)
+    got = scoring.settle([((3, 1, 2), 100), ((1, 2, 4), 200), ((1, 2, 5), 100)], r, "3連複")
+    assert got == [(800.0, False), (2400.0, False), (0.0, False)], got
+    dh = W[W.deadheat == True]; assert len(dh) > 0 and (dh.status != "データ不足").all()
+    b = B[B.rid.isin(dh.rid)]; hits = 0
+    for x in b.itertuples():
+        want = scoring.pays(BY[x.rid], "3連複").get(x.combo, 0); assert x.ret == want, (x.rid, x.combo, x.ret, want); hits += want > 0
+    return f"同着の払戻を組ごとに採点。検証に同着 {len(dh)}レースを含む（買い目 {len(b)}点、的中 {hits}点が公式の払戻と一致）"
+
+
+def t6_refund():
+    run = [{"no": 1, "pos": 1, "pos_text": None}, {"no": 2, "pos": 2, "pos_text": None}, {"no": 3, "pos": 3, "pos_text": None},
+           {"no": 4, "pos": None, "pos_text": "除外"}, {"no": 5, "pos": None, "pos_text": "中止"}, {"no": 6, "pos": None, "pos_text": "取消"}]
+    r = _race({"3連複": [{"combo": "1-2-3", "yen": 500}], "3連単": [{"combo": "2-1-3", "yen": 3000}]}, run)
+    assert scoring.settle([((1, 2, 4), 300), ((1, 2, 6), 100), ((1, 2, 5), 100), ((1, 2, 3), 100)], r, "3連複") == [(300, True), (100, True), (0.0, False), (500.0, False)]
+    assert scoring.settle([((2, 1, 3), 100), ((1, 2, 3), 100), ((4, 1, 2), 100)], r, "3連単") == [(3000.0, False), (0.0, False), (100, True)]
+    assert scoring.settle([((1, 2, 3), 100)], _race({}, run), "3連複") == [(100, True)]   # 不成立：全額返還
+    bad = 0
+    for rid, g in B.groupby("rid"):
+        sc = scoring.scratched(BY[rid])
+        if sc: bad += sum(any(int(h) in sc for h in c.split("-")) for c in g.combo)
+    assert bad == 0, bad
+    return f"取消・除外の馬を含む買い目は返還、競走中止は外れ、不成立は全額返還。検証の買い目 {len(B)}点に取消・除外の馬を含むものは0"
+
+
+def t7_scoring():
+    bad = 0; hit = 0
+    for x in B.itertuples():
+        want = scoring.pays(BY[x.rid], "3連複").get(x.combo, 0); bad += x.ret != want; hit += want > 0
+    assert bad == 0, bad
+    top = {rid: set(scoring.pays(BY[rid], "3連複")) for rid in B.rid.unique()}
+    order = 0
+    for rid, combos in top.items():
+        fin = sorted([r for r in BY[rid]["runners"] if r.get("pos")], key=lambda r: r["pos"])[:3]
+        if len(combos) == 1 and len(fin) == 3: order += "-".join(str(n) for n in sorted(r["no"] for r in fin)) not in combos
+    assert order == 0, order
+    return f"買い目 {len(B)}点すべてで、払戻が公式の払戻と一致（的中 {hit}点）。公式の当たりの組は着順の上位3頭と一致"
+
+
+if __name__ == "__main__":
+    ok = True
+    for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
+                     ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring)):
+        try:
+            print(f"合格 {name}：{fn()}", flush=True)
+        except Exception as e:  # noqa: BLE001
+            ok = False; print(f"不合格 {name}：{type(e).__name__} {str(e)[:300]}", flush=True); traceback.print_exc(limit=2)
+    print("結果：7項目すべて合格" if ok else "結果：不合格あり（検証結果は有効としない）"); sys.exit(0 if ok else 1)
