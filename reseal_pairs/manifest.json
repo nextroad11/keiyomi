@@ -1,0 +1,46 @@
+{
+ "pairs_2016": {
+  "files": 9,
+  "sha256": "85dc9c544887f434eb8d1c542db03fd6523ee658a5d63e74498bce23b7edf59a"
+ },
+ "pairs_2017": {
+  "files": 111,
+  "sha256": "0ad56f2bc77b5fc855b63bada152148b5873624312b8017dc886b779b272aedf"
+ },
+ "pairs_2018": {
+  "files": 109,
+  "sha256": "39e3131c0c61a0ba031ec024b3a7662c32f034f11068d1d08b28c23b09a9a274"
+ },
+ "pairs_2019": {
+  "files": 110,
+  "sha256": "9998b55ec2cd8cb8f1786d94450215d0d44be09631fa5acefb2399956847bb78"
+ },
+ "pairs_2020": {
+  "files": 109,
+  "sha256": "1d5bf125205db2acfac5499b11818ebd36db91500adc088427199b12db846866"
+ },
+ "pairs_2021": {
+  "files": 106,
+  "sha256": "b88acf8487c2c2c23fadbf01b2714157ef2b76381f3288b1eaabc3b0ee33fa3f"
+ },
+ "pairs_2022": {
+  "files": 108,
+  "sha256": "f84dc1ada59ec6b8c9e2880fc26be622786d75bfa23a70447fb9647c8f82e433"
+ },
+ "pairs_2023": {
+  "files": 107,
+  "sha256": "2fb144886813d8d5f6c4809967ab5149f578d0a0e137ef527b29b1bc493f106d"
+ },
+ "pairs_2024": {
+  "files": 106,
+  "sha256": "a6edb3caeed1df61ad93415e76d1fcdce539847e48a778846900424a3a2a8d54"
+ },
+ "pairs_2025": {
+  "files": 109,
+  "sha256": "8bc21eff2907a0a17b1edad8846d4bcdeae3a877a2f64bb9ede48854dfe390a9"
+ },
+ "pairs_2026": {
+  "files": 107,
+  "sha256": "fd81d035b9a6cb4dcca45d5d5e3b022241df918567c82ef7983635f44475b23e"
+ }
+}
