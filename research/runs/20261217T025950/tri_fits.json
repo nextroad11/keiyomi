@@ -1,0 +1,191 @@
+[
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 48,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.24569960511706712
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 76,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 10,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.008635004953989167
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 51,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.40513365248345035
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 84,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 11,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.005703127241257988
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 56,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.7511764351619009
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 76,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.007158764009782104
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 61,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.7995030914128596
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 75,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.0166954186920254
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 60,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 1.73288204270081
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 82,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.024319680335953553
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 61,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.5835868245462326
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 89,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.027940424333118052
+ },
+ {
+  "name": "stage.fit",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 58,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 1.9072388014902257
+ },
+ {
+  "name": "stage.fit_market",
+  "success": true,
+  "message": "Optimization terminated successfully.",
+  "nit": 87,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": null
+ },
+ {
+  "name": "tri_points.fit_t2",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 8,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 1.0291946454776397
+ }
+]
