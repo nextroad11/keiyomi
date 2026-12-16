@@ -1,0 +1,37 @@
+name: 研究用の追加データ（グレード・馬連ワイド）
+# 研究環境だけの処理。本番のデータは読むだけで、書き込むのは research-out ブランチだけ（中身は研究用公開鍵で封）。
+# グレード：JRA 公式サイトの公開ページ（重賞・オープン特別のレーティング一覧）を 1.1秒に1回までで取得する。
+on:
+  push:
+    branches: [research]
+    paths: ["research/fetch_grades.py", "research/reseal_pairs.py", ".github/workflows/research-extra.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-extra
+jobs:
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q cryptography==43.0.3 requests
+      - name: グレードの元データ（JRA 公式の公開ページ）
+        run: python research/fetch_grades.py out/grades keys/research_pub.txt 2016 2026
+      - name: 馬連・ワイドなどの確定オッズ（本番データを読むだけ）
+        env: { APP_PASS: "${{ secrets.APP_PASS }}" }
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch odds "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" src_odds
+          git -C src_odds sparse-checkout set enc/pairs
+          python research/reseal_pairs.py src_odds out/reseal_pairs keys/research_pub.txt
+      - name: research-out に置く
+        run: |
+          git clone -q --depth 1 --branch research-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ro
+          rm -rf ro/grades ro/reseal_pairs && cp -r out/grades ro/grades && cp -r out/reseal_pairs ro/reseal_pairs
+          cd ro
+          git config user.name "keiyomi-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git diff --cached --quiet && exit 0
+          git commit -q -m "研究用の追加データ（グレードの元ページ・馬連ワイドの確定オッズ、封）"
+          git push -q -u origin research-out
