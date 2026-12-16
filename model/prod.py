@@ -78,6 +78,8 @@ def build_features(hist: pd.DataFrame, today: pd.DataFrame | None, fig_end: str)
 def zscore_race(g: pd.DataFrame) -> pd.DataFrame:
     """1レース分（取消を除いた行）の市場確率と標準化"""
     g = g.copy()
+    if not (np.isfinite(g["odds"].to_numpy(float)) & (g["odds"].to_numpy(float) > 0)).all():
+        raise ValueError("単勝オッズが0・欠けている馬が残っている（呼ぶ前に外す）")
     inv = 1 / g["odds"]
     g["p_mkt"] = inv / inv.sum(); g["logp_mkt"] = np.log(g["p_mkt"])
     g["runs_log"] = np.log1p(g["runs"]); g["female"] = (g["sex"] == "牝").astype(float)
@@ -90,7 +92,10 @@ def zscore_race(g: pd.DataFrame) -> pd.DataFrame:
 
 
 def strengths(g: pd.DataFrame, W3, WM):
-    sc = g[["logp_mkt"] + Z].to_numpy(float) @ np.asarray(W3)
+    x = g[["logp_mkt"] + Z].to_numpy(float)
+    if not np.isfinite(x).all():
+        raise ValueError("強さの計算に有限でない値がある（単勝オッズが0・欠けている馬が残っている）")   # 黙って NaN を返さない（外部監査 指摘8）
+    sc = x @ np.asarray(W3)
     e = np.exp(sc - sc.max()); s_ai = e / e.sum()
     sm = g["logp_mkt"].to_numpy(float) * WM[0]
     e = np.exp(sm - sm.max()); s_mk = e / e.sum()

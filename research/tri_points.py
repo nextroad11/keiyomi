@@ -80,7 +80,8 @@ def fit_t2(items, ST):
             s = np.where(ok, Xm @ w, -1e9); mx = s.max(); e = np.exp(s - mx) * ok; Zs = e.sum(); p = e / Zs
             L += s[wi] - mx - np.log(Zs); Gr += Xm[wi] - (p[:, None] * Xm).sum(0)
         return -L, -Gr
-    return minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B").x
+    r = minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B"); pl.check_fit("tri_points.fit_t2", r)
+    return r.x
 
 
 def run():
@@ -110,6 +111,7 @@ def run():
                 for i in idx:
                     bets.append((vn, name, rid, byid[rid]["date"], float(p[i]), float(a["tri"][i]), a["pays"].get(int(i), 0), "-".join(str(a["nos"][j]) for j in a["P"][i])))
         nraces[name] = n_ok; print(name, n_ok, "レース", meta[name], f"{time.time()-t0:.0f}秒", flush=True)
+    json.dump(pl.FITS, open("/tmp/research/tri_fits.json", "w"), ensure_ascii=False, indent=1)
     B = pd.DataFrame(bets, columns=["v", "fold", "rid", "date", "p", "odds", "ret", "combo"])
     B.to_pickle("/tmp/research/tri_points_bets.pkl"); json.dump({"meta": meta, "nraces": nraces}, open("/tmp/research/tri_points_meta.json", "w"), ensure_ascii=False)
 

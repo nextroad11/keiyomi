@@ -40,12 +40,17 @@ def class_level(cls: str | None, name: str | None) -> float:
     for k, v in (("新馬", 0), ("未勝利", 0), ("1勝", 1), ("500万", 1), ("2勝", 2), ("1000万", 2), ("3勝", 3), ("1600万", 3)):
         if k in c:
             return v
-    if re.search(r"G[1Ⅰ]|ＧⅠ|GⅠ", c):
-        return 6
-    if re.search(r"G[23ⅡⅢ]|ＧⅡ|ＧⅢ|GⅡ|GⅢ", c):
-        return 5
-    if "オープン" in c or "リステッド" in c or "L" in (cls or ""):
+    # 2026-12-17 修正（外部監査 指摘9）：表記ゆれ（GI・GⅠ・ＧⅠ・G1、GII・GⅡ・G2 …）をそろえてから判定する。
+    # 以前は半角の GI・GII・GIII が判定できず 2 になっていた。長い表記（III・II）を先に見る。
+    import unicodedata
+    u = unicodedata.normalize("NFKC", c).upper()          # Ⅰ→I、Ⅱ→II、Ⅲ→III、全角→半角
+    m = re.search(r"(?<![A-Z])(?:J・)?G(III|II|I|[123])(?![A-Z0-9])", u)
+    if m:
+        return 6 if m.group(1) in ("I", "1") else 5
+    if "オープン" in c or "リステッド" in c or re.search(r"(?<![A-Z])L(?![A-Z])", unicodedata.normalize("NFKC", cls or "").upper()):
         return 4
+    if not c:
+        return np.nan                                     # クラス名が取れていないレースは「不明」（以前は 2勝クラス相当の 2 にしていた）
     return 2
 
 
@@ -86,15 +91,29 @@ def _int(s):
         return None
 
 
-def add_figures(df: pd.DataFrame, train_end: str) -> pd.DataFrame:
-    """走破タイム指数・上がり指数（レース後に分かる値。次のレースからの特徴量に使う）。"""
+def add_figures(df: pd.DataFrame, train_end: str, asof: bool = False) -> pd.DataFrame:
+    """走破タイム指数・上がり指数（レース後に分かる値。次のレースからの特徴量に使う）。
+    asof=False（従来・本番）：基準タイムを train_end までの全データで1回だけ作る。学習期間の中では、古いレースの指数に
+      それより後のレースのタイムが入る（外部監査 指摘3）。
+    asof=True（研究の標準、2026-12-17〜）：基準タイムを四半期ごとに「その四半期の初日より前のデータだけ」で作る。
+      どのレースの指数にも、そのレースより後のタイムは入らない。train_end は使わない。"""
     df = df.copy()
     ok = df["pos"].notna() & df["time"].notna() & (df["surface"] != "障害")
-    tr = df[ok & (df["date"] <= train_end)]
     key = ["jcd", "surface", "distance"]
-    std_t = tr.groupby(key)["time"].agg(["median", "std", "count"]).rename(columns={"median": "t_mu", "std": "t_sd", "count": "t_n"})
-    std_f = tr[tr["f3"].notna()].groupby(key)["f3"].agg(["median", "std"]).rename(columns={"median": "f_mu", "std": "f_sd"})
-    df = df.join(std_t, on=key).join(std_f, on=key)
+    if asof:
+        df["_q"] = df["date"].str[:4] + (((df["date"].str[4:6].astype(int) - 1) // 3) * 3 + 1).astype(str).str.zfill(2) + "01"
+        parts = []
+        for q0, blk in df.groupby("_q", sort=True):
+            tr = df[ok & (df["date"] < q0)]
+            std_t = tr.groupby(key)["time"].agg(["median", "std", "count"]).rename(columns={"median": "t_mu", "std": "t_sd", "count": "t_n"})
+            std_f = tr[tr["f3"].notna()].groupby(key)["f3"].agg(["median", "std"]).rename(columns={"median": "f_mu", "std": "f_sd"})
+            parts.append(blk.join(std_t, on=key).join(std_f, on=key))
+        df = pd.concat(parts).sort_index().drop(columns="_q"); ok = ok.loc[df.index]
+    else:
+        tr = df[ok & (df["date"] <= train_end)]
+        std_t = tr.groupby(key)["time"].agg(["median", "std", "count"]).rename(columns={"median": "t_mu", "std": "t_sd", "count": "t_n"})
+        std_f = tr[tr["f3"].notna()].groupby(key)["f3"].agg(["median", "std"]).rename(columns={"median": "f_mu", "std": "f_sd"})
+        df = df.join(std_t, on=key).join(std_f, on=key)
     df.loc[df["t_n"].fillna(0) < 30, ["t_mu", "t_sd", "f_mu", "f_sd"]] = np.nan  # 少なすぎるコースは使わない
     df["t_z"] = (df["time"] - df["t_mu"]) / df["t_sd"]
     df["f_z"] = (df["f3"] - df["f_mu"]) / df["f_sd"]

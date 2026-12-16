@@ -18,11 +18,14 @@ def pack(df, cols, order_col="pos"):
     for r, (rid, g) in enumerate(groups):
         n = len(g)
         X[r, :n] = g[cols].to_numpy(float); M[r, :n] = True; idx[r, :n] = g.index.to_numpy(); rids.append(rid)
-        pos = g[order_col].to_numpy()
-        for k in range(3):
-            w = np.where(pos == k + 1)[0]
-            if len(w):
-                O[r, k] = w[0]
+        pos = g[order_col].to_numpy(float)
+        # 2026-12-17 修正（外部監査 指摘4）：同着を含めて、着順の小さい順に上位3頭を1〜3着の段に入れる。
+        # 以前は「着順がちょうど k の馬」を探していたので、1着同着（着順 1,1,3）だと2着の段が抜け、同着の2頭目は負けた馬として扱われていた。
+        # 同着どうしの順番は表の並び順（決め方に意味は無い。両方の順を平均する処理はしていない）。
+        fin = [i for i in np.argsort(np.where(np.isfinite(pos), pos, np.inf), kind="stable") if np.isfinite(pos[i])][:3]
+        for k, i in enumerate(fin):
+            if pos[i] <= 3:
+                O[r, k] = i
     return {"X": X, "M": M, "O": O, "rids": rids, "idx": idx}
 
 
@@ -49,9 +52,25 @@ def _loglik(w, P, l2, stages):
     return -ll, -grad
 
 
-def fit(P, l2=1.0, stages=3):
+FITS = []   # 最適化の記録（外部監査 指摘7）：[{name, success, message, nit, finite, grad_max}]
+
+
+def check_fit(name, r, x=None):
+    """最適化の結果を記録する。係数が有限でなければ止める。収束しなかった場合は記録に残し、呼ぶ側のテストで不合格にする。"""
+    x = r.x if x is None else x
+    rec = {"name": name, "success": bool(r.success), "message": str(r.message)[:80], "nit": int(getattr(r, "nit", -1)),
+           "finite": bool(np.isfinite(np.asarray(x, float)).all()), "fun_finite": bool(np.isfinite(r.fun)),
+           "grad_max": float(np.abs(r.jac).max()) if getattr(r, "jac", None) is not None else None}
+    FITS.append(rec)
+    if not (rec["finite"] and rec["fun_finite"]):
+        raise FloatingPointError(f"最適化の結果が有限でない：{rec}")
+    return rec
+
+
+def fit(P, l2=1.0, stages=3, name="pl.fit"):
     K = P["X"].shape[2]
     r = minimize(_loglik, np.zeros(K), args=(P, l2, stages), jac=True, method="L-BFGS-B")
+    check_fit(name, r)
     return r.x
 
 

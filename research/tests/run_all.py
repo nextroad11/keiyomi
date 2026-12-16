@@ -1,4 +1,4 @@
-"""自動テスト9項目（研究計画書12章の7項目＋本番との一致＋履歴）。1つでも落ちたら、その検証結果は有効としない。
+"""自動テスト11項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
 使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
 import sys, pickle, copy, base64, subprocess, traceback, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
@@ -7,7 +7,8 @@ import exotic as X, pl, prod, stage, scoring  # noqa: E402
 R = pickle.load(open("/tmp/ten/races.pkl", "rb")); BY = {r["id"]: r for r in R}; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
 B = pd.read_pickle("/tmp/research/wf_bets.pkl"); W = pd.read_pickle("/tmp/research/wf_races.pkl")
 T = pd.read_pickle("/tmp/research/tri_points_bets.pkl")   # 3連単の検証の買い目（tri_points.py、全9通り）
-DF = pd.read_pickle("/tmp/research/feat3_20250531_20261113.pkl"); COLS = ["logp_mkt"] + prod.Z
+import feats as _feats
+DF = _feats.cached(None, "", "20261113"); COLS = ["logp_mkt"] + prod.Z
 
 
 def sample_races(k=400, seed=1):
@@ -171,11 +172,35 @@ def t9_history_scratch():
     return f"{n}頭で、出走回数が『取消・除外を除いた、それより前の出走』の数と一致"
 
 
+def t10_external_audit():
+    """外部監査（ChatGPT）の指摘10件の再現テスト。指摘6（設計上の食い違い）以外は「再現しない」になっていること"""
+    out = subprocess.run([sys.executable, "/home/claude/rs/research/tests/external_audit_repro.py"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-300:]
+    import json as _j; res = _j.load(open("/tmp/research/external_audit_repro.json")); bad = []
+    for k, v in res.items():
+        if k == "6": continue
+        if not str(v.get("判定", "")).startswith("再現しない"): bad.append((k, v.get("判定")))
+    assert not bad, f"まだ再現する指摘：{bad}"
+    return "指摘1〜5・7〜10は再現しなくなった。指摘6（3連複と3連単の確率の食い違い）は設計上のもので未修正（数字は external_audit_repro の出力）"
+
+
+def t11_fits():
+    """8期間の最適化がすべて収束し、係数が有限"""
+    import json as _j; n = 0; bad = []
+    for f in ("wf_fits.json", "tri_fits.json"):
+        for x in _j.load(open(f"/tmp/research/{f}")):
+            n += 1
+            if not (x["success"] and x["finite"] and x["fun_finite"]): bad.append((f, x["name"], x["message"]))
+    assert n > 0 and not bad, bad
+    return f"最適化 {n}回すべて収束、係数は有限"
+
+
 if __name__ == "__main__":
     ok = True
     for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
                      ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring),
-                     ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch)):
+                     ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch),
+                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits)):
         try:
             print(f"合格 {name}：{fn()}", flush=True)
         except Exception as e:  # noqa: BLE001

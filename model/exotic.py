@@ -37,13 +37,16 @@ def trio_from_tri(pt: np.ndarray, n: int) -> np.ndarray:
 
 
 def market_prob(odds: np.ndarray):
-    ok = odds > 0
+    ok = np.isfinite(odds) & (odds > 0)
     q = np.where(ok, 1 / np.where(ok, odds, 1), 0)
-    return q / q.sum(), ok
+    tot = q.sum()
+    return (q / tot if tot > 0 else q), ok      # オッズが1つも無いときは全部0を返す（以前は 0÷0 で NaN。外部監査 指摘8）
 
 
 def blend(logs: list[np.ndarray], w: np.ndarray, ok: np.ndarray) -> np.ndarray:
     s = sum(wi * li for wi, li in zip(w, logs))
     s = np.where(ok, s, -1e9)
+    if not ok.any():
+        return np.zeros(len(ok))                  # 有効な組が無いときは全部0（以前は NaN）
     e = np.exp(s - s.max()) * ok
     return e / e.sum()

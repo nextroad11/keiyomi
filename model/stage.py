@@ -29,7 +29,8 @@ def _ll(theta, P, K, l2=3.0, l2d=30.0):
 
 def fit(P) -> dict:
     K = P["X"].shape[2]
-    th = minimize(_ll, np.zeros(3 * K), args=(P, K), jac=True, method="L-BFGS-B").x
+    r = minimize(_ll, np.zeros(3 * K), args=(P, K), jac=True, method="L-BFGS-B")
+    import pl as _pl; _pl.check_fit("stage.fit", r); th = r.x
     return {"w": th[:K].tolist(), "D": th[K:].reshape(2, K).tolist()}
 
 
@@ -42,12 +43,15 @@ def fit_market(P) -> list:
             sk = np.where(alive, s, -1e9); mx = sk.max(1, keepdims=True); e = np.exp(sk - mx) * alive
             L += (s[R[ok], o[ok]] - np.log(e.sum(1)[ok]) - mx[ok, 0]).sum(); alive[R[ok], o[ok]] = False
         return -L
-    return minimize(f, np.ones(3), method="Nelder-Mead").x.tolist()
+    r = minimize(f, np.ones(3), method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-6, "maxiter": 2000})
+    import pl as _pl; _pl.check_fit("stage.fit_market", r)
+    return r.x.tolist()
 
 
 def tri_from_scores(S, n):
     P, _, _ = X.perms(n); i, j, l = P[:, 0], P[:, 1], P[:, 2]
-    e = [np.exp(s - s.max()) for s in S]
+    # スコアの差が極端でも 0 で割らないよう、差を −700 で止める（exp(−700) は 0 にならない。外部監査 指摘8）
+    e = [np.exp(np.maximum(s - s.max(), -700.0)) for s in S]
     return e[0][i] / e[0].sum() * e[1][j] / (e[1].sum() - e[1][i]) * e[2][l] / (e[2].sum() - e[2][i] - e[2][j])
 
 

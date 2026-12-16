@@ -35,12 +35,14 @@ def arrays(g, race, v, W3, WM):
     for i, no in enumerate(g["no"]):
         s_ai[pos[no]], s_mk[pos[no]] = sa[i], sm[i]
     P, Cc, M = X.perms(n)
+    # 出走表にいる馬だけの組に限る明示のマスク（外部監査 指摘5）。以前は「取消・除外の馬を含む組はオッズが0」というデータ頼みだった。
+    have = set(int(x) for x in g["no"]); present = np.array([no in have for no in nos]); mask_f = present[Cc].all(1)
     pays_f = {}   # 当たりの組の番号 → 払戻（同着なら複数）。払戻は採点の共通処理 scoring.pays から取る
     for ck, yen in scoring.pays(race, "3連複").items():
         c = sorted(pos[int(x)] for x in ck.split("-"))
         pays_f[int(np.where((Cc == c).all(1))[0][0])] = yen
     wf = next(iter(pays_f)) if len(pays_f) == 1 else None   # 当てはまりの計算は同着のレースを除く（件数は別に数える）
-    return dict(n=n, nos=nos, C=Cc, tri=tri, trio=trio, s_ai=s_ai, s_mk=s_mk, wf=wf, pays_f=pays_f)
+    return dict(n=n, nos=nos, C=Cc, tri=tri, trio=trio, s_ai=s_ai, s_mk=s_mk, wf=wf, pays_f=pays_f, mask_f=mask_f)
 
 
 def fit_bw(G, byid, EX, rids, W3, WM):
@@ -49,7 +51,7 @@ def fit_bw(G, byid, EX, rids, W3, WM):
         a = arrays(G.get(rid), byid.get(rid), EX.get(rid), W3, WM)
         if not a or a["wf"] is None: continue
         n = a["n"]; pt, pmt = X.pl_tri(a["s_ai"]), X.pl_tri(a["s_mk"])
-        q, ok = X.market_prob(a["trio"])
+        q, ok = X.market_prob(np.where(a["mask_f"], a["trio"], 0)); ok = ok & a["mask_f"]
         if ok[a["wf"]]:
             dd.append((np.stack([np.log(q + 1e-9), np.log(X.trio_from_tri(pt, n) + 1e-12), np.log(X.trio_from_tri(pmt, n) + 1e-12)], 1).astype(np.float32), ok, a["wf"]))
     def nll(w):
@@ -58,7 +60,8 @@ def fit_bw(G, byid, EX, rids, W3, WM):
             s = np.where(ok, Xm @ w, -1e9); mx = s.max(); e = np.exp(s - mx) * ok; Zs = e.sum(); p = e / Zs
             L += s[wi] - mx - np.log(Zs); Gr += Xm[wi] - (p[:, None] * Xm).sum(0)
         return -L, -Gr
-    return minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B").x.tolist()
+    r = minimize(nll, np.array([0.85, 0.7, -0.5]), jac=True, method="L-BFGS-B"); pl.check_fit("walkforward.fit_bw", r)
+    return r.x.tolist()
 
 
 def run():
@@ -73,7 +76,7 @@ def run():
             W3, WM, bw = cache
         else:
             tr = df[(df.date >= a0) & (df.date <= a1)]
-            W3 = pl.fit(pl.pack(tr, ["logp_mkt"] + prod.Z), l2=3, stages=3); WM = pl.fit(pl.pack(tr, ["logp_mkt"]), l2=3, stages=3)
+            W3 = pl.fit(pl.pack(tr, ["logp_mkt"] + prod.Z), l2=3, stages=3, name=f"{name} 勝ち馬モデル"); WM = pl.fit(pl.pack(tr, ["logp_mkt"]), l2=3, stages=3, name=f"{name} 人気だけ")
             trr = sorted(r for r in tr.rid.unique() if r in EX); samp = rng.choice(trr, min(6000, len(trr)), replace=False)
             bw = fit_bw(G, byid, EX, samp, W3, WM); cache = (W3, WM, bw)
         BW = {"f": bw, "t": bw}
@@ -87,8 +90,10 @@ def run():
             base = dict(fold=name, rid=rid, date=race["date"])
             if not a:
                 rows.append(dict(base, status="データ不足")); continue
-            pr, _ = prod.exotic_probs(a["s_ai"], a["s_mk"], a["tri"], a["trio"], BW)
+            pr, _ = prod.exotic_probs(a["s_ai"], a["s_mk"], a["tri"], np.where(a["mask_f"], a["trio"], 0), BW)
             pf, okf = pr["f"]
+            if pf is not None:
+                assert pf[~a["mask_f"]].sum() == 0 and np.isfinite(pf).all() and abs(pf.sum() - 1) < 1e-9, (rid, "3連複の確率が不正")
             if pf is None:
                 rows.append(dict(base, status="データ不足")); continue
             o = a["trio"]; ev = pf * o; c3 = okf & (ev >= 1) & (pf >= 0.01) & (o >= 10)
@@ -102,6 +107,7 @@ def run():
                                  combo="-".join(str(a["nos"][j]) for j in a["C"][i])))
         print(name, meta[name], f"{time.time()-t0:.0f}秒", flush=True)
     pd.DataFrame(bets).to_pickle("/tmp/research/wf_bets.pkl"); pd.DataFrame(rows).to_pickle("/tmp/research/wf_races.pkl")
+    json.dump(pl.FITS, open("/tmp/research/wf_fits.json", "w"), ensure_ascii=False, indent=1)
     json.dump(meta, open("/tmp/research/wf_meta.json", "w"), ensure_ascii=False, indent=1)
 
 
