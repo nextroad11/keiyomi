@@ -1,0 +1,885 @@
+diff --git a/.github/workflows/daily.yml b/.github/workflows/daily.yml
+index b4855995..887c81e8 100644
+--- a/.github/workflows/daily.yml
++++ b/.github/workflows/daily.yml
+@@ -39,7 +39,14 @@ jobs:
+           else
+             mkdir odds && git -C odds init -q -b odds && git -C odds remote add origin "$url"
+           fi
+-          for d in data odds; do git -C $d config user.name "keiyomi-bot"; git -C $d config user.email "41898282+github-actions[bot]@users.noreply.github.com"; done
++          # 元の取得データ（暗号化）は開催日ごとのブランチ raw-YYYYMMDD に置く（data・odds を重くしない。不要になれば日ごとに消せる）
++          rb="raw-$(TZ=Asia/Tokyo date +%Y%m%d)"
++          if git ls-remote --exit-code --heads origin "$rb" >/dev/null; then
++            git clone -q --depth 1 --branch "$rb" "$url" raw
++          else
++            mkdir raw && git -C raw init -q -b "$rb" && git -C raw remote add origin "$url"
++          fi
++          for d in data odds raw; do git -C $d config user.name "keiyomi-bot"; git -C $d config user.email "41898282+github-actions[bot]@users.noreply.github.com"; done
+       - uses: actions/setup-python@v5
+         with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
+       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
+@@ -50,7 +57,7 @@ jobs:
+           GH_TOKEN: ${{ github.token }}
+         run: |
+           save() {
+-            for d in data odds; do
++            for d in data odds raw; do
+               git -C $d add -A
+               git -C $d diff --cached --quiet && continue
+               git -C $d commit -q -m "開催日の取得 $(TZ=Asia/Tokyo date '+%m/%d %H:%M')"
+@@ -70,7 +77,7 @@ jobs:
+             if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -eq 6 ] || [ "$h" -eq 7 ]; }; then echo "8時まで待つ"; sleep 60; continue; fi
+             if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -lt 8 ] || [ "$h" -ge 18 ]; }; then echo "時間外"; break; fi
+             git pull -q --ff-only origin main || true
+-            python scraper/daily.py --data data --odds odds --done-flag /tmp/daily_done; rc=$?
++            python scraper/daily.py --data data --odds odds --raw raw --done-flag /tmp/daily_done; rc=$?
+             if [ $rc -eq 3 ]; then fails=$((fails+1)); echo "JRAに届かない（${fails}回続けて）"; elif [ $rc -ne 0 ]; then echo "この回は失敗（次の分に続ける）"; else fails=0; fi
+             if [ "${fails:-0}" -ge 4 ]; then
+               # この実行機からJRAに届かない状態が続いた。保存して、別の実行機で取り直す
+diff --git a/.github/workflows/prerace-check.yml b/.github/workflows/prerace-check.yml
+new file mode 100644
+index 00000000..e300a60e
+--- /dev/null
++++ b/.github/workflows/prerace-check.yml
+@@ -0,0 +1,42 @@
++name: 発走前データの保存の確認（手動）
++# その開催日の「開催日の取得」の実行ログ（公開）から控え（ANCHOR の行）を集め、data ブランチの台帳・元データ・予測時点の記録と照合する。
++# ログには件数と判定だけを出す。
++on:
++  workflow_dispatch:
++    inputs:
++      date: {description: "確かめる開催日 YYYYMMDD", required: true}
++permissions:
++  contents: read
++  actions: read
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v4
++      - name: data・odds・元データのブランチ
++        run: |
++          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
++          git clone -q --depth 1 --branch data "$url" data
++          git clone -q --depth 1 --branch odds "$url" odds
++          git clone -q --depth 1 --branch "raw-${{ github.event.inputs.date }}" "$url" raw || echo "元データのブランチがありません"
++      - name: 実行ログから控えを集める
++        env: { GH_TOKEN: "${{ github.token }}" }
++        run: |
++          d="${{ github.event.inputs.date }}"; day="${d:0:4}-${d:4:2}-${d:6:2}"; : > /tmp/anchors.txt
++          prev=$(date -u -d "$day -1 day" +%Y-%m-%d)
++          for id in $(gh run list -R ${{ github.repository }} -w daily.yml -L 200 --json databaseId,createdAt --jq ".[]|select(.createdAt>=\"${prev}T15:00:00Z\" and .createdAt<\"${day}T15:00:00Z\")|.databaseId"); do
++            gh run view "$id" -R ${{ github.repository }} --log 2>/dev/null | grep -o "ANCHOR[-A-Z]* .*" >> /tmp/anchors.txt || true
++          done
++          echo "控えの行数: $(wc -l < /tmp/anchors.txt)"
++      - uses: actions/setup-python@v5
++        with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
++      - run: pip install -r scraper/requirements.txt -r model/requirements.txt
++      - name: テスト（偽のページ・試験用の合言葉。JRA にはアクセスしない）
++        env: { APP_PASS: "test-only-not-real", KEIYOMI_DEV: "0" }
++        run: python scripts/test_prerace.py && python scripts/test_snapshot.py
++      - name: 実データの確認
++        env:
++          APP_PASS: ${{ secrets.APP_PASS }}
++          KEIYOMI_DEV: "0"
++        run: python scripts/check_prerace.py "${{ github.event.inputs.date }}" /tmp/anchors.txt raw
+diff --git a/config/collect.json b/config/collect.json
+new file mode 100644
+index 00000000..7b3d6d59
+--- /dev/null
++++ b/config/collect.json
+@@ -0,0 +1 @@
++{"prerace": true, "raw": true, "notify_anchor": true, "ex_marks": [30, 15, 10, 5, 3, 1]}
+diff --git a/model/predict.py b/model/predict.py
+index 9f3af88d..816fde9c 100644
+--- a/model/predict.py
++++ b/model/predict.py
+@@ -324,6 +324,8 @@ def _snap_save(D, rid, date, r, snapd, p, model, late):
+         s = snapshot.build(rid, date, r, snapd.get("tf"), snapd.get("ex"), snapd.get("feats"), dict(p, probs=snapd.get("probs")), model, cfg, late=late)
+         if snapshot.save(D, s):
+             print(f"予測時点の記録 {rid} 欠け:{s['missing']}")
++            h = snapshot.head(D, date)   # 外への控え（公開の実行ログ）。件数と先頭ハッシュだけ
++            print(f"ANCHOR-SNAP {date} n={h['count']} head={h['head']}")
+     except Exception as e:  # noqa: BLE001
+         print("予測時点の記録に失敗", rid, e)
+ 
+diff --git a/model/snapshot.py b/model/snapshot.py
+index edde74a9..c022fe25 100644
+--- a/model/snapshot.py
++++ b/model/snapshot.py
+@@ -76,13 +76,31 @@ def save(store, snap) -> bool:
+     return True
+ 
+ 
+-def verify(store, date) -> list:
+-    """食い違いの一覧（空なら問題なし）。書き換え・削除・連鎖の切れ・連鎖に無い記録を見つける。"""
++def head(store, date) -> dict:
++    """連鎖の先頭（最後の記録のつなぎのハッシュ）と件数。これを data ブランチの外（公開の実行ログ・通知など）に控えておく。"""
++    chain = store.read(f"snap/{date}/chain.json", None) or {"entries": []}
++    return {"date": date, "count": len(chain["entries"]), "head": chain["entries"][-1]["link"] if chain["entries"] else ""}
++
++
++def verify(store, date, expect_head=None, expect_count=None, expect_rids=None) -> list:
++    """食い違いの一覧（空なら問題なし）。書き換え・削除・連鎖の切れ・連鎖に無い記録を見つける。
++    連鎖だけでは、末尾の削除・全部の削除・「書き換えて連鎖ごと計算し直す」改変は検知できない（外部監査 指摘2）。
++    それらは、外に控えた先頭ハッシュ（expect_head = head() の結果）・件数・レースIDの一覧と照合して検知する。"""
+     bad = []; chain = store.read(f"snap/{date}/chain.json", None)
++    h = head(store, date)
++    if expect_head is not None:
++        eh = expect_head["head"] if isinstance(expect_head, dict) else expect_head
++        if h["head"] != eh: bad.append("外に控えた先頭ハッシュと一致しない（削除・書き換え・計算し直し）")
++        if isinstance(expect_head, dict) and expect_count is None: expect_count = expect_head.get("count")
++    if expect_count is not None and h["count"] != expect_count:
++        bad.append(f"件数が合わない（控え {expect_count}、いま {h['count']}）")
++    if expect_rids is not None:
++        have = {e["rid"] for e in (chain or {"entries": []})["entries"]}
++        for rid in sorted(set(expect_rids) - have): bad.append(f"{rid}: 買い目を固定したのに記録が無い")
+     d = store.data / "enc" / "snap" / date
+     files = {f.stem for f in d.glob("*.json")} - {"chain"} if d.exists() else set()
+     if chain is None:
+-        return [f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else []
++        return bad + ([f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else [])
+     prev = ""; seen = set()
+     for e in chain["entries"]:
+         rid = e["rid"]; seen.add(rid)
+diff --git a/ops/PRERACE.md b/ops/PRERACE.md
+new file mode 100644
+index 00000000..05318a62
+--- /dev/null
++++ b/ops/PRERACE.md
+@@ -0,0 +1,67 @@
++# 発走前データの保存（第2回指示書 第4条）— 本番反映の候補（未反映・要承認）
++
++2026-12-17 作成。作業ブランチ `prerace`（main 795a4c94 から分岐。main には入れていない）。
++
++## 何が変わるか
++| 項目 | これまで（main） | この変更 |
++|---|---|---|
++| 単勝・複勝オッズ、馬体重 | 30・20・15・10・5・3・1分前（取得時刻つき） | 同じ |
++| 3連複・3連単・枠連・馬連・ワイド・馬単 | 30・10・5・3・1分前 | **15分前を追加**（config/collect.json の ex_marks） |
++| 確定オッズ | 結果と一緒に、別のファイル（exotic/・pairs/・results/ の odds_final）に保存 | 同じ（発走前の時点とは別管理のまま） |
++| 発走予定時刻・天候・馬場状態 | 朝の出馬表の時点の1回だけ | 各時点の単複オッズのページの見出しから読めた分を、その時点の記録に入れる（hdr）。読めなければ入れない |
++| 取消・除外 | 単勝オッズが空になるだけ | 単勝の欄が数字でない馬の、欄の文字をそのまま各時点に残す（status）。その時点の取得時刻が付く |
++| 取得失敗・やり直し | 実行ログに出るだけ | 1回のアクセスごとに時刻・種類・何回目か・応答・成否を保存（enc/fetchlog/）。取れなかった時点と失敗した処理も残す |
++| 元の取得データ | 保存していない | 取得できた全ページのバイト列を、gzip して暗号化し、開催日ごとのブランチ `raw-YYYYMMDD` に保存 |
++| 改変の検知 | 予測時点の記録（5分前）の連鎖だけ | 取得した全ページのハッシュ・大きさ・時刻をつないだ台帳（enc/ledger/）。予定レースの一覧が最初の行 |
++| 外への控え | なし | 公開の実行ログに `ANCHOR`（台帳の件数・先頭ハッシュ）、`ANCHOR-SCHEDULE`（予定レースの一覧とそのハッシュ）、`ANCHOR-SNAP`（予測時点の記録の件数・先頭ハッシュ）を出す。全レース終了時に、台帳の件数と先頭ハッシュをスマホへ通知 |
++| 特徴量・予測確率・版 | 5分前に買い目を固定した時点で保存（snapshot） | 同じ |
++
++## 保存できていないもの（埋めない）
++- **実際の発走時刻**：JRA 公式サイトのどのページに出るかを確認できていない。保存していない。
++- **天候・馬場状態**：単複オッズのページの見出しに在れば保存される。実際のページに在るかは、開催日に動かすまで未確認（確認の手順は下）。クッション値・含水率は従来どおり別の取得（baba.py）。
++- **取消・除外が発表された時刻**：発表時刻そのものは取れない。「どの時点の取得で初めて表示されたか」までしか分からない。
++- 出馬表は朝の1回の取得（取り直しは日付が変わったときだけ）。発走前の各時点の出馬表は取っていない。
++- 30分前より前に取得が始まっていない・遅れた・通信障害の時点は空のまま。あとから埋めない。
++- 5分前以外の時点の特徴量・予測確率は保存していない（オッズの元データからは作り直せる）。
++- 前日夜の取得（--preview）は台帳の対象外。
++
++## 外の控えで検知できること・できないこと
++- 台帳だけで分かる：行の書き換え、並べ替え、途中の削除、元データの書き換え・削除。
++- 外の控えと照合して分かる：末尾の削除、全部の削除、書き換えたうえで連鎖を計算し直す改変、予定レース一覧の差し替え。
++- 控えは実行ログ（GitHub が持つ。リポジトリの外）と通知（スマホ）にある。**リポジトリの持ち主が実行ログも消し、通知も無い場合は検知できない**。第三者の時刻証明（外部サービス）は使っていない（別途承認が必要）。
++- 最後の控えより後に追記された行は、次の控えが出るまで（最大で1回の取得の間）守られない。
++- 控えに出すのはハッシュ・件数・レースID・発走時刻だけ。オッズ・予想・元データは出さない。
++
++## 止まらない作り・切り方
++- 保存の処理は本体（取得・予想・通知）とは別に、最後にまとめて実行する。失敗しても本体は止まらない（try/except、テスト7）。
++- `config/collect.json` を消す（または `"prerace": false`）と、これまでと同じ動きに戻る。この設定で、修正前の daily.py と保存内容・ログが完全に同じになることを、同じ入力で確認した（テスト6と、修正前後の比較）。
++- `"raw": false` で元データの保存だけ切れる（ハッシュは台帳に残る）。`"ex_marks"` を消すと3連系の時点はこれまでどおり。
++
++## 容量（未測定）
++- 元データの大きさは、実際のページで測れていない。1開催日あたり数十MB（暗号化後）になる見込みだが、これは推定で、根拠は無い。12/19 の実測を `scripts/check_prerace.py` が出す。
++- 開催日ごとのブランチなので、重すぎた場合はその日のブランチを消せば戻せる（台帳のハッシュは残る）。
++
++## アクセスの回数
++- JRA へのアクセスは従来どおり1.1秒に1回まで（Client の待ち時間は変えていない）。
++- 15分前の追加で、1レースあたり7ページ増える（3連複・3連単・枠連・馬連・ワイド・馬単と単複）。1開催日（36レース）で約250回の増加。
++- 複数のレースの時点が同じ分に重なると、1回の持ち時間（50秒）を超えて次の分に回り、時点が遅れる・飛ぶことがある。飛んだ時点は記録に残る。
++
++## 確かめ方
++- テスト：`python scripts/test_prerace.py`（偽のページ。JRA にはアクセスしない）、`python scripts/test_snapshot.py`
++- 開催日の後：GitHub Actions「発走前データの保存の確認（手動）」に開催日を入れて実行。件数・取れた時点・失敗の内訳・読めた項目・台帳と控えの照合結果だけがログに出る。
++
++## 反映の手順（承認後）
++1. バックアップ：`git branch backup-2026-12-17b origin/main` を push。
++2. `prerace` ブランチを main に入れる（1コミット）。
++3. 反映直後に「開催日の取得」が1回動く（開催日でなければすぐ終わる）。ログに異常が無いことを確認。
++4. 12/19 の朝、最初の取得のログに `ANCHOR-SCHEDULE` が出ることを確認。
++
++## 元に戻す手順
++- すぐ切る：`config/collect.json` を消すコミットを main に入れる（1分以内に次の取得から従来の動き。1分ごとに最新のコードに入れ替わる）。
++- 全部戻す：反映したコミットを `git revert`。または `backup-2026-12-17b` の内容に戻す。
++- 既に書かれた記録（enc/fetchlog/・enc/ledger/・raw-* ブランチ）は消さない。
++
++## 変更したファイル
++scraper/jra.py（通信の記録・元データの保持・見出しと取消表示の読み取りを追加）、scraper/daily.py（設定の読み込み・記録の呼び出し）、scraper/prerace.py（新規）、
++model/snapshot.py（控えとの照合。研究側 82c51b87 と同じ内容）、model/predict.py（控えの行を出す2行）、config/collect.json（新規）、
++.github/workflows/daily.yml（元データ用ブランチ）、.github/workflows/prerace-check.yml（新規）、scripts/test_prerace.py・scripts/check_prerace.py（新規）、ops/PRERACE.md（この文書）
+diff --git a/scraper/daily.py b/scraper/daily.py
+index 77b860cd..8b914494 100644
+--- a/scraper/daily.py
++++ b/scraper/daily.py
+@@ -19,6 +19,7 @@ from __future__ import annotations
+ 
+ import argparse
+ import datetime as dt
++import json
+ import sys
+ import time
+ from pathlib import Path
+@@ -27,12 +28,25 @@ from zoneinfo import ZoneInfo
+ sys.path.insert(0, str(Path(__file__).parent))
+ import jra  # noqa: E402
+ import odds_codec  # noqa: E402
++import prerace  # noqa: E402
+ from store import Store  # noqa: E402
+ 
+ JST = ZoneInfo("Asia/Tokyo")
+ ENTRY = ("/JRADB/accessD.html", "pw01dli00/F3")  # 出馬表 開催選択（固定）
+ TF_MARKS = [30, 20, 15, 10, 5, 3, 1]
+ EX_MARKS = [30, 10, 5, 3, 1]
++
++
++def _cfg() -> dict:
++    """config/collect.json（無ければ空＝これまでどおりの動き）。発走前データの保存の入り切りと、3連系オッズを取る時点。"""
++    try:
++        return json.loads((Path(__file__).resolve().parent.parent / "config" / "collect.json").read_text(encoding="utf-8"))
++    except Exception:  # noqa: BLE001
++        return {}
++
++
++CFG = _cfg()
++EX_MARKS = [int(m) for m in CFG.get("ex_marks") or EX_MARKS]
+ RESULT_AFTER = 12  # 発走から何分後に結果を見にいくか
+ BUDGET = 50  # 1回で使う秒数の目安（次の分にはみ出さない）
+ 
+@@ -42,9 +56,32 @@ def now_jst() -> dt.datetime:
+ 
+ 
+ def main():
++    """本体（_run）を動かし、終わったら（途中で止まっても）この回の取得の記録・元データ・台帳を保存する。
++    保存に失敗しても本体の結果は変えない。"""
++    ctx = {"notes": []}
++    try:
++        _run(ctx)
++    finally:
++        if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
++            try:
++                R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
++                st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)))
++                if ctx.get("all_done") and CFG.get("notify_anchor") and st["n"]:
++                    import notify
++                    notify.send("記録の控え", f"{ctx['date']} 取得の台帳 {st['n']}行\n先頭ハッシュ {st['head']}", 2, "lock")
++            except Exception as e:  # noqa: BLE001
++                print("発走前データの保存に失敗（本体は続ける）", type(e).__name__, e)
++
++
++def _note(ctx, typ, **kw):
++    ctx["notes"].append({"t": now_jst().isoformat(timespec="seconds"), "type": typ, **kw})
++
++
++def _run(ctx):
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--data", default="data")
+     ap.add_argument("--odds", default="odds")
++    ap.add_argument("--raw", default=None, help="元の取得データを置くフォルダ（無ければハッシュだけ台帳に残す）")
+     ap.add_argument("--done-flag", default="/tmp/daily_done")
+     ap.add_argument("--date", default=None, help="テスト用 YYYYMMDD")
+     ap.add_argument("--preview", action="store_true", help="前日の夜：翌日の出馬表と前日発売のオッズだけ取る")
+@@ -54,6 +91,7 @@ def main():
+     date = a.date or (now + dt.timedelta(days=1 if a.preview else 0)).strftime("%Y%m%d")
+     D, O = Store(Path(a.data)), Store(Path(a.odds))
+     cl = jra.Client()
++    ctx.update(cl=cl, D=D, date=date, raw=a.raw, preview=a.preview)
+     live = D.read(f"live/{date}.json", None)
+ 
+     # 1. 予定（朝に1回。読めていなければ読み直す）
+@@ -77,6 +115,7 @@ def main():
+         D.write(f"live/{date}.json", live)
+ 
+     races = live["races"]
++    ctx["live"] = live
+     # 出馬表（未取得のものを、発走の早い順に）
+     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
+         if time.time() - t0 > BUDGET:
+@@ -90,6 +129,7 @@ def main():
+                 r["odds_cname"] = odds[0] if odds else r["odds_cname"]
+             except RuntimeError as e:
+                 print("出馬表を取得できず", rid, e)
++                _note(ctx, "failed", rid=rid, what="出馬表")
+ 
+     # 2. 締切前のオッズ
+     ex_live = None
+@@ -116,8 +156,15 @@ def main():
+             stamp = now_jst().isoformat(timespec="seconds")
+             if due_tf:
+                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
++                if CFG.get("prerace"):
++                    try:   # その時点でページから読めた発走時刻・天候・馬場状態と、取消・除外の表示（読めなければ入れない）
++                        r["tf"][str(min(due_tf))].update(jra.parse_odds_tf_extra(html))
++                    except Exception as e:  # noqa: BLE001
++                        _note(ctx, "failed", rid=rid, what="見出し・取消除外の読み取り", err=type(e).__name__)
+                 for m in due_tf:
+                     r["tf"].setdefault(str(m), None)  # 取れなかった時点
++                if len(due_tf) > 1:
++                    _note(ctx, "missed", rid=rid, what="単複", marks=sorted(set(due_tf) - {min(due_tf)}), mins=round(mins, 1))
+             if due_ex:
+                 c7, c8 = _exotic_links(html, rid)
+                 if not c7 or not c8:
+@@ -132,9 +179,12 @@ def main():
+                     "at": stamp, "mins": round(mins, 1), "nos": nos,
+                     "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs}
+                 r["ex"] += due_ex
++                if len(due_ex) > 1:
++                    _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due_ex) - {min(due_ex)}), mins=round(mins, 1))
+             print(f"{rid} 発走{mins:.0f}分前 単複{'○' if due_tf else '-'} 3連{'○' if due_ex else '-'}")
+         except RuntimeError as e:
+             print("オッズを取得できず", rid, e)
++            _note(ctx, "failed", rid=rid, what="オッズ", due_tf=due_tf, due_ex=due_ex, mins=round(mins, 1))
+ 
+     # 3. 結果と確定オッズ
+     res_day = ex_day = pr_day = None
+@@ -186,6 +236,7 @@ def main():
+             print(f"{rid} 結果・確定オッズ ○")
+         except RuntimeError as e:
+             print("結果を取得できず", rid, e)
++            _note(ctx, "failed", rid=rid, what="結果")
+ 
+     D.write(f"live/{date}.json", live)
+     if ex_live is not None:
+@@ -196,6 +247,7 @@ def main():
+         O.write(f"pairs/{date}.json", pr_day, gz=True)
+     if races and all(r["result"] for r in races.values()):
+         Path(a.done_flag).write_text("all done")
++        ctx["all_done"] = True
+         print(f"{date}: 全{len(races)}レースの結果まで取り終えました")
+     print(f"アクセス {cl.count}回 {time.time()-t0:.0f}秒")
+     if cl.count >= 3 and cl.ok == 0:
+diff --git a/scraper/jra.py b/scraper/jra.py
+index e36a1865..228b4434 100644
+--- a/scraper/jra.py
++++ b/scraper/jra.py
+@@ -8,6 +8,7 @@
+ from __future__ import annotations
+ 
+ import re
++import datetime as _dt
+ import time
+ 
+ import requests
+@@ -22,11 +23,20 @@ VENUE_CODE = {v: k for k, v in VENUES.items()}
+ CNAME_RE = re.compile(r"(pw\w+?/[0-9A-F]{2})")
+ 
+ 
++_JST = _dt.timezone(_dt.timedelta(hours=9))
++
++
+ class Client:
+     def __init__(self, wait: float = WAIT):
+         self.s = requests.Session()
+         self.s.headers.update({"User-Agent": UA, "Accept-Language": "ja"})
+         self.wait, self.last, self.count, self.ok = wait, 0.0, 0, 0
++        self.events = []   # 取得の記録：成功・失敗・やり直しを1回のアクセスごとに（scraper/prerace.py が保存する）
++        self.pages = []    # 取得できたページの元データ（バイト列のまま）
++
++    def _event(self, t0, path, cname, i, status=None, size=None, ok=False, err=None):
++        self.events.append({"t": _dt.datetime.fromtimestamp(t0, _JST).isoformat(timespec="milliseconds"), "path": path, "cname": cname,
++                            "try": i + 1, "status": status, "bytes": size, "ok": ok, "err": err, "ms": int((time.time() - t0) * 1000)})
+ 
+     def get(self, path: str, cname: str) -> str:
+         """path は /JRADB/accessS.html など。失敗したら2回までやり直す。"""
+@@ -35,14 +45,19 @@ class Client:
+             if dt < self.wait:
+                 time.sleep(self.wait - dt)
+             self.last = time.time(); self.count += 1
++            t0 = self.last
+             try:
+                 r = self.s.post(BASE + path, data={"cname": cname}, timeout=30)
+                 if r.status_code == 200 and len(r.content) > 2000:
+                     self.ok += 1
++                    self._event(t0, path, cname, i, r.status_code, len(r.content), True)
++                    self.pages.append({"t": self.events[-1]["t"], "done": _dt.datetime.now(_JST).isoformat(timespec="milliseconds"),
++                                       "path": path, "cname": cname, "raw": r.content})
+                     return r.content.decode("cp932", errors="replace")
+                 print(f"  JRAの応答 {r.status_code} {len(r.content)}バイト")
+-            except requests.RequestException:
+-                pass
++                self._event(t0, path, cname, i, r.status_code, len(r.content), False, "応答が不正（状態コードまたは大きさ）")
++            except requests.RequestException as e:
++                self._event(t0, path, cname, i, None, None, False, type(e).__name__)
+             time.sleep(5 * (i + 1))
+         raise RuntimeError(f"取得できません {path} {cname}")
+ 
+@@ -230,6 +245,24 @@ def parse_odds_tf(html: str) -> dict:
+     return out
+ 
+ 
++def parse_odds_tf_extra(html: str) -> dict:
++    """単勝・複勝オッズのページから、オッズ以外にその時点で読めるもの。読めなければ入れない（推測で埋めない）。
++    hdr：ページの見出しにある発走時刻・天候・馬場状態（見出しが無ければ空）。
++    status：単勝の欄が数字でない馬の、欄の文字そのまま（取消・除外など）。"""
++    s = BeautifulSoup(html, "html.parser")
++    h = parse_header(s)
++    out = {"hdr": {k: h.get(k) for k in ("post", "weather", "surface", "going") if h.get(k) is not None}, "status": {}}
++    tb = s.find("table", class_="basic")
++    for tr in (tb.find_all("tr")[1:] if tb else []):
++        num = tr.find("td", class_="num"); tan = tr.find("td", class_="odds_tan")
++        if not num or tan is None:
++            continue
++        txt = _t(tan)
++        if txt and _num(txt) is None:
++            out["status"][str(_num(_t(num), int))] = txt
++    return out
++
++
+ # ---------- 出馬表 ----------
+ def parse_card(html: str) -> dict:
+     s = BeautifulSoup(html, "html.parser")
+diff --git a/scraper/prerace.py b/scraper/prerace.py
+new file mode 100644
+index 00000000..68cc0b52
+--- /dev/null
++++ b/scraper/prerace.py
+@@ -0,0 +1,185 @@
++"""発走前データの保存の土台：取得の記録・元の取得データ・連鎖（台帳）・外への控え。
++
++daily.py が1回動くたびに、最後に flush() を呼ぶ。失敗しても取得・予想・通知の本体は止めない（呼ぶ側で try/except）。
++
++残すもの
++- 取得の記録   data ブランチ enc/fetchlog/<開催日>.json
++    JRA への1回のアクセスごとに、時刻・ページの種類・何回目の試行か・応答の状態・大きさ・成否・かかった時間。
++    取れなかった時点（遅れて飛ばした分前）と、取得に失敗した処理も notes として残す。
++- 元の取得データ raw-<開催日> ブランチ enc/raw/<開催日>/<連番>_<種類>.json
++    取得できたページのバイト列そのまま（gzip して暗号化）。読み取り結果はここから作り直せる。
++- 台帳（連鎖）  data ブランチ enc/ledger/<開催日>.json
++    予定レースの一覧（最初の1行）と、取得した全ページのハッシュ・大きさ・取得時刻を、前の行までのハッシュとつないで追記する。
++- 外への控え   公開の実行ログに「ANCHOR …」の行として、件数と先頭ハッシュ・予定レースの一覧を出す。
++    data ブランチの外にあるので、末尾の削除・全部の削除・「書き換えて連鎖ごと計算し直す」改変を、控えとの照合で検知できる。
++    控えに出すのはハッシュ・件数・レースID・発走時刻だけ（オッズや予想は出さない）。
++
++取れなかった情報・時刻は埋めない。あとから取れた値で上書きしない。
++"""
++from __future__ import annotations
++
++import datetime as dt
++import gzip
++import hashlib
++import json
++import re
++from pathlib import Path
++
++from crypt import decrypt_bytes, encrypt_bytes
++
++JST = dt.timezone(dt.timedelta(hours=9))
++SCHEMA = 1
++KINDS = {"pw01dli": "開催選択", "pw01drl": "レース一覧", "pw01dde": "出馬表", "pw151ou": "単複オッズ", "pw153ou": "枠連オッズ",
++         "pw154ou": "馬連オッズ", "pw155ou": "ワイドオッズ", "pw156ou": "馬単オッズ", "pw157ou": "3連複オッズ", "pw158ou": "3連単オッズ",
++         "pw01sli": "結果の開催選択", "pw01srl": "結果一覧", "pw01sde": "結果"}
++
++
++def _canon(obj) -> bytes:
++    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
++
++
++def _link(prev: str, entry: dict) -> str:
++    return hashlib.sha256(prev.encode() + _canon({k: v for k, v in entry.items() if k != "h"})).hexdigest()
++
++
++def kind_of(cname: str) -> str:
++    return (cname or "")[:7]
++
++
++def rid_of(cname: str):
++    m = re.search(r"(\d{20,})Z?\d*/[0-9A-F]{2}$", cname or "")
++    if not m:
++        return None
++    d = m.group(1)[-20:]
++    return f"{d[12:20]}-{d[0:2]}-{d[10:12]}"
++
++
++def schedule_of(live: dict) -> list:
++    """予定レースの一覧（レースIDと、予定を読んだ時点の発走予定時刻）"""
++    return [[rid, r.get("post")] for rid, r in sorted((live or {}).get("races", {}).items())]
++
++
++def write_raw(R, rel: str, raw: bytes) -> None:
++    f = R.data / "enc" / rel
++    f.parent.mkdir(parents=True, exist_ok=True)
++    f.write_text(json.dumps(encrypt_bytes(R.key, gzip.compress(raw, 6))), encoding="utf-8")
++
++
++def read_raw(R, rel: str):
++    f = R.data / "enc" / rel
++    if not f.exists():
++        return None
++    return gzip.decompress(decrypt_bytes(R.key, json.loads(f.read_text(encoding="utf-8"))))
++
++
++def head(D, date: str) -> dict:
++    led = D.read(f"ledger/{date}.json", None) or {"entries": []}
++    e = led["entries"]
++    return {"date": date, "n": len(e), "head": e[-1]["h"] if e else ""}
++
++
++def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=print) -> dict:
++    """この回の取得（cl.events・cl.pages）を保存し、台帳に追記して、控えの行を出す。
++    D: data ブランチの Store、R: 元データ用の Store（無ければ None。そのときはハッシュだけ台帳に残す）。"""
++    now = now or dt.datetime.now(JST)
++    events, pages, notes = list(getattr(cl, "events", [])), list(getattr(cl, "pages", [])), list(notes or [])
++    # 2. 台帳。最初の1行は予定レースの一覧
++    led = D.read(f"ledger/{date}.json", None)
++    fresh = led is None
++    if fresh:
++        led = {"schema": SCHEMA, "date": date, "entries": []}
++    ent = led["entries"]; n0 = len(ent)
++
++    def add(e):
++        e["i"] = len(ent); e["prev"] = ent[-1]["h"] if ent else ""; e["h"] = _link(e["prev"], e); ent.append(e)
++
++    sched = schedule_of(live)
++    if not ent and sched:
++        add({"type": "schedule", "t": now.isoformat(timespec="seconds"), "races": sched, "sha256": hashlib.sha256(_canon(sched)).hexdigest()})
++        out(f"ANCHOR-SCHEDULE {date} races={len(sched)} sha={ent[0]['sha256']} " + " ".join(f"{rid}@{post}" for rid, post in sched))
++    def save_log():   # 取得の記録（成功・失敗・やり直し・取れなかった時点）
++        if events or notes:
++            log = D.read(f"fetchlog/{date}.json", None) or {"schema": SCHEMA, "date": date, "events": [], "notes": []}
++            log["events"] += events; log["notes"] += notes
++            D.write(f"fetchlog/{date}.json", log, gz=True)
++
++    if not ent:
++        save_log()
++        return {"n": 0, "head": "", "added": 0}   # 予定が読めていない（開催なし・取得失敗）。台帳は作らない
++    # 3. 元の取得データ
++    for pg in pages:
++        raw = pg["raw"]; k = kind_of(pg["cname"]); i = len(ent)
++        rel = f"raw/{date}/{i:05d}_{k}.json" if (R is not None and save_raw) else None
++        if rel:
++            try:
++                write_raw(R, rel, raw)
++            except Exception as e:  # noqa: BLE001  元データが書けなくても、ハッシュは台帳に残す
++                notes.append({"t": now.isoformat(timespec="seconds"), "type": "raw_write_failed", "err": type(e).__name__}); rel = None
++        add({"type": "page", "t": pg["t"], "done": pg.get("done"), "path": pg["path"], "cname": pg["cname"], "kind": k, "rid": rid_of(pg["cname"]),
++             "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "file": rel})
++    save_log()
++    if len(ent) != n0:
++        D.write(f"ledger/{date}.json", led, gz=True)
++        out(f"ANCHOR {date} n={len(ent)} head={ent[-1]['h']}")
++    return {"n": len(ent), "head": ent[-1]["h"], "added": len(ent) - n0}
++
++
++ANCHOR_RE = re.compile(r"ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})")
++SCHED_RE = re.compile(r"ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)")
++
++
++def parse_anchors(text: str, date: str) -> dict:
++    """実行ログなどの文字から、その開催日の控えを取り出す"""
++    a = [(int(n), h) for d, n, h in ANCHOR_RE.findall(text) if d == date]
++    s = [(int(n), h, [x.split("@")[0] for x in rest.split()]) for d, n, h, rest in SCHED_RE.findall(text) if d == date]
++    return {"anchors": sorted(set(a)), "schedule": s[0] if s else None}
++
++
++def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list:
++    """食い違いの一覧（空なら問題なし）。
++    台帳だけで分かるもの：途中の書き換え・並べ替え・途中の削除、元データの書き換え・削除。
++    外の控え（anchors = parse_anchors の結果）と照合して分かるもの：末尾の削除、全部の削除、連鎖ごとの計算し直し。"""
++    bad = []; led = D.read(f"ledger/{date}.json", None)
++    ent = (led or {}).get("entries", [])
++    an = (anchors or {}).get("anchors") or []; sc = (anchors or {}).get("schedule")
++    if led is None:
++        if an or sc:
++            bad.append(f"台帳が無い（外の控えには {max([n for n, _ in an], default=0)} 行まである）：全部の削除")
++        return bad
++    prev = ""
++    for i, e in enumerate(ent):
++        if e.get("i") != i or e.get("prev") != prev or _link(prev, e) != e.get("h"):
++            bad.append(f"台帳の{i}行目：連鎖が切れている（書き換え・並べ替え・途中の削除）")
++        prev = e.get("h", "")
++        if e.get("type") == "schedule" and hashlib.sha256(_canon(e.get("races"))).hexdigest() != e.get("sha256"):
++            bad.append("予定レースの一覧が書き換えられている")
++        if e.get("type") == "page" and e.get("file") and check_raw and R is not None:
++            try:
++                raw = read_raw(R, e["file"])
++            except Exception:  # noqa: BLE001
++                raw = b""
++            if raw is None:
++                bad.append(f"台帳の{i}行目：元データのファイルが無い")
++            elif hashlib.sha256(raw).hexdigest() != e["sha256"]:
++                bad.append(f"台帳の{i}行目：元データが書き換えられている")
++    for n, h in an:
++        if n > len(ent):
++            bad.append(f"外の控えは {n} 行まであるのに、台帳は {len(ent)} 行：末尾の削除")
++        elif ent[n - 1]["h"] != h:
++            bad.append(f"外の控えの {n} 行目のハッシュが台帳と合わない：書き換えて計算し直した")
++    if sc:
++        n_r, sha, rids = sc
++        first = ent[0] if ent else {}
++        if first.get("type") != "schedule" or first.get("sha256") != sha:
++            bad.append("予定レースの一覧が外の控えと合わない")
++    return bad
++
++
++def coverage(live: dict, ex_live: dict, tf_marks, ex_marks) -> dict:
++    """予定の各レースについて、どの時点が取れたか・取れなかったか（数えるだけ。埋めない）"""
++    out = {"races": len((live or {}).get("races", {})), "tf": {}, "ex": {}}
++    for m in tf_marks:
++        out["tf"][str(m)] = sum(1 for r in live["races"].values() if (r.get("tf") or {}).get(str(m)))
++    for m in ex_marks:
++        out["ex"][str(m)] = sum(1 for rid in live["races"] if ((ex_live or {}).get("races", {}).get(rid) or {}).get(str(m)))
++    return out
+diff --git a/scripts/check_prerace.py b/scripts/check_prerace.py
+new file mode 100644
+index 00000000..4e6f5e22
+--- /dev/null
++++ b/scripts/check_prerace.py
+@@ -0,0 +1,44 @@
++"""発走前データの保存の確認（手動）。ログは公開なので、件数と判定だけを出す（オッズ・予想の中身は出さない）。
++使い方：APP_PASS=… python scripts/check_prerace.py YYYYMMDD [実行ログを集めたファイル] [元データのフォルダ]
++実行ログのファイルには、その開催日の「開催日の取得」の実行ログ（ANCHOR の行を含む）を入れる。無ければ、外の控えとの照合は「未実施」と出す。"""
++import sys, pathlib, collections
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
++import prerace, snapshot, re  # noqa: E402
++from store import Store  # noqa: E402
++
++date = sys.argv[1]; logf = sys.argv[2] if len(sys.argv) > 2 else None; rawd = sys.argv[3] if len(sys.argv) > 3 else None
++D = Store(ROOT / "data"); O = Store(ROOT / "odds") if (ROOT / "odds").is_dir() else None
++R = Store(pathlib.Path(rawd)) if rawd and pathlib.Path(rawd).is_dir() else None
++text = pathlib.Path(logf).read_text(encoding="utf-8", errors="replace") if logf and pathlib.Path(logf).exists() else ""
++anch = prerace.parse_anchors(text, date) if text else None
++live = D.read(f"live/{date}.json", None); led = D.read(f"ledger/{date}.json", None); fl = D.read(f"fetchlog/{date}.json", None)
++exl = O.read(f"live/{date}.json", {"races": {}}) if O else {"races": {}}
++if not live: print(f"{date}: 予定のデータがありません"); sys.exit(1)
++ent = (led or {}).get("entries", []); ev = (fl or {}).get("events", []); notes = (fl or {}).get("notes", [])
++print(f"{date}: 予定 {len(live['races'])}レース、台帳 {len(ent)}行、アクセス {len(ev)}回（成功 {sum(e['ok'] for e in ev)}、失敗 {sum(not e['ok'] for e in ev)}、やり直し {sum(e['try'] > 1 for e in ev)}）")
++print("ページの種類ごとの件数:", dict(collections.Counter(prerace.KINDS.get(e.get("kind"), e.get("kind")) for e in ent if e["type"] == "page")))
++print("元データの大きさ（暗号化前の合計）:", sum(e.get("bytes", 0) for e in ent if e["type"] == "page"), "バイト、ファイルあり", sum(1 for e in ent if e.get("file")), "件")
++tfm = [30, 20, 15, 10, 5, 3, 1]; exm = sorted({int(m) for r in exl["races"].values() for m in r if str(m).isdigit()} | {30, 15, 10, 5, 3, 1}, reverse=True)
++cov = prerace.coverage(live, exl, tfm, exm)
++print("取れた時点（レース数）単複:", cov["tf"]); print("取れた時点（レース数）3連系・2連系:", cov["ex"])
++hd = collections.Counter(); st = 0
++for r in live["races"].values():
++    for v in (r.get("tf") or {}).values():
++        if v:
++            for k in ("post", "weather", "going"): hd[k] += k in (v.get("hdr") or {})
++            hd["時点の数"] += 1; st += bool(v.get("status"))
++print("その時点のページから読めた項目（時点の数）:", dict(hd), " 取消・除外の表示があった時点:", st)
++print("取れなかった時点・失敗の記録:", dict(collections.Counter(n["type"] + ":" + str(n.get("what")) for n in notes)))
++print("失敗の内訳:", dict(collections.Counter(str(e["status"]) + "/" + str(e["err"]) for e in ev if not e["ok"])))
++bad = prerace.verify(D, R, date, anch, check_raw=R is not None)
++print("外の控え:", "未実施（実行ログなし）" if anch is None else f"控え {len(anch['anchors'])}個、予定の控え {'あり' if anch['schedule'] else 'なし'}", " 元データの照合:", "実施" if R else "未実施（元データのフォルダなし）")
++print("台帳の検査:", "問題なし" if not bad else f"食い違い {len(bad)}件")
++for m in bad[:20]: print("  ", m)
++sn = [(int(n), h) for d, n, h in re.findall(r"ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})", text) if d == date]
++frozen = [rid for rid, p in D.read(f"pred/{date}.json", {"races": {}})["races"].items() if "paper" in p]
++last = max(sn) if sn else None
++bad2 = snapshot.verify(D, date, expect_head={"head": last[1], "count": last[0]} if last else None, expect_rids=frozen)
++print(f"予測時点の記録：固定 {len(frozen)}レース、控え {len(sn)}個、検査:", "問題なし" if not bad2 else f"食い違い {len(bad2)}件")
++for m in bad2[:20]: print("  ", m)
++sys.exit(1 if bad or bad2 else 0)
+diff --git a/scripts/test_prerace.py b/scripts/test_prerace.py
+new file mode 100644
+index 00000000..0b3dc762
+--- /dev/null
++++ b/scripts/test_prerace.py
+@@ -0,0 +1,200 @@
++"""発走前データの保存（scraper/prerace.py と daily.py の組み込み）のテスト。
++JRA にはアクセスしない。試験用に作った偽のページを返す偽の通信を使う（中身は架空。実データとして扱わない）。合言葉も試験用。
++使い方：python3 scripts/test_prerace.py
++確かめること：
++ 1. 通信の成功・失敗・やり直しが1回ごとに記録される
++ 2. 30・15・10・5・3・1分前の時点が取れ、取れなかった時点は空のまま（埋めない）で記録に残る
++ 3. 取得したページの元データが、台帳のハッシュと一致して読み戻せる
++ 4. 途中の書き換え・元データの書き換えを台帳だけで検知する
++ 5. 末尾の削除・全部の削除・連鎖ごとの計算し直しを、外の控え（実行ログの ANCHOR 行）との照合で検知する
++ 6. 保存を切った設定（config/collect.json なし）では、これまでと同じ内容だけが保存され、台帳などは作られない
++ 7. 保存の処理が失敗しても、本体（取得）は止まらない
++"""
++import os, sys, json, copy, tempfile, pathlib, datetime as dt, io, contextlib, shutil
++os.environ["APP_PASS"] = "test-only-not-real"; os.environ["KEIYOMI_DEV"] = "0"
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT / "scraper"))
++import jra, daily, prerace  # noqa: E402
++from store import Store  # noqa: E402
++
++JST = dt.timezone(dt.timedelta(hours=9)); DATE = "20991231"
++jra.time.sleep = lambda s: None
++PAD = "<!-- " + "x" * 2100 + " -->"
++
++
++def key(rno): return f"0620990508{rno:02d}{DATE}"
++def rid(rno): return f"{DATE}-06-{rno:02d}"
++POSTS = {1: "10:05", 2: "10:35"}
++
++
++def page(cname):
++    k = cname[:7]
++    if k == "pw01dli": return f"<a>pw01drl00062099050820991231/AA</a>{PAD}"
++    if k == "pw01drl":
++        rows = "".join(f'<tr><td class="syutsuba">pw01dde01{key(n)}/AB</td><td class="odds">pw151ou10{key(n)}Z/CD</td>'
++                       f'<td class="time">{int(p[:2])}時{int(p[3:])}分</td></tr>' for n, p in POSTS.items())
++        return f"<table><tr><th>R</th></tr>{rows}</table>{PAD}"
++    rno = int(prerace.rid_of(cname)[-2:]); p = POSTS[rno]
++    hdr = (f'<div class="race_header"><div class="date">2099年12月31日</div><div class="time">{int(p[:2])}時{int(p[3:])}分</div>'
++           f'<div class="weather"><span class="txt">晴</span></div><div class="baba"><ul><li><span class="cap">芝</span><span class="txt">良</span></li></ul></div></div>')
++    if k == "pw01dde":
++        rows = "".join(f'<tr><td class="waku"><img alt="{i}"></td><td class="num">{i}</td><td class="horse"><div class="name"><a href="x">試験馬{i}</a></div></td>'
++                       f'<td class="jockey">牡3/鹿 55.0kg 試験騎手</td></tr>' for i in range(1, 6))
++        return f'{hdr}<table class="basic"><tr><th></th></tr>{rows}</table>pw151ou10{key(rno)}Z/CD{PAD}'
++    if k == "pw151ou":
++        rows = "".join(f'<tr><td class="num">{i}</td><td class="odds_tan">{"取消" if i == 5 else 2.0 + i}</td>'
++                       f'<td class="odds_fuku"><span class="min">{1.1 + i / 10:.1f}</span><span class="max">{1.5 + i / 10:.1f}</span></td>'
++                       f'<td class="h_weight">{470 + i}(+2)</td></tr>' for i in range(1, 6))
++        lk = " ".join(f"pw15{d}ou10{key(rno)}Z/E{d}" for d in "345678")
++        return f'{hdr}<table class="basic"><tr><th></th></tr>{rows}</table>{lk}{PAD}'
++    if k == "pw157ou": return f'<table class="basic fuku3"><caption>1-2</caption><tr><th scope="row">3</th><td>12.3</td></tr><tr><th scope="row">4</th><td>45.6</td></tr></table>{PAD}'
++    if k == "pw158ou": return f'<ul><li><div class="p_line"><div class="num">1</div><div class="num">2</div></div> tan3 <table><tr><th scope="row">3</th><td>78.9</td></tr></table></li></ul>{PAD}'
++    if k in ("pw153ou", "pw154ou", "pw155ou", "pw156ou"):
++        cls = {"pw153ou": "waku", "pw154ou": "umaren", "pw155ou": "wide", "pw156ou": "umatan"}[k]
++        cell = '<span class="min">1.5</span><span class="max">2.5</span>' if cls == "wide" else "5.5"
++        return f'<table class="basic narrow-xy {cls}"><caption>1</caption><tr><th scope="row">2</th><td>{cell}</td></tr></table>{PAD}'
++    raise AssertionError(cname)
++
++
++class Resp:
++    def __init__(self, code, body): self.status_code, self.content = code, body
++
++
++class FakeSession:
++    fail = set()       # このページの種類は 503 を返す
++    boom = 0           # 次の何回かは通信の例外
++    def __init__(self): self.headers = {}
++    def post(self, url, data=None, timeout=None):
++        c = data["cname"]
++        if FakeSession.boom > 0:
++            FakeSession.boom -= 1; raise jra.requests.ConnectionError("試験用の通信障害")
++        if c[:7] in FakeSession.fail: return Resp(503, b"busy")
++        return Resp(200, page(c).encode("cp932"))
++
++
++jra.requests.Session = FakeSession
++
++
++def run_day(cfg, timeline, raw=True):
++    """偽のサイトで daily.main を時刻ごとに呼ぶ。保存先と、実行ログの文字を返す"""
++    tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "raw").mkdir()
++    daily.CFG = cfg; daily.EX_MARKS = [int(m) for m in cfg.get("ex_marks") or [30, 10, 5, 3, 1]]
++    buf = io.StringIO()
++    for hm, setup in timeline:
++        now = dt.datetime.strptime(DATE + hm, "%Y%m%d%H:%M:%S").replace(tzinfo=JST)
++        daily.now_jst = lambda now=now: now
++        FakeSession.fail, FakeSession.boom = set(setup.get("fail", [])), setup.get("boom", 0)
++        sys.argv = ["daily.py", "--data", str(tmp / "data"), "--odds", str(tmp / "odds"), "--date", DATE, "--done-flag", str(tmp / "done")] + (["--raw", str(tmp / "raw")] if raw else [])
++        with contextlib.redirect_stdout(buf):
++            try: daily.main()
++            except SystemExit: pass
++    return tmp, buf.getvalue()
++
++
++TL = [("09:00:00", {}), ("09:36:00", {}), ("09:51:00", {}), ("09:56:00", {"fail": ["pw151ou"]}), ("10:01:00", {"boom": 1}),
++      ("10:03:00", {}), ("10:04:30", {})]
++FULL = {"prerace": True, "raw": True, "notify_anchor": False, "ex_marks": [30, 15, 10, 5, 3, 1]}
++ok = []
++
++# --- 1〜3：全部入りの設定
++tmp, log = run_day(FULL, TL)
++D, O, R = Store(tmp / "data"), Store(tmp / "odds"), Store(tmp / "raw")
++live = D.read(f"live/{DATE}.json"); exl = O.read(f"live/{DATE}.json"); fl = D.read(f"fetchlog/{DATE}.json"); led = D.read(f"ledger/{DATE}.json")
++r1 = live["races"][rid(1)]
++ev = fl["events"]
++bad503 = [e for e in ev if e["status"] == 503]; exc = [e for e in ev if e["err"] == "ConnectionError"]
++assert len(bad503) == 3 and [e["try"] for e in bad503] == [1, 2, 3] and all(not e["ok"] for e in bad503), bad503
++assert len(exc) == 1 and exc[0]["try"] == 1 and exc[0]["status"] is None
++nxt = ev[ev.index(exc[0]) + 1]; assert nxt["ok"] and nxt["try"] == 2 and nxt["cname"] == exc[0]["cname"]      # やり直しで取れた
++assert all(set(e) >= {"t", "path", "cname", "try", "status", "bytes", "ok", "err", "ms"} for e in ev)
++ok.append(f"1 通信の記録：アクセス {len(ev)}回（成功 {sum(e['ok'] for e in ev)}、503 が3回、通信の例外1回→やり直しで成功）")
++
++assert [m for m in ("30", "15", "5", "3", "1") if r1["tf"].get(m)] == ["30", "15", "5", "3", "1"]
++assert r1["tf"]["20"] is None and r1["tf"]["10"] is None                                                       # 取れなかった時点は空のまま
++assert set(exl["races"][rid(1)]) == {"30", "15", "5", "3", "1"} and "10" not in exl["races"][rid(1)]
++t30 = r1["tf"]["30"]; assert t30["mins"] == 29.0 and t30["at"].startswith("2099-12-31T09:36")
++assert t30["hdr"] == {"post": "10:05", "weather": "晴", "surface": "芝", "going": "良"} and t30["status"] == {"5": "取消"}
++assert t30["odds"]["5"]["win"] is None and t30["odds"]["1"]["body"] == 471
++notes = fl["notes"]
++assert any(n["type"] == "failed" and n["what"] == "オッズ" and n["rid"] == rid(1) and 10 in n["due_tf"] for n in notes)
++assert any(n["type"] == "missed" and n["what"] == "単複" and n["marks"] == [20] for n in notes)
++assert any(n["type"] == "missed" and n["marks"] == [10] for n in notes)
++ok.append("2 時点：30・15・5・3・1分前を取得。20分前（遅れ）と10分前（通信障害）は空のままで、理由が記録に残る。取消の表示・天候・馬場・発走時刻もその時点の分を保存")
++
++ent = led["entries"]; pages = [e for e in ent if e["type"] == "page"]
++assert ent[0]["type"] == "schedule" and ent[0]["races"] == [[rid(1), "10:05"], [rid(2), "10:35"]]
++assert len(pages) == sum(e["ok"] for e in ev)
++for e in pages:
++    raw = prerace.read_raw(R, e["file"]); assert raw is not None and prerace.hashlib.sha256(raw).hexdigest() == e["sha256"] and len(raw) == e["bytes"]
++    assert raw.decode("cp932") == page(e["cname"])
++assert not list((tmp / "raw").rglob("*.html")) and "試験馬" not in "".join(f.read_text() for f in (tmp / "raw").rglob("*.json"))   # 暗号化されている
++anch = prerace.parse_anchors(log, DATE)
++assert anch["schedule"] and anch["schedule"][0] == 2 and anch["anchors"][-1] == (len(ent), ent[-1]["h"])
++assert prerace.verify(D, R, DATE, anch) == []
++ok.append(f"3 元データ：{len(pages)}ページすべて台帳のハッシュと一致して読み戻せる。台帳 {len(ent)}行、控え {len(anch['anchors'])}個。検査は問題なし")
++
++
++def clone():
++    t2 = pathlib.Path(tempfile.mkdtemp()); shutil.copytree(tmp / "data", t2 / "data"); shutil.copytree(tmp / "raw", t2 / "raw")
++    return Store(t2 / "data"), Store(t2 / "raw")
++
++
++def relink(led):
++    prev = ""
++    for i, e in enumerate(led["entries"]):
++        e["i"] = i; e["prev"] = prev; e["h"] = prerace._link(prev, e); prev = e["h"]
++
++
++# --- 4：台帳だけで分かる改変
++D2, R2 = clone(); l2 = D2.read(f"ledger/{DATE}.json"); l2["entries"][5]["bytes"] += 1; D2.write(f"ledger/{DATE}.json", l2, gz=True)
++assert any("連鎖が切れている" in b for b in prerace.verify(D2, R2, DATE))
++D2, R2 = clone(); l2 = D2.read(f"ledger/{DATE}.json"); del l2["entries"][4]; D2.write(f"ledger/{DATE}.json", l2, gz=True)
++assert any("連鎖が切れている" in b for b in prerace.verify(D2, R2, DATE))
++D2, R2 = clone(); f = pages[3]["file"]; prerace.write_raw(R2, f, prerace.read_raw(R2, f).replace(b"12.3", b"99.9") + b" ")
++assert any("元データが書き換えられている" in b for b in prerace.verify(D2, R2, DATE))
++D2, R2 = clone(); (R2.data / "enc" / pages[2]["file"]).unlink()
++assert any("元データのファイルが無い" in b for b in prerace.verify(D2, R2, DATE))
++ok.append("4 台帳だけで検知：行の書き換え、途中の行の削除、元データの書き換え、元データの削除")
++
++# --- 5：外の控えと照合して分かる改変（控えなしでは検知できないことも確かめる）
++D2, R2 = clone(); l2 = D2.read(f"ledger/{DATE}.json"); l2["entries"] = l2["entries"][:-6]; D2.write(f"ledger/{DATE}.json", l2, gz=True)
++assert not any("末尾" in b for b in prerace.verify(D2, R2, DATE, check_raw=False)) and any("末尾の削除" in b for b in prerace.verify(D2, R2, DATE, anch))
++D2, R2 = clone(); (D2.data / "enc" / "ledger" / f"{DATE}.json").unlink()
++assert prerace.verify(D2, R2, DATE) == [] and any("全部の削除" in b for b in prerace.verify(D2, R2, DATE, anch))
++D2, R2 = clone(); l2 = D2.read(f"ledger/{DATE}.json"); k = next(i for i, e in enumerate(l2["entries"]) if e.get("kind") == "pw151ou"); f = l2["entries"][k]["file"]
++new = prerace.read_raw(R2, f).replace(b"3.0", b"9.0"); assert new != prerace.read_raw(R2, f)
++prerace.write_raw(R2, f, new); l2["entries"][k]["sha256"] = prerace.hashlib.sha256(new).hexdigest(); l2["entries"][k]["bytes"] = len(new); relink(l2)
++D2.write(f"ledger/{DATE}.json", l2, gz=True)
++assert prerace.verify(D2, R2, DATE) == [] and any("計算し直した" in b for b in prerace.verify(D2, R2, DATE, anch))
++D2, R2 = clone(); l2 = D2.read(f"ledger/{DATE}.json"); l2["entries"][0]["races"] = l2["entries"][0]["races"][:1]
++l2["entries"][0]["sha256"] = prerace.hashlib.sha256(prerace._canon(l2["entries"][0]["races"])).hexdigest(); relink(l2); D2.write(f"ledger/{DATE}.json", l2, gz=True)
++assert any("予定レースの一覧が外の控えと合わない" in b for b in prerace.verify(D2, R2, DATE, anch))
++ok.append("5 外の控えとの照合で検知：末尾の削除、全部の削除、連鎖ごとの計算し直し、予定レース一覧の差し替え（控えが無いと検知できないことも確認）")
++
++# --- 6：保存を切った設定＝これまでどおり
++tmpA, logA = run_day({}, TL)
++DA, OA = Store(tmpA / "data"), Store(tmpA / "odds")
++assert not (tmpA / "data" / "enc" / "ledger").exists() and not (tmpA / "data" / "enc" / "fetchlog").exists() and not list((tmpA / "raw").rglob("*.json")) and "ANCHOR" not in logA
++tmpB, _ = run_day({"prerace": True, "raw": True}, TL)   # 保存は入れるが、3連系の時点はこれまでと同じ
++liveA, liveB = DA.read(f"live/{DATE}.json"), Store(tmpB / "data").read(f"live/{DATE}.json")
++for r in liveB["races"].values():
++    for v in r["tf"].values():
++        if v: v.pop("hdr", None); v.pop("status", None)
++assert liveA == liveB and OA.read(f"live/{DATE}.json") == Store(tmpB / "odds").read(f"live/{DATE}.json")
++assert set(OA.read(f"live/{DATE}.json")["races"][rid(1)]) == {"30", "5", "3", "1"}
++ok.append("6 保存を切ると台帳・記録・元データ・控えは作られない。保存を入れても、これまでの保存内容（live・3連系オッズ）は追加の項目を除いて同じ")
++
++# --- 7：保存の処理が失敗しても本体は止まらない
++orig = prerace.flush
++def broken(*a, **k): raise OSError("試験用の保存失敗")
++prerace.flush = broken
++tmpC, logC = run_day(FULL, TL[:3])
++prerace.flush = orig
++assert Store(tmpC / "data").read(f"live/{DATE}.json")["races"][rid(1)]["tf"]["30"] and "発走前データの保存に失敗（本体は続ける）" in logC
++tmpD, _ = run_day(FULL, TL[:3], raw=False)   # 元データの置き場が無い：ハッシュだけ台帳に残る
++ledD = Store(tmpD / "data").read(f"ledger/{DATE}.json"); assert all(e["file"] is None and e["sha256"] for e in ledD["entries"] if e["type"] == "page")
++assert prerace.verify(Store(tmpD / "data"), None, DATE) == []
++ok.append("7 保存の処理が例外で失敗しても取得は続く。元データの置き場が無いときはハッシュだけ台帳に残る")
++
++cov = prerace.coverage(live, exl, daily.TF_MARKS, FULL["ex_marks"])
++print("\n".join("合格 " + x for x in ok)); print("取れた時点の数（2レース中）:", json.dumps(cov, ensure_ascii=False)); print("結果：全項目合格")
