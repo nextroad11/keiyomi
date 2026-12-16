@@ -1,0 +1,25 @@
+name: 予測時点の記録の確認（手動）
+on:
+  workflow_dispatch:
+    inputs:
+      date: {description: "確かめる開催日 YYYYMMDD", required: true}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
+      - run: pip install -r scraper/requirements.txt -r model/requirements.txt
+      - name: 記録のテスト（試験用の合言葉）
+        env: { APP_PASS: "test-only-not-real", KEIYOMI_DEV: "0" }
+        run: python scripts/test_snapshot.py
+      - name: 実データの記録の確認
+        env:
+          APP_PASS: ${{ secrets.APP_PASS }}
+          KEIYOMI_DEV: "0"
+        run: python scripts/check_snap.py "${{ github.event.inputs.date }}"

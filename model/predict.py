@@ -30,6 +30,7 @@ import features as F  # noqa: E402
 import odds_codec  # noqa: E402
 import prod  # noqa: E402
 import stage  # noqa: E402
+import snapshot  # noqa: E402
 import notify  # noqa: E402
 from store import Store  # noqa: E402
 
@@ -130,12 +131,19 @@ def predict_race(rid, r, rows, ex_snaps, model):
            "surface": card.get("surface"), "distance": card.get("distance"), "going": card.get("going"), "cls": card.get("cls"),
            "n": len(card.get("runners", [])), "odds_at": tf["at"] if tf else None, "odds_mins": tf["mins"] if tf else None, "horses": []}
     names = {x["no"]: x for x in card.get("runners", []) if x.get("no") is not None}
+    out["_snap"] = {"tf": tf, "ex": latest(ex_snaps), "feats": [], "probs": None}   # 予測時点の記録用（保存前に取り外す）
     gg = g[g["odds"].notna() & (g["odds"] > 1)]
     if len(gg) < 3:
         out["horses"] = [{"no": int(no), "name": x.get("name"), "jockey": x.get("jockey"), "odds": None} for no, x in sorted(names.items())]
         out["note"] = "単勝オッズが取得不可のため、AIの確率はまだ出せません"
         return out
     gg = prod.zscore_race(gg)
+    try:
+        cols = ["no", "odds", "p_mkt", "logp_mkt"] + [c for c in F.FEATURES if c in gg] + [z for z in prod.Z if z in gg]
+        out["_snap"]["feats"] = [{k: (None if (isinstance(v, float) and v != v) else (v.item() if hasattr(v, "item") else v)) for k, v in rec.items()}
+                                 for rec in gg[cols].to_dict("records")]
+    except Exception as e:  # noqa: BLE001
+        print("記録用の特徴量を作れず", e)
     s_ai, s_mk = prod.strengths(gg, model["W3"], model["WM"])
     nos = sorted(int(n) for n in gg["no"])
     idx = {int(no): i for i, no in enumerate(gg["no"])}
@@ -185,6 +193,10 @@ def predict_race(rid, r, rows, ex_snaps, model):
         probs, _ = prod.exotic_probs(sa, sm, o_t, o_f, model["BW"], stage=st)
         pk = prod.picks(n, probs, o_t, o_f)
         p_t, _ = probs["t"]; p_f, _ = probs["f"]
+        try:
+            out["_snap"]["probs"] = {"nos": nos, "win": [round(float(v), 6) for v in sa], "trio": _b16(p_f) if p_f is not None else None, "tri": _b16(p_t) if p_t is not None else None}
+        except Exception as e:  # noqa: BLE001
+            print("記録用の確率を作れず", e)
         out["ex_at"], out["ex_mins"] = ex["at"], ex["mins"]
         # ほかの券種（検証中）
         if ex.get("pairs") or odds_now:
@@ -303,6 +315,19 @@ def _send(kind, p, q):
         print("通知できず", e)
 
 
+def _snap_save(D, rid, date, r, snapd, p, model, late):
+    """予測時点の記録を残す（model/snapshot.py）。失敗しても予想・通知・保存は止めない。"""
+    try:
+        snapd = snapd or {}
+        cfg = {"rules": prod.RULES, "rules_paper": prod.RULES_PAPER, "patterns": prod.PATTERNS, "scale": prod.SCALE, "types": prod.BET_TYPES,
+               "real_buy": prod.REAL_BUY, "race_cap": prod.RACE_CAP, "day_cap": prod.DAY_CAP, "tri_race_cap": prod.TRI_RACE_CAP, "tri_unit": prod.TRI_UNIT, "freeze_at": FREEZE_AT}
+        s = snapshot.build(rid, date, r, snapd.get("tf"), snapd.get("ex"), snapd.get("feats"), dict(p, probs=snapd.get("probs")), model, cfg, late=late)
+        if snapshot.save(D, s):
+            print(f"予測時点の記録 {rid} 欠け:{s['missing']}")
+    except Exception as e:  # noqa: BLE001
+        print("予測時点の記録に失敗", rid, e)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
@@ -357,13 +382,16 @@ def main():
             p["ana"] = [dict(x, y=100) for x in p["pat"]["ana"][:n]]
         p["cap"] = cap
         virt = p.pop("_virt", None)
+        snapd = p.pop("_snap", None)
         if "paper" in prev:
             p["paper"] = prev["paper"]
         elif p.get("ex_mins") is not None and p["ex_mins"] <= FREEZE_AT:
             p["paper"] = {"mins": p["ex_mins"], "at": p["ex_at"], "trio": p.get("trio", []), "tri": p.get("tri", []), "ana": p.get("ana", []), "others": p.get("others", {}), "pat": p.get("pat", {})}
+            _snap_save(D, rid, date, r, snapd, p, model, late=False)
         elif rid in res and p.get("ex_mins") is not None and p["ex_mins"] <= 30.5:
             # 5分前が取れずに発走した：取れた中で一番遅い締切前のオッズで固定（何分前かを残す）
             p["paper"] = {"mins": p["ex_mins"], "at": p["ex_at"], "trio": p.get("trio", []), "tri": p.get("tri", []), "ana": p.get("ana", []), "others": p.get("others", {}), "pat": p.get("pat", {}), "late": True}
+            _snap_save(D, rid, date, r, snapd, p, model, late=True)
         if "paper" in p and "paper" not in prev:
             frozen_now += 1
         # 仮想予想：記録用の買い目を固定したのと同じ時点で固定する
