@@ -1,4 +1,4 @@
-"""自動テスト7項目（研究計画書12章）。1つでも落ちたら、その検証結果は有効としない。
+"""自動テスト9項目（研究計画書12章の7項目＋本番との一致＋履歴）。1つでも落ちたら、その検証結果は有効としない。
 使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
 import sys, pickle, copy, base64, subprocess, traceback, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
@@ -105,6 +105,8 @@ def t6_refund():
     assert scoring.settle([((1, 2, 4), 300), ((1, 2, 6), 100), ((1, 2, 5), 100), ((1, 2, 3), 100)], r, "3連複") == [(300, True), (100, True), (0.0, False), (500.0, False)]
     assert scoring.settle([((2, 1, 3), 100), ((1, 2, 3), 100), ((4, 1, 2), 100)], r, "3連単") == [(3000.0, False), (0.0, False), (100, True)]
     assert scoring.settle([((1, 2, 3), 100)], _race({}, run), "3連複") == [(100, True)]   # 不成立：全額返還
+    tk = _race({"3連複": [{"combo": "特払", "yen": 70}]}, run)   # 特払い：買った全員に100円につき70円（取消・除外の馬を含む買い目は返還が先）
+    assert scoring.settle([((1, 2, 3), 200), ((1, 2, 5), 100), ((1, 2, 4), 100)], tk, "3連複") == [(140.0, False), (70.0, False), (100, True)]
     bad = 0
     for rid, g in B.groupby("rid"):
         sc = scoring.scratched(BY[rid])
