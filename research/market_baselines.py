@@ -9,12 +9,12 @@
  A  単勝オッズ・1係数（着順によらず同じ係数）                         ＝以前の A
  B  単勝オッズ・着順別3係数                                         ＝以前の B
  C  B＋複勝オッズ（下限・上限）                                     ＝以前の C
- D  C＋馬連・ワイド                                                 ＝以前の D（未実施：研究環境に馬連・ワイドのデータが無い）
+ D  C＋馬連・ワイド（各馬について、その馬を含む組の市場確率の合計）     ＝以前の D
  E1 3連単・3連複オッズそのものの市場確率（係数なし）                  ＝新しい指示の「3連複・3連単の市場確率」
- E2 単勝＋複勝＋3連単オッズから出した各馬の1・2・3着の市場確率       ＝以前の E（複数券種の統合。馬連・ワイドは未）
+ E2 D＋3連単オッズから出した各馬の1・2・3着の市場確率               ＝以前の E（複数券種の統合：単勝・複勝・馬連・ワイド・3連単）
  F  オッズを使わない19項目だけ                                      ＝以前の F
  G_B B＋19項目（今の AI の着順別モデルと同じ入力）                    ＝以前の G（市場＋AI特徴量）
- G_C C＋19項目、G_E E2＋19項目
+ G_C C＋19項目、G_D D＋19項目、G_E E2＋19項目
  どれも、同じ学習期間・同じレース・同じ正則化（model/stage.py の l2=3、着順の差 l2=30）で学習する（A だけ pl.fit の l2=3）。
 
 評価（年ごとの時系列検証 F1〜F8 の採点期間。学習は各期間の学習期間）
@@ -29,22 +29,23 @@
 import sys, json, pickle, base64, time, pathlib
 import numpy as np, pandas as pd
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "research"))
+sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "research")); sys.path.insert(0, str(ROOT / "scraper"))
 import pl, stage, prod, exotic as X, feats  # noqa: E402
 from walkforward import FOLDS, SEED  # noqa: E402
 
 Z = prod.Z
-SETS = {"A": ["lw"], "B": ["lw"], "C": ["lw", "lpl", "lph"], "E2": ["lw", "lpl", "lph", "lm1", "lm2", "lm3"], "F": Z,
-        "G_B": ["lw"] + Z, "G_C": ["lw", "lpl", "lph"] + Z, "G_E": ["lw", "lpl", "lph", "lm1", "lm2", "lm3"] + Z}
+_C = ["lw", "lpl", "lph"]; _D = _C + ["lq", "lwd"]; _E = _D + ["lm1", "lm2", "lm3"]
+SETS = {"A": ["lw"], "B": ["lw"], "C": _C, "D": _D, "E2": _E, "F": Z, "G_B": ["lw"] + Z, "G_C": _C + Z, "G_D": _D + Z, "G_E": _E + Z}
 
 
-def market_features(df, races, EX):
+def market_features(df, races, EX, PAIRS):
     """各馬の市場の特徴量を足す。lw：単勝、lpl・lph：複勝の下限・上限、lm1〜3：3連単オッズから出した1・2・3着の確率（すべてレース内で合計をそろえた対数）。
     戻り値：(df, 3連単・3連複の市場確率 {rid: (馬番の並び, 3連単の確率, 3連複の確率)}, 外した理由の数)"""
     byid = {r["id"]: r for r in races}; df = df.copy(); df["lw"] = df["logp_mkt"]
-    for c in ("lpl", "lph", "lm1", "lm2", "lm3"): df[c] = np.nan
-    MK = {}; why = {"複勝オッズが無い": 0, "3連単・3連複オッズが無い": 0, "オッズ表の馬番が合わない": 0}
-    lpl = np.full(len(df), np.nan); lph = lpl.copy(); L = np.full((len(df), 3), np.nan)
+    for c in ("lpl", "lph", "lq", "lwd", "lm1", "lm2", "lm3"): df[c] = np.nan
+    MK = {}; why = {"複勝オッズが無い": 0, "馬連・ワイドオッズが無い": 0, "3連単・3連複オッズが無い": 0, "オッズ表の馬番が合わない": 0}
+    lpl = np.full(len(df), np.nan); lph = lpl.copy(); L = np.full((len(df), 3), np.nan); lq = lpl.copy(); lwd = lpl.copy()
+    import odds_codec
     pos_of = {i: k for k, i in enumerate(df.index)}
     for rid, g in df.groupby("rid", sort=False):
         ix = [pos_of[i] for i in g.index]; nos = g.no.to_numpy(int); of = byid[rid].get("odds_final") or {}
@@ -53,6 +54,20 @@ def market_features(df, races, EX):
             a, b = 1 / pm, 1 / px; lpl[ix] = np.log(a / a.sum()); lph[ix] = np.log(b / b.sum())
         else:
             why["複勝オッズが無い"] += 1
+        pv = PAIRS.get(rid)
+        if pv and pv.get("umaren") and pv.get("wide") and set(nos) <= set(pv["nos"]):
+            um = odds_codec.unpack_pairs(pv["nos"], pv["umaren"], "umaren"); wd = odds_codec.unpack_pairs(pv["nos"], pv["wide"], "wide")
+            mq = np.zeros(len(nos)); mw = np.zeros(len(nos)); at = {n_: k for k, n_ in enumerate(nos)}
+            for (a_, b_), o in um.items():
+                if a_ in at and b_ in at and o > 0: mq[at[a_]] += 1 / o; mq[at[b_]] += 1 / o
+            for (a_, b_), (lo, hi) in wd.items():
+                if a_ in at and b_ in at and lo > 0: mw[at[a_]] += 2 / (lo + hi); mw[at[b_]] += 2 / (lo + hi)
+            if (mq > 0).all() and (mw > 0).all():
+                lq[ix] = np.log(mq / mq.sum()); lwd[ix] = np.log(mw / mw.sum())
+            else:
+                why["馬連・ワイドオッズが無い"] += 1
+        else:
+            why["馬連・ワイドオッズが無い"] += 1
         v = EX.get(rid)
         if not v:
             why["3連単・3連複オッズが無い"] += 1; continue
@@ -68,7 +83,7 @@ def market_features(df, races, EX):
         row = [en.index(x) for x in nos]
         L[ix] = np.log(np.clip(m[row], 1e-6, None))
         MK[rid] = (en, qt, qf)
-    df["lpl"], df["lph"] = lpl, lph; df[["lm1", "lm2", "lm3"]] = L
+    df["lpl"], df["lph"], df["lq"], df["lwd"] = lpl, lph, lq, lwd; df[["lm1", "lm2", "lm3"]] = L
     return df, MK, why
 
 
@@ -140,8 +155,9 @@ def run():
     t0 = time.time()
     races = [r for r in pickle.load(open("/tmp/ten/races.pkl", "rb")) if r["date"] <= feats.CUT]; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
     df = feats.cached(None, "", feats.CUT); n_all = df.rid.nunique()
-    df, MK, why = market_features(df, races, EX); del EX
-    need = ["lw", "lpl", "lph", "lm1", "lm2", "lm3"] + Z
+    PAIRS = pickle.load(open("/tmp/ten/pairs.pkl", "rb"))
+    df, MK, why = market_features(df, races, EX, PAIRS); del EX, PAIRS
+    need = _E + Z
     okr = pd.Series(np.isfinite(df[need].to_numpy(float)).all(1)).groupby(df.rid.to_numpy()).all()
     has3 = df.assign(_t=df.pos.le(3)).groupby("rid")["_t"].sum() >= 3      # 上位3頭が決まったレース
     common = set(okr.index[okr.values]) & set(has3.index[has3.values]); dfc = df[df.rid.isin(common)]
@@ -155,7 +171,7 @@ def run():
         tr_all = df[(df.date >= a0) & (df.date <= a1)]; te_all = df[(df.date >= b0) & (df.date <= b1)]
         Mall = {m: fit_model(m, tr_all) for m in ("A", "B")}
         out["folds"][name] = {"学習レース": int(tr.rid.nunique()), "採点レース": int(te.rid.nunique()), "学習レース（全）": int(tr_all.rid.nunique()), "採点レース（全）": int(te_all.rid.nunique()),
-                              "係数": {m: {"w": np.round(M[m]["w"], 4).tolist(), "D": np.round(M[m]["D"], 4).tolist()} for m in ("A", "B", "C", "E2")}}
+                              "係数": {m: {"w": np.round(M[m]["w"], 4).tolist(), "D": np.round(M[m]["D"], 4).tolist()} for m in ("A", "B", "C", "D", "E2")}}
         for rid, g in te.groupby("rid", sort=False):
             rec = {"fold": name, "rid": rid, "date": g.date.iloc[0], "set": "common"}
             for m in list(SETS) + ["E1"]:
@@ -176,7 +192,7 @@ def run():
     out["期間ごとの平均"] = {k: {m: {f: round(float(v), 5) for f, v in Rc.groupby("fold")[f"{k}:{m}"].mean().items()} for m in models} for k in mets}
     out["Bとの差と95%の幅（負ならBより良い）"] = {k: {m: day_ci(Rc, f"{k}:{m}", f"{k}:B") for m in models if m != "B"} for k in mets}
     out["B より良かった期間の数"] = {k: {m: int(sum(out["期間ごとの平均"][k][m][f] < out["期間ごとの平均"][k]["B"][f] for f in out["期間ごとの平均"][k]["B"])) for m in models if m != "B"} for k in mets}
-    out["19項目の上乗せ（負なら19項目を足した方が良い）"] = {k: {f"{a}−{b}": day_ci(Rc, f"{k}:{a}", f"{k}:{b}") for a, b in (("G_B", "B"), ("G_C", "C"), ("G_E", "E2"))} for k in mets}
+    out["19項目の上乗せ（負なら19項目を足した方が良い）"] = {k: {f"{a}−{b}": day_ci(Rc, f"{k}:{a}", f"{k}:{b}") for a, b in (("G_B", "B"), ("G_C", "C"), ("G_D", "D"), ("G_E", "E2"))} for k in mets}
     out["校正"] = {m: {"1着": calib(np.concatenate(cal[m]["p1"]), np.concatenate(cal[m]["y1"])), "3着以内": calib(np.concatenate(cal[m]["p3"]), np.concatenate(cal[m]["y3"]))} for m in models}
     out["最適化"] = [f for f in pl.FITS if f["name"].startswith("基準")]
     json.dump(out, open("/tmp/research/market_baselines.json", "w"), ensure_ascii=False, indent=1)

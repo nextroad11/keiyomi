@@ -54,9 +54,17 @@ def class_level(cls: str | None, name: str | None) -> float:
     return 2
 
 
+# レースの格（G1・G2・G3・G-＝格付けなしの重賞・L＝リステッド・OP＝オープン特別）。結果データのクラス名は「オープン」までで格が入っていないので、
+# JRA 公式の一覧から作った表（research/grades.py）を、検証側がここに入れる（{レースID: 格}）。空ならこれまでどおりクラス名だけで判定する。
+# クラスの段階は以前からの設計どおり：G1=6、G2・G3・格付けなしの重賞=5、リステッド・オープン特別=4。格そのものは grade 列に残す。
+GRADES: dict = {}
+GRADE_LEVEL = {"G1": 6, "G2": 5, "G3": 5, "G-": 5, "L": 4, "OP": 4}
+
+
 def runners_frame(races: list[dict]) -> pd.DataFrame:
     rows = []
     for r in races:
+        grade = GRADES.get(r.get("id")); lv = GRADE_LEVEL.get(grade)
         surf = surface_of(r)
         odds = r.get("odds_final") or {}
         n = len(r["runners"])
@@ -65,7 +73,7 @@ def runners_frame(races: list[dict]) -> pd.DataFrame:
             sa = x.get("sexage") or ""
             rows.append({
                 "rid": r["id"], "date": r["date"], "jcd": r["jcd"], "surface": surf, "distance": r.get("distance"),
-                "going": r.get("going"), "cls": class_level(r.get("cls"), r.get("name")), "n": n,
+                "going": r.get("going"), "cls": lv if lv is not None else class_level(r.get("cls"), r.get("name")), "grade": grade, "n": n,
                 "no": x["no"], "waku": x.get("waku"), "hid": x.get("hid"), "jockey": (x.get("jockey") or "").lstrip("▲△☆★◇ "),
                 "pos": x.get("pos"), "ptxt": x.get("pos_text"), "time": secs(x.get("time")), "f3": x.get("f3"),
                 "corner1": _first_corner(x.get("corner")), "body": x.get("body"), "body_diff": x.get("body_diff"),
