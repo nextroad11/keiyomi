@@ -2,20 +2,20 @@
 
 daily.py が1回動くたびに、最後に flush() を呼ぶ。失敗しても取得・予想・通知の本体は止めない（呼ぶ側で try/except）。
 
-残すもの（どれも追記だけ。既にあるファイルは書き直さない。head.json だけは毎回書き直す小さなファイル）
+残すもの（どれも追記だけ。連番は「いまある最後の番号＋1」で、既にあるファイルは書き直さない）
 - 取得の記録   data ブランチ enc/fetchlog/<開催日>/<連番>.json
     JRA への1回のアクセスごとに、時刻・ページの種類・何回目の試行か・応答の状態・大きさ・成否・かかった時間。
     取れなかった時点（遅れて飛ばした分前）と、取得に失敗した処理も notes として残す。
 - 元の取得データ raw-<開催日> ブランチ enc/raw/<開催日>/<ハッシュの先頭16桁>_<種類>.json
     取得できたページのバイト列そのまま（gzip して暗号化）。読み取り結果はここから作り直せる。名前は中身のハッシュで決まる。
-- 台帳（連鎖）  data ブランチ enc/ledger/<開催日>/<連番>.json と head.json
+- 台帳（連鎖）  data ブランチ enc/ledger/<開催日>/<連番>.json
     予定レースの一覧（最初の1行）と、取得した全ページのハッシュ・大きさ・取得時刻を、前の行までのハッシュとつないで追記する。
-    1回の実行で増えた行だけを、新しい連番のファイルに書く。head.json は行数と先頭ハッシュ。
+    1回の実行で増えた行だけを、新しい連番のファイルに書く。行数と先頭ハッシュは、毎回この連番のファイルを全部読んで数える（別の控えのファイルは持たない）。
 - 外への控え   公開の実行ログに出す行。data ブランチの外にあるので、末尾の削除・全部の削除・「書き換えて連鎖ごと計算し直す」改変を、
     控えとの照合で検知できる。出すのはハッシュ・件数・レースID・発走時刻だけ（オッズや予想は出さない）。
-    ANCHOR-SCHEDULE … 予定レースの一覧（台帳を作ったとき）
-    ANCHOR / ANCHOR-SNAP … 台帳／予測時点の記録の行数と先頭ハッシュ。data ブランチへの保存（push）が成功した直後に、
-                           ワークフローが `python scraper/prerace.py anchor` で出す（保存されていない状態の控えは出さない）。
+    ANCHOR-SCHEDULE … 予定レースの一覧（台帳の最初の行）
+    ANCHOR / ANCHOR-SNAP … 台帳／予測時点の記録の行数と先頭ハッシュ
+    どれも、data ブランチへの保存（push）が成功した直後に、ワークフローが `python scraper/prerace.py anchor` で出す（保存されていない状態の控えは出さない）。
 
 時刻の意味：t は要求を出す直前、done は応答を受け取った直後の、実行機の時計（JRA 側の時刻や第三者の時刻証明ではない）。
 取れなかった情報・時刻は埋めない。あとから取れた値で上書きしない。
@@ -93,28 +93,41 @@ def _chunks(S, sub: str, date: str) -> list:
     return sorted(p for p in d.glob("[0-9]*.json")) if d.exists() else []
 
 
-def read_ledger(D, date: str):
-    """台帳の全行（連番のファイルを順に読む）。台帳が無ければ None"""
+def _next_no(files) -> int:
+    """次の連番＝いまある最後の番号＋1（途中のファイルが抜けていても、既にあるファイルは上書きしない）"""
+    return (max(int(f.stem) for f in files) + 1) if files else 0
+
+
+def read_ledger(D, date: str, problems: list | None = None):
+    """台帳の全行（連番のファイルを順に読む）。台帳が無ければ None。読めないファイルは飛ばし、problems に名前を入れる"""
     files = _chunks(D, "ledger", date)
     if not files:
         return None
     ent = []
     for f in files:
-        ent += D.read(f"ledger/{date}/{f.name}", [])
+        try:
+            c = D.read(f"ledger/{date}/{f.name}", None)
+            assert isinstance(c, list) and all(isinstance(e, dict) for e in c)
+            ent += c
+        except Exception:  # noqa: BLE001
+            if problems is not None: problems.append(f.name)
     return ent
 
 
-def read_fetchlog(D, date: str) -> dict:
+def read_fetchlog(D, date: str, problems: list | None = None) -> dict:
     ev, notes = [], []
     for f in _chunks(D, "fetchlog", date):
-        c = D.read(f"fetchlog/{date}/{f.name}", {})
-        ev += c.get("events", []); notes += c.get("notes", [])
+        try:
+            c = D.read(f"fetchlog/{date}/{f.name}", {})
+            ev += c.get("events", []); notes += c.get("notes", [])
+        except Exception:  # noqa: BLE001
+            if problems is not None: problems.append(f.name)
     return {"events": ev, "notes": notes}
 
 
 def head(D, date: str) -> dict:
     e = read_ledger(D, date) or []
-    return {"date": date, "n": len(e), "head": e[-1]["h"] if e else ""}
+    return {"date": date, "n": len(e), "head": e[-1].get("h", "") if e else ""}
 
 
 def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=print) -> dict:
@@ -122,11 +135,8 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
     D: data ブランチの Store、R: 元データ用の Store（無ければ None。そのときはハッシュだけ台帳に残す）。"""
     now = now or dt.datetime.now(JST)
     events, pages, notes = list(getattr(cl, "events", [])), list(getattr(cl, "pages", [])), list(notes or [])
-    hd = D.read(f"ledger/{date}/head.json", None)
-    files = _chunks(D, "ledger", date)
-    if files and (hd is None or hd.get("n") is None):   # head.json だけ無い・壊れた：連番のファイルから数え直す
-        e = read_ledger(D, date); hd = {"n": len(e), "head": e[-1]["h"] if e else ""}
-    n0 = (hd or {}).get("n", 0) if files else 0; prev = (hd or {}).get("head", "") if files else ""; new = []
+    files = _chunks(D, "ledger", date); cur = read_ledger(D, date) or []
+    n0 = len(cur); prev = cur[-1].get("h", "") if cur else ""; new = []
 
     def add(e):
         nonlocal prev
@@ -134,14 +144,12 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
 
     def save_log():   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに
         if events or notes:
-            k = len(_chunks(D, "fetchlog", date))
-            _write(D, f"fetchlog/{date}/{k:05d}.json", {"schema": SCHEMA, "events": events, "notes": notes})
+            _write(D, f"fetchlog/{date}/{_next_no(_chunks(D, 'fetchlog', date)):05d}.json", {"schema": SCHEMA, "events": events, "notes": notes})
 
     sched = schedule_of(live)
     if n0 == 0 and sched:   # 台帳の最初の1行は予定レースの一覧
         add({"type": "schedule", "t": now.isoformat(timespec="seconds"), "loaded_at": (live or {}).get("loaded_at"), "races": sched,
              "sha256": hashlib.sha256(_canon(sched)).hexdigest()})
-        out(f"ANCHOR-SCHEDULE {date} races={len(sched)} sha={new[0]['sha256']} " + " ".join(f"{rid}@{post}" for rid, post in sched))
     if n0 == 0 and not new:
         # 予定が読めていない（開催なし・取得失敗）。台帳は作らない。開催の無い日に毎回書き込まないよう、失敗があったときだけ記録を残す
         events[:] = [e for e in events if not e.get("ok")]   # 成功したアクセスは台帳に載らないので、記録にも入れない（件数の照合を狂わせない）
@@ -159,10 +167,16 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
                 notes.append({"t": now.isoformat(timespec="seconds"), "type": "raw_write_failed", "err": type(e).__name__}); rel = None
         add({"type": "page", "t": pg["t"], "done": pg.get("done"), "path": pg["path"], "cname": pg["cname"], "kind": k, "rid": rid_of(pg["cname"]),
              "bytes": len(raw), "sha256": sha, "file": rel})
-    save_log()   # 取得の記録を先に書く：このあと台帳が書けなかった回は、記録の成功回数と台帳の行数の食い違いとして後で分かる
+    # 取得の記録を先に書く。片方が書けなくても、もう片方は書く（どちらかに残れば、成功回数と台帳の行数の食い違いとして後で分かる）
+    err = None
+    try:
+        save_log()
+    except Exception as e:  # noqa: BLE001
+        err = e
     if new:
-        _write(D, f"ledger/{date}/{len(files):05d}.json", new)
-        _write(D, f"ledger/{date}/head.json", {"schema": SCHEMA, "date": date, "n": n0 + len(new), "head": prev})
+        _write(D, f"ledger/{date}/{_next_no(files):05d}.json", new)
+    if err is not None:
+        raise err
     return {"n": n0 + len(new), "head": prev, "added": len(new)}
 
 
@@ -186,12 +200,14 @@ def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list
     台帳だけで分かるもの：途中の書き換え・並べ替え・途中の削除、元データの書き換え・削除、台帳に無い元データ、取得の記録との件数の食い違い。
     外の控え（anchors = parse_anchors の結果）と照合して分かるもの：末尾の削除、全部の削除、連鎖ごとの計算し直し、予定の差し替え。
     控えが無い・元データのフォルダが無いときは、その照合はできない（呼ぶ側で「判定できない」として扱うこと。ここでは問題なしと言わない）。"""
-    bad = []; ent = read_ledger(D, date)
+    bad = []; unread = []; ent = read_ledger(D, date, unread)
     an = (anchors or {}).get("anchors") or []; scs = (anchors or {}).get("schedules") or []
     if ent is None:
         if an or scs:
             bad.append(f"台帳が無い（外の控えには {max([n for n, _ in an], default=0)} 行まである）：全部の削除")
         return bad
+    if unread:
+        bad.append(f"台帳のファイルが読めない：{', '.join(unread)}")
     prev = ""; listed = set()
     for i, e in enumerate(ent):
         if e.get("i") != i or e.get("prev") != prev or _link(prev, e) != e.get("h"):
@@ -210,17 +226,19 @@ def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list
                     bad.append(f"台帳の{i}行目：元データのファイルが無い")
                 elif hashlib.sha256(raw).hexdigest() != e["sha256"]:
                     bad.append(f"台帳の{i}行目：元データが書き換えられている")
-    hd = D.read(f"ledger/{date}/head.json", None)
-    if hd is None or hd.get("n") != len(ent) or hd.get("head") != prev:
-        bad.append("head.json が台帳と合わない")
+    nums = [int(f.stem) for f in _chunks(D, "ledger", date)]
+    if nums != list(range(len(nums))):
+        bad.append("台帳の連番のファイルに抜けがある")
     if check_raw and R is not None:
         d = R.data / "enc" / "raw" / date
         extra = [x for x in (sorted(f"raw/{date}/{f.name}" for f in d.glob("*.json")) if d.exists() else []) if x not in listed]
         if extra:
             bad.append(f"台帳に無い元データが {len(extra)} 個ある")
-    fl = read_fetchlog(D, date); n_ok = sum(1 for e in fl["events"] if e.get("ok")); n_pg = sum(1 for e in ent if e.get("type") == "page")
+    fl = read_fetchlog(D, date, unread2 := []); n_ok = sum(1 for e in fl["events"] if e.get("ok")); n_pg = sum(1 for e in ent if e.get("type") == "page")
     if n_ok != n_pg:
         bad.append(f"取得の記録の成功 {n_ok} 回と、台帳のページ {n_pg} 行が合わない（保存の失敗で抜けた回・予定が読める前に取れたページ・記録の削除）")
+    if unread2:
+        bad.append(f"取得の記録のファイルが読めない：{', '.join(unread2)}")
     for n, h in an:
         if n > len(ent):
             bad.append(f"外の控えは {n} 行まであるのに、台帳は {len(ent)} 行：末尾の削除")
@@ -259,9 +277,11 @@ def print_anchors(data_dir: str, date: str | None = None, out=print) -> None:
     """保存（push）が成功した直後にワークフローから呼ぶ：その開催日の台帳と予測時点の記録の、行数と先頭ハッシュを実行ログに出す"""
     from store import Store
     D = Store(Path(data_dir)); date = date or dt.datetime.now(JST).strftime("%Y%m%d")
-    h = head(D, date)
-    if h["n"]:
-        out(f"ANCHOR {date} n={h['n']} head={h['head']}")
+    e = read_ledger(D, date) or []
+    if e and e[0].get("type") == "schedule":
+        out(f"ANCHOR-SCHEDULE {date} races={len(e[0]['races'])} sha={e[0]['sha256']} " + " ".join(f"{rid}@{post}" for rid, post in e[0]["races"]))
+    if e:
+        out(f"ANCHOR {date} n={len(e)} head={e[-1].get('h', '')}")
     ch = D.read(f"snap/{date}/chain.json", None)
     if ch and ch.get("entries"):
         out(f"ANCHOR-SNAP {date} n={len(ch['entries'])} head={ch['entries'][-1]['link']}")

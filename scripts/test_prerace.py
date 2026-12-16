@@ -9,7 +9,10 @@ JRA にはアクセスしない。偽のサイトと仮想の時計（scripts/pr
  5 外の控えと照合して分かる改変：末尾の削除・全部の削除・連鎖ごとの計算し直し・予定の差し替え（控えが無いと分からないことも確かめる）
  6 確認用スクリプトの終了コード：問題なし0／食い違い1／判定できない2（控えなし・元データなしを「問題なし」と言わない）
  7 設定：collect.json が無い・prerace が入っていない・形が違う、のどれでも例外を出さず、これまでの時点で動く
- 8 追加の時点（15分前）は、これまでの時点・結果の取得を遅らせない（混んだ分でも、これまでの保存内容が設定なしの場合と同じ）
+ 8 追加の時点（15分前）は、これまでの時点・結果の取得を変えない・遅らせない：仮の1日（3場×12レース）を毎分のループで通し、
+   ふつう・通信が遅い・一部のページが取れない、の3通りで、各回の終わり方・これまでの保存内容・実行の時刻が設定なしの場合と同じ
+13 結果の取得と追加の時点が同じ回に重なっても落ちない（独立監査 第2回で見つかった不具合の再発防止）。追加の時点で想定外の例外が出ても本体は保存される
+14 台帳の連番：途中のファイルが抜けても既にあるファイルを上書きしない。読めないファイルは検査で食い違いとして出る
  9 開催の無い日・前日の取得（--preview）では何も増えない。全レース終了後に何度呼ばれても通知は1回
 10 保存の処理が失敗しても本体は止まらない（全部の失敗・台帳だけの失敗）。抜けた回は件数の照合で分かる
 11 公開の実行ログに、オッズ・馬名・合言葉・取消の文字が出ない
@@ -65,11 +68,13 @@ TL = [("09:00:00", {}), ("09:36:00", {}), ("09:51:00", {}), ("09:56:00", {"fail"
 
 # ---------- 1〜3、9（通知）、11：全部入りの設定で1日
 H = load(FULL); H.site.races = dict(RACES); H.site.races.pop(("05", 2))
-tmp = H.newtmp(); log = ""; anc = ""
+tmp = H.newtmp(); log = ""; anc = ""; ends1 = []
 for hms, kw in TL:
-    _, o, _ = day(H, [(hms, kw)], tmp); log += o; anc += anchors_after_push(H, tmp)
+    _, o, e = day(H, [(hms, kw)], tmp); log += o; ends1 += e; anc += anchors_after_push(H, tmp)
 for hms in ("10:51:00", "10:52:00", "10:53:00"):   # 全レース終了後に取得が起動し直された
-    _, o, _ = day(H, [(hms, {})], tmp); log += o
+    _, o, e = day(H, [(hms, {})], tmp); log += o; ends1 += e
+# 09:56 の回は単複のページが全部取れず「JRAに届かない」の終了コード3（従来どおり）。ほかの回は正常終了
+assert ends1 == ["ok"] * 3 + ["SystemExit(3)"] + ["ok"] * (len(ends1) - 4), ends1
 P = H.prerace; D, O, R = H.Store(tmp / "data"), H.Store(tmp / "odds"), H.Store(tmp / "raw")
 live = D.read(f"live/{DATE}.json"); exl = O.read(f"live/{DATE}.json"); fl = P.read_fetchlog(D, DATE); ent = P.read_ledger(D, DATE)
 assert all(r["result"] for r in live["races"].values()), "全レースの結果まで進んでいない"
@@ -92,11 +97,13 @@ ok.append("2 時点：30・15・5・3・1分前を取得。20分前（遅れ）�
 pages = [e for e in ent if e["type"] == "page"]
 assert ent[0]["type"] == "schedule" and len(ent[0]["races"]) == 3 and len(pages) == sum(e["ok"] for e in ev)
 for e in pages:
-    raw = P.read_raw(R, e["file"]); assert raw is not None and P.hashlib.sha256(raw).hexdigest() == e["sha256"] and len(raw) == e["bytes"] and raw.decode("cp932") == H.site.page(e["cname"]) or e["kind"] in ("pw01drl", "pw01sde", "pw151ou"), e["kind"]
-assert all(P.hashlib.sha256(P.read_raw(R, e["file"])).hexdigest() == e["sha256"] for e in pages)
+    raw = P.read_raw(R, e["file"]); assert raw is not None and P.hashlib.sha256(raw).hexdigest() == e["sha256"] and len(raw) == e["bytes"], e["kind"]
+    if e["kind"] in ("pw157ou", "pw158ou", "pw153ou", "pw154ou", "pw155ou", "pw156ou", "pw01dde"):   # 中身が時刻で変わらないページは、偽サイトの中身そのものと一致
+        assert raw.decode("cp932") == H.site.page(e["cname"]), e["kind"]
 assert "試験馬" not in "".join(f.read_text() for f in list((tmp / "raw").rglob("*.json")) + list((tmp / "data" / "enc" / "ledger").rglob("*.json")))
 assert all(e["rid"] is None for e in pages if e["kind"] in ("pw01dli", "pw01drl")) and all(e["rid"] for e in pages if e["kind"] == "pw151ou")
 A = P.parse_anchors(log + anc, DATE)
+assert "ANCHOR" not in log                                   # 取得の実行そのものは控えを出さない（保存の成功後にワークフローが出す）
 assert len(A["schedules"]) == 1 and A["anchors"][-1] == (len(ent), ent[-1]["h"]) and len(A["anchors"]) >= 8
 assert P.verify(D, R, DATE, A) == [], P.verify(D, R, DATE, A)
 ok.append(f"3 元データ：{len(pages)}ページすべて台帳のハッシュと一致して読み戻せる。台帳 {len(ent)}行（追記のファイル {len(P._chunks(D, 'ledger', DATE))}個）、控え {len(A['anchors'])}個。検査は問題なし")
@@ -116,7 +123,6 @@ def rewrite(D2, ent2):
     prev = ""
     for i, e in enumerate(ent2): e["i"] = i; e["prev"] = prev; e["h"] = P._link(prev, e); prev = e["h"]
     d = D2.data / "enc" / "ledger" / DATE; shutil.rmtree(d); P._write(D2, f"ledger/{DATE}/00000.json", ent2)
-    P._write(D2, f"ledger/{DATE}/head.json", {"n": len(ent2), "head": prev})
 
 
 def raw_edit(D2, R2, ent2, kind="pw151ou"):
@@ -133,8 +139,8 @@ t2, D2, R2 = clone(); k, new = raw_edit(D2, R2, ent); P.write_raw(R2, ent[k]["fi
 t2, D2, R2 = clone(); (R2.data / "enc" / pages[2]["file"]).unlink(); assert has(P.verify(D2, R2, DATE), "元データのファイルが無い")
 t2, D2, R2 = clone(); P.write_raw(R2, f"raw/{DATE}/0000000000000000_pw151ou.json", b"x"); assert has(P.verify(D2, R2, DATE), "台帳に無い元データ")
 t2, D2, R2 = clone(); P._chunks(D2, "fetchlog", DATE)[1].unlink(); assert has(P.verify(D2, R2, DATE), "取得の記録の成功")
-t2, D2, R2 = clone(); P._write(D2, f"ledger/{DATE}/head.json", {"n": 3, "head": "x"}); assert has(P.verify(D2, R2, DATE), "head.json")
-ok.append("4 台帳だけで検知：行の書き換え、途中の削除、元データの書き換え・削除、台帳に無い元データ、取得の記録の削除、head.json の書き換え")
+t2, D2, R2 = clone(); P._chunks(D2, "ledger", DATE)[1].write_text("{}"); assert has(P.verify(D2, R2, DATE), "台帳のファイルが読めない")
+ok.append("4 台帳だけで検知：行の書き換え、途中の削除、元データの書き換え・削除、台帳に無い元データ、取得の記録の削除、読めない台帳のファイル")
 
 # ---------- 5：外の控えと照合して分かる改変
 t2, D2, R2 = clone(); rewrite(D2, copy.deepcopy(ent[:-9]))
@@ -146,7 +152,9 @@ assert P.verify(D2, R2, DATE) == [] and has(P.verify(D2, R2, DATE, A), "計算�
 t2c = t2   # 6 で使う（計算し直しの改変）
 t2, D2, R2 = clone(); e2 = copy.deepcopy(ent); e2[0]["races"] = e2[0]["races"][:1]; e2[0]["sha256"] = P.hashlib.sha256(P._canon(e2[0]["races"])).hexdigest(); rewrite(D2, e2)
 assert has(P.verify(D2, R2, DATE, A), "予定レースの一覧が外の控えと合わない")
-assert P.parse_anchors("2099-12-31T01:00:00.000Z \x1b[36;1m" + anc.splitlines()[0] + "\x1b[0m\r\n", DATE)["anchors"] == [A["anchors"][0]]
+ln = [x for x in anc.splitlines() if x.startswith("ANCHOR 2")][0]; sl = [x for x in anc.splitlines() if x.startswith("ANCHOR-SCHEDULE")][0]
+pa = P.parse_anchors("2099-12-31T01:00:00.000Z \x1b[36;1m" + ln + "\x1b[0m\r\n2099-12-31T01:00:00.000Z \x1b[36;1m" + sl + "\x1b[0m\r\n", DATE)
+assert pa["anchors"] == [A["anchors"][0]] and pa["schedules"] == A["schedules"]
 ok.append("5 外の控えとの照合で検知：末尾の削除、全部の削除、連鎖ごとの計算し直し、予定の差し替え（控えが無いと検知できないことも確認）。色の制御文字つきの行も読める")
 
 # ---------- 6：確認用スクリプトの終了コード
@@ -162,9 +170,11 @@ rc_ok, txt_ok = check(tmp, log + anc); assert rc_ok == 0 and "照合できた範
 rc, txt = check(t2c, log + anc); assert rc == 1 and "計算し直した" in txt
 rc, txt = check(t2c, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")
 rc, txt = check(tmp, log + anc, raw=False); assert rc == 2 and "元データのフォルダが無い" in txt
-rc, txt = check(tmp, log); assert rc == 2          # 予定の控えだけで、台帳の控えが無い
+rc, txt = check(tmp, log); assert rc == 2          # 控えが1つも無い
+part = "\n".join(anc.splitlines()[:6]); rc, txt = check(tmp, part); assert rc == 2 and "控えより後ろの行は判定できない" in txt      # 後半の実行のログが集まらなかった
+os.environ["UNREAD_RUNS"] = "2"; rc, txt = check(tmp, log + anc); os.environ.pop("UNREAD_RUNS"); assert rc == 2 and "読めなかった実行が 2 回" in txt
 for word in ("7777", "8888", "9999", "試験馬", "test-only-not-real"): assert word not in txt_ok
-ok.append("6 確認用スクリプト：問題なし→0、計算し直しの改変→1、控えなし・元データなし→2（判定できない。問題なしとは出さない）")
+ok.append("6 確認用スクリプト：問題なし→0、計算し直しの改変→1、控えなし・控えが途中まで・ログを読めない実行あり・元データなし→2（判定できない。問題なしとは出さない）")
 
 # ---------- 7：設定
 import daily as _d
@@ -181,27 +191,74 @@ assert _d._cfg(pathlib.Path("/nonexistent/x.json")) == {}
 f = pathlib.Path(tempfile.mkdtemp()) / "c.json"; f.write_text(json.dumps(FULL)); assert _d._cfg(f)["ex_marks"] == [30, 15, 10, 5, 3, 1]
 ok.append(f"7 設定：無い・壊れている・prerace なし（{len(bads)}通り）は従来の動き。ex_marks の形が違う（{len(weird)}通り）は例外を出さず、これまでの時点")
 
-# ---------- 8：追加の時点は、これまでの取得を遅らせない（混んだ分。通信が遅い場合）
-BUSY = {("05", 1): "10:05", ("06", 1): "10:05", ("07", 1): "10:05", ("05", 2): "10:15", ("06", 2): "10:15", ("07", 2): "10:15"}
-TL8 = [("09:00:00", {}), ("09:01:00", {}), ("09:36:00", {}), ("09:37:00", {}), ("09:46:00", {}), ("09:47:00", {}), ("09:51:00", {}), ("09:52:00", {}), ("09:56:00", {}), ("09:57:00", {}),
-       ("10:00:00", {}), ("10:01:00", {}), ("10:02:00", {}), ("10:03:00", {}), ("10:04:00", {}), ("10:05:00", {}), ("10:06:00", {}), ("10:10:00", {}), ("10:11:00", {}), ("10:12:00", {}), ("10:13:00", {}), ("10:14:00", {})]
-res = {}
+# ---------- 8：追加の時点は、これまでの取得を変えない・遅らせない（仮の1日を毎分のループで。時間割と結果が出るまでの時間は試験用の仮定）
+import zlib, datetime as _dt
+V = {"05": ["09:50", "10:20", "10:50", "11:20", "11:50", "12:40", "13:10", "13:40", "14:15", "14:50", "15:25", "16:00"],
+     "06": ["10:05", "10:35", "11:05", "11:35", "12:05", "12:55", "13:25", "13:55", "14:25", "15:01", "15:35", "16:10"],
+     "07": ["09:55", "10:25", "10:55", "11:25", "11:55", "12:45", "13:15", "13:45", "14:05", "14:35", "15:15", "15:45"]}
+DAYR = {(j, i + 1): p for j, ps in V.items() for i, p in enumerate(ps)}
+
+
+def realday(Hx):
+    """結果は発走の 12〜19 分後に出る。オッズ・結果のページは取るたびに中身が変わる"""
+    sx = Hx.site; sx.races = dict(DAYR); sx.results = True; p0 = sx.page
+    def page(cname):
+        k = cname[:7]
+        if k in ("pw01sli", "pw01srl"): return harness.PAD
+        h = p0(cname)
+        if k == "pw01drl":
+            for (j, n), p in sx.races.items():
+                ready = _dt.datetime.strptime(DATE + p, "%Y%m%d%H:%M").replace(tzinfo=harness.JST).timestamp() + (12 + zlib.crc32(f"{j}{n}".encode()) % 8) * 60
+                if Hx.clock.t < ready: h = h.replace(f"pw01sde01{sx.key(j, n)}/EF", "")
+        return h + (f"<!-- {int(Hx.clock.t)} -->" if k not in ("pw01drl", "pw01dli") else "")
+    sx.page = page
+
+
+PAIRS_DOWN = {f"{h:02d}:{m:02d}": {"fail": {"pw153ou", "pw154ou", "pw155ou", "pw156ou"}} for h in (10, 13) for m in range(0, 60, 3)}   # 枠連〜馬単のページだけ取れない分
+summary8 = []
+for label, latency, inject in (("ふつう", 0.3, None), ("通信が遅い（1回3秒）", 3.0, None), ("枠連〜馬単のページが取れない分がある", 0.3, PAIRS_DOWN)):
+    out8 = {}
+    for name, cfg in (("なし", None), ("あり", FULL)):
+        Hx = load(cfg); realday(Hx); Hx.site.latency = latency; tx = Hx.newtmp()
+        recs = harness.simulate(Hx, "09:15:00", "16:45:00", tx, inject=inject)
+        out8[name] = (harness.legacy_view(Hx, tx), recs, Hx, tx)
+    (lva, exa, resta), ra, _, _ = out8["なし"]; (lvb, exb, restb), rb, Hb, tb = out8["あり"]
+    assert [r["end"] for r in rb] == [r["end"] for r in ra] and all(r["end"] == "ok" for r in rb), (label, [r for r in rb if r["end"] != "ok"][:2])
+    assert [r["start"] for r in rb] == [r["start"] for r in ra], (label, "実行の時刻がずれた（1分をはみ出した）")
+    assert lva == lvb, (label, "これまでの時点（単複・予定・出馬表）が変わった"); assert exa == exb, (label, "これまでの時点（3連系）が変わった"); assert resta == restb, (label, "結果・確定オッズが変わった")
+    assert max(r["dur"] for r in rb) <= max(60.0, max(r["dur"] for r in ra)), (label, max(r["dur"] for r in rb), max(r["dur"] for r in ra))
+    exn = Hb.Store(tb / "odds").read(f"live/{DATE}.json"); n15 = sum("15" in v for v in exn["races"].values())
+    Db, Rb = Hb.Store(tb / "data"), Hb.Store(tb / "raw"); vb = Hb.prerace.verify(Db, Rb, DATE); assert vb == [], (label, vb[:3])
+    assert len(Hb.sent) == 1
+    summary8.append(f"{label}：{len(rb)}回の実行、15分前は36レース中 {n15}、1回の最長 {max(r['dur'] for r in rb):.0f}秒（設定なし {max(r['dur'] for r in ra):.0f}秒）、アクセス {sum(r['req'] for r in rb)}回（設定なし {sum(r['req'] for r in ra)}回）")
+ok.append("8 仮の1日（3場×12レース、毎分のループ）で、各回の終わり方・実行の時刻・これまでの保存内容（時点・結果・確定オッズ）が設定なしと完全に同じ。" + "／".join(summary8))
+
+# ---------- 13：結果の取得と追加の時点が同じ回に重なる場合、追加の時点で想定外の例外が出る場合
+R13 = {("06", 1): "10:00", ("06", 2): "10:27", ("05", 1): "10:17"}
+TL13 = [("09:00:00", {}), ("09:30:00", {}), ("09:47:00", {}), ("09:57:00", {}), ("10:07:00", {}), ("10:12:00", {"results": True}), ("10:13:00", {}), ("10:14:00", {}),
+        ("10:15:00", {}), ("10:16:00", {}), ("10:17:30", {}), ("10:18:00", {})]
+o13 = {}
 for name, cfg in (("なし", None), ("あり", FULL)):
-    Hx = load(cfg); Hx.site.races = dict(BUSY); Hx.site.latency = 2.0
-    tx, lx, endx = day(Hx, TL8); lv = Hx.Store(tx / "data").read(f"live/{DATE}.json"); ex = Hx.Store(tx / "odds").read(f"live/{DATE}.json")
-    for r in lv["races"].values():
-        for v in r["tf"].values():
-            if v: v.pop("hdr", None); v.pop("status", None)
-        r["ex"] = [m for m in r["ex"] if m != 15]
-    n15 = sum("15" in v for v in ex["races"].values())
-    for v in ex["races"].values():
-        v.pop("15", None)
-        for m in v.values(): m.pop("fetched", None)
-    res[name] = (lv, ex, endx, n15)
-assert res["なし"][0] == res["あり"][0], "これまでの時点（単複）が変わった"
-assert res["なし"][1] == res["あり"][1], "これまでの時点（3連系）が変わった"
-assert res["なし"][2] == res["あり"][2] and res["なし"][3] == 0
-ok.append(f"8 混んだ分（同じ発走時刻が3レース、通信1回2秒）：これまでの時点の保存内容は設定なしの場合と完全に同じ。15分前は時間が残った分だけ取得（6レース中 {res['あり'][3]}レース）")
+    Hx = load(cfg); Hx.site.races = dict(R13); tx, lx, ex_ = day(Hx, TL13); o13[name] = (harness.legacy_view(Hx, tx), ex_, Hx, tx, lx)
+assert o13["あり"][1] == ["ok"] * len(TL13) == o13["なし"][1], o13["あり"][1]
+assert o13["なし"][0] == o13["あり"][0], "結果の取得と重なった回で、これまでの保存内容が変わった"
+ex13 = o13["あり"][2].Store(o13["あり"][3] / "odds").read(f"live/{DATE}.json")["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])
+TLx = [("09:00:00", {}), ("09:31:00", {}), ("09:46:00", {"raise_on": "pw157ou"}), ("09:47:00", {})]   # 09:46：15分前だけが期限。3連複のページの読み取りで想定外の例外
+ox = {}
+for name, cfg in (("なし", None), ("あり", FULL)):
+    Hx = load(cfg); Hx.site.races = {("06", 1): "10:00"}; tx, lx, ex_ = day(Hx, TLx); ox[name] = (harness.legacy_view(Hx, tx), ex_, lx, Hx, tx)
+assert ox["あり"][1] == ["ok"] * 4 == ox["なし"][1], ox["あり"][1]
+assert ox["なし"][0] == ox["あり"][0] and "追加の時点の取得に失敗（本体は続ける） ValueError" in ox["あり"][2]
+exx = ox["あり"][3].Store(ox["あり"][4] / "odds").read(f"live/{DATE}.json", {"races": {}})["races"]; assert "15" in exx.get(f"{DATE}-06-01", {}), "次の分に取り直せていない"
+ok.append("13 結果の取得と15分前が同じ回に重なっても異常終了せず、これまでの保存内容は設定なしと同じ。追加の時点で想定外の例外が出ても本体は保存され、次の分に取り直す")
+
+# ---------- 14：台帳の連番
+Hl = load(FULL); Hl.site.races = {("06", 1): "10:05"}; tl = Hl.newtmp(); day(Hl, TL[:3], tl); Dl, Rl = Hl.Store(tl / "data"), Hl.Store(tl / "raw"); Pl = Hl.prerace
+ch = Pl._chunks(Dl, "ledger", DATE); assert len(ch) == 3; keep = ch[2].read_text(); ch[1].unlink()
+_, _, e14 = day(Hl, TL[4:7], tl); ch2 = Pl._chunks(Dl, "ledger", DATE)
+assert e14 == ["ok"] * 3 and ch[2].read_text() == keep and [f.name for f in ch2][:2] == ["00000.json", "00002.json"] and len(ch2) == 5, [f.name for f in ch2]
+b14 = Pl.verify(Dl, Rl, DATE); assert has(b14, "連番のファイルに抜け") and has(b14, "連鎖が切れている")
+ok.append("14 台帳の連番：途中のファイルが抜けても、既にあるファイルは上書きされず続きの番号に書く。抜けは検査で食い違いとして出る")
 
 # ---------- 9：開催の無い日・前日の取得
 Hn = load(FULL); Hn.site.no_race = True; tn = Hn.newtmp()
@@ -211,6 +268,7 @@ assert not list((tn / "raw").rglob("*.json"))
 Hp = load(FULL); tp = Hp.newtmp()
 for hms in ("20:00:00", "20:31:00"): Hp.run(hms, tp, ["--preview"])
 assert not (tp / "data" / "enc" / "ledger").exists() and not (tp / "data" / "enc" / "fetchlog").exists() and not list((tp / "raw").rglob("*.json"))
+assert "ANCHOR" not in "".join(Hn.run(h, tn)[0] for h in ("10:30:00",))
 ok.append("9 開催の無い日（3回の起動）は何も書かない。前日の取得（--preview）は台帳の対象外。全レース終了後に3回起動し直しても通知は1回")
 
 # ---------- 10：保存の処理が失敗しても本体は止まらない
@@ -240,5 +298,5 @@ assert not any(x.startswith(("ledger", "fetchlog")) for x in devs), devs
 ok.append(f"12 開発用の控え（dev/）：台帳・取得の記録は書かない（従来の控え {len(devs)}個はそのまま）")
 
 wf = (ROOT / ".github" / "workflows" / "daily.yml").read_text()
-assert 'grep -q -- \'"--raw"\' scraper/daily.py' in wf and "python scraper/prerace.py anchor data" in wf
+assert 'grep -q -- \'"--raw"\' scraper/daily.py' in wf and "python scraper/prerace.py anchor data" in wf   # ワークフローは動かしていない（文字の確認だけ）
 print("\n".join("合格 " + x for x in sorted(ok, key=lambda s: int(s.split()[0])))); print("結果：全項目合格")

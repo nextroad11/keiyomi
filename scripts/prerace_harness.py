@@ -161,3 +161,35 @@ def dump(root):
                 out[rel] = "<not enc> " + f.read_text()[:60]
     return out
 
+
+
+def simulate(H, start, end, tmp, inject=None, raw=True):
+    """ワークフローの毎分のループをまねる：1回終わったら次の分の境目まで待つ（60秒を超えたら1分飛ぶ）。
+    独立監査（第2回）の部品を取り込んだ。戻り値：各回の {start, dur, end, out, req}"""
+    inject = inject or {}; recs = []
+    H.clock.set(start); t = H.clock.t; H.clock.set(end); t_end = H.clock.t
+    while t < t_end:
+        s = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M:%S")
+        for k, v in inject.get(s[:5], {}).items(): setattr(H.site, k, v)
+        n0 = len(H.site.requests)
+        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t
+        H.site.fail, H.site.boom, H.site.raise_on = set(), 0, None
+        recs.append({"start": s, "dur": round(dur, 1), "end": e, "out": o, "req": len(H.site.requests) - n0})
+        if (tmp / "done").exists(): break
+        t = (int(H.clock.t) // 60 + 1) * 60
+    return recs
+
+
+def legacy_view(H, tmp, new_marks=(15,)):
+    """これまでの保存内容だけ（設定ありで増える項目を外す）：(live, 3連系の live, そのほかのファイル)"""
+    lv = H.Store(tmp / "data").read(f"live/{DATE}.json", None); ex = H.Store(tmp / "odds").read(f"live/{DATE}.json", {"races": {}})
+    for r in (lv or {"races": {}})["races"].values():
+        for v in r["tf"].values():
+            if v: v.pop("hdr", None); v.pop("status", None)
+        r["ex"] = [m for m in r["ex"] if m not in new_marks]
+    for v in ex["races"].values():
+        for m in new_marks: v.pop(str(m), None)
+        for m in v.values(): m.pop("fetched", None)
+    d = dump(tmp / "data"); o = dump(tmp / "odds")
+    rest = {k: v for k, v in list(d.items()) + [("odds/" + k, v) for k, v in o.items()] if "live/" not in k and "ledger" not in k and "fetchlog" not in k}
+    return lv, ex, rest

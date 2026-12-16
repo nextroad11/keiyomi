@@ -38,16 +38,16 @@ class Client:
         self.events.append({"t": _dt.datetime.fromtimestamp(t0, _JST).isoformat(timespec="milliseconds"), "path": path, "cname": cname,
                             "try": i + 1, "status": status, "bytes": size, "ok": ok, "err": err, "ms": int((time.time() - t0) * 1000)})
 
-    def get(self, path: str, cname: str) -> str:
-        """path は /JRADB/accessS.html など。失敗したら2回までやり直す。"""
-        for i in range(3):
+    def get(self, path: str, cname: str, tries: int = 3, timeout: float = 30) -> str:
+        """path は /JRADB/accessS.html など。失敗したら2回までやり直す（tries・timeout を指定しなければ、これまでと同じ動き）。"""
+        for i in range(tries):
             dt = time.time() - self.last
             if dt < self.wait:
                 time.sleep(self.wait - dt)
             self.last = time.time(); self.count += 1
             t0 = self.last
             try:
-                r = self.s.post(BASE + path, data={"cname": cname}, timeout=30)
+                r = self.s.post(BASE + path, data={"cname": cname}, timeout=timeout)
                 if r.status_code == 200 and len(r.content) > 2000:
                     self.ok += 1
                     self._event(t0, path, cname, i, r.status_code, len(r.content), True)
@@ -58,7 +58,8 @@ class Client:
                 self._event(t0, path, cname, i, r.status_code, len(r.content), False, "応答が不正（状態コードまたは大きさ）")
             except requests.RequestException as e:
                 self._event(t0, path, cname, i, None, None, False, type(e).__name__)
-            time.sleep(5 * (i + 1))
+            if tries == 3 or i < tries - 1:   # これまでの呼び方（3回）は従来どおり毎回待つ。やり直さない呼び方では、最後の失敗の後は待たない
+                time.sleep(5 * (i + 1))
         raise RuntimeError(f"取得できません {path} {cname}")
 
 

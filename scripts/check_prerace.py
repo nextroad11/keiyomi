@@ -2,7 +2,7 @@
 使い方：APP_PASS=… python scripts/check_prerace.py YYYYMMDD [実行ログを集めたファイル] [元データのフォルダ]
 終了コード：0＝照合できて問題なし、1＝食い違いあり、2＝判定できない（外の控えが無い・元データが無いなど、照合そのものができなかった）。
 「判定できない」を「問題なし」とは言わない。"""
-import sys, pathlib, collections
+import os, sys, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
 import prerace, snapshot  # noqa: E402
@@ -15,7 +15,7 @@ def main(argv, root=ROOT, out=print) -> int:
     R = Store(pathlib.Path(rawd)) if rawd and (pathlib.Path(rawd) / "enc" / "raw" / date).is_dir() else None
     text = pathlib.Path(logf).read_text(encoding="utf-8", errors="replace") if logf and pathlib.Path(logf).exists() else ""
     anch = prerace.parse_anchors(text, date)
-    live = D.read(f"live/{date}.json", None); ent = prerace.read_ledger(D, date); fl = prerace.read_fetchlog(D, date)
+    live = D.read(f"live/{date}.json", None); ent = prerace.read_ledger(D, date, []); fl = prerace.read_fetchlog(D, date, [])
     exl = O.read(f"live/{date}.json", {"races": {}}) if O else {"races": {}}
     if not live:
         out(f"{date}: 予定のデータがありません"); return 2
@@ -23,7 +23,7 @@ def main(argv, root=ROOT, out=print) -> int:
     ev, notes = fl["events"], fl["notes"]; pages = [e for e in (ent or []) if e["type"] == "page"]
     out(f"{date}: 予定 {len(live['races'])}レース、台帳 {len(ent or [])}行、アクセス {len(ev)}回（成功 {sum(e['ok'] for e in ev)}、失敗 {sum(not e['ok'] for e in ev)}、やり直し {sum(e['try'] > 1 for e in ev)}）")
     if ent:
-        out(f"台帳の先頭ハッシュ: {ent[-1]['h']}（通知で届いた値と見比べる）")
+        out(f"台帳の先頭ハッシュ: {ent[-1].get('h')}（通知で届いた値と見比べる）")
     out("ページの種類ごとの件数: " + str(dict(collections.Counter(prerace.KINDS.get(e.get("kind"), e.get("kind")) for e in pages))))
     out(f"元データの大きさ（暗号化前の合計）: {sum(e.get('bytes', 0) for e in pages)} バイト、ファイルあり {sum(1 for e in pages if e.get('file'))} 件")
     tfm = [30, 20, 15, 10, 5, 3, 1]; exm = [30, 20, 15, 10, 5, 3, 1]
@@ -43,6 +43,11 @@ def main(argv, root=ROOT, out=print) -> int:
         cant.append("台帳が無い（保存を入れる前の開催日か、全部の削除。外の控えがあれば下に食い違いとして出る）")
     if ent and not anch["anchors"]:
         cant.append("外の控え（ANCHOR の行）が1つも集まっていない：末尾の削除・全部の削除・計算し直しは判定できない")
+    if ent and anch["anchors"] and max(n for n, _ in anch["anchors"]) != len(ent):
+        cant.append(f"最後の控えは {max(n for n, _ in anch['anchors'])} 行目まで、台帳は {len(ent)} 行：控えより後ろの行は判定できない（最後の保存の控えが集まっていない）")
+    unread_runs = int(os.environ.get("UNREAD_RUNS", "0") or 0)
+    if unread_runs:
+        cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている")
     if ent and not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
     if any(e.get("file") for e in pages) and R is None:
