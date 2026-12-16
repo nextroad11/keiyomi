@@ -324,6 +324,8 @@ def _snap_save(D, rid, date, r, snapd, p, model, late):
         s = snapshot.build(rid, date, r, snapd.get("tf"), snapd.get("ex"), snapd.get("feats"), dict(p, probs=snapd.get("probs")), model, cfg, late=late)
         if snapshot.save(D, s):
             print(f"予測時点の記録 {rid} 欠け:{s['missing']}")
+            h = snapshot.head(D, date)   # 外への控え（公開の実行ログ）。件数と先頭ハッシュだけ
+            print(f"ANCHOR-SNAP {date} n={h['count']} head={h['head']}")
     except Exception as e:  # noqa: BLE001
         print("予測時点の記録に失敗", rid, e)
 

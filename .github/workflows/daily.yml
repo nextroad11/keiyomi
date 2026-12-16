@@ -39,7 +39,14 @@ jobs:
           else
             mkdir odds && git -C odds init -q -b odds && git -C odds remote add origin "$url"
           fi
-          for d in data odds; do git -C $d config user.name "keiyomi-bot"; git -C $d config user.email "41898282+github-actions[bot]@users.noreply.github.com"; done
+          # 元の取得データ（暗号化）は開催日ごとのブランチ raw-YYYYMMDD に置く（data・odds を重くしない。不要になれば日ごとに消せる）
+          rb="raw-$(TZ=Asia/Tokyo date +%Y%m%d)"
+          if git ls-remote --exit-code --heads origin "$rb" >/dev/null; then
+            git clone -q --depth 1 --branch "$rb" "$url" raw
+          else
+            mkdir raw && git -C raw init -q -b "$rb" && git -C raw remote add origin "$url"
+          fi
+          for d in data odds raw; do git -C $d config user.name "keiyomi-bot"; git -C $d config user.email "41898282+github-actions[bot]@users.noreply.github.com"; done
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
@@ -50,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           save() {
-            for d in data odds; do
+            for d in data odds raw; do
               git -C $d add -A
               git -C $d diff --cached --quiet && continue
               git -C $d commit -q -m "開催日の取得 $(TZ=Asia/Tokyo date '+%m/%d %H:%M')"
@@ -70,7 +77,7 @@ jobs:
             if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -eq 6 ] || [ "$h" -eq 7 ]; }; then echo "8時まで待つ"; sleep 60; continue; fi
             if [ "${{ github.event.inputs.force }}" != "1" ] && { [ "$h" -lt 8 ] || [ "$h" -ge 18 ]; }; then echo "時間外"; break; fi
             git pull -q --ff-only origin main || true
-            python scraper/daily.py --data data --odds odds --done-flag /tmp/daily_done; rc=$?
+            python scraper/daily.py --data data --odds odds --raw raw --done-flag /tmp/daily_done; rc=$?
             if [ $rc -eq 3 ]; then fails=$((fails+1)); echo "JRAに届かない（${fails}回続けて）"; elif [ $rc -ne 0 ]; then echo "この回は失敗（次の分に続ける）"; else fails=0; fi
             if [ "${fails:-0}" -ge 4 ]; then
               # この実行機からJRAに届かない状態が続いた。保存して、別の実行機で取り直す

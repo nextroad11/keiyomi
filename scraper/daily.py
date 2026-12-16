@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import sys
 import time
 from pathlib import Path
@@ -27,12 +28,25 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).parent))
 import jra  # noqa: E402
 import odds_codec  # noqa: E402
+import prerace  # noqa: E402
 from store import Store  # noqa: E402
 
 JST = ZoneInfo("Asia/Tokyo")
 ENTRY = ("/JRADB/accessD.html", "pw01dli00/F3")  # 出馬表 開催選択（固定）
 TF_MARKS = [30, 20, 15, 10, 5, 3, 1]
 EX_MARKS = [30, 10, 5, 3, 1]
+
+
+def _cfg() -> dict:
+    """config/collect.json（無ければ空＝これまでどおりの動き）。発走前データの保存の入り切りと、3連系オッズを取る時点。"""
+    try:
+        return json.loads((Path(__file__).resolve().parent.parent / "config" / "collect.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+CFG = _cfg()
+EX_MARKS = [int(m) for m in CFG.get("ex_marks") or EX_MARKS]
 RESULT_AFTER = 12  # 発走から何分後に結果を見にいくか
 BUDGET = 50  # 1回で使う秒数の目安（次の分にはみ出さない）
 
@@ -42,9 +56,32 @@ def now_jst() -> dt.datetime:
 
 
 def main():
+    """本体（_run）を動かし、終わったら（途中で止まっても）この回の取得の記録・元データ・台帳を保存する。
+    保存に失敗しても本体の結果は変えない。"""
+    ctx = {"notes": []}
+    try:
+        _run(ctx)
+    finally:
+        if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
+            try:
+                R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
+                st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)))
+                if ctx.get("all_done") and CFG.get("notify_anchor") and st["n"]:
+                    import notify
+                    notify.send("記録の控え", f"{ctx['date']} 取得の台帳 {st['n']}行\n先頭ハッシュ {st['head']}", 2, "lock")
+            except Exception as e:  # noqa: BLE001
+                print("発走前データの保存に失敗（本体は続ける）", type(e).__name__, e)
+
+
+def _note(ctx, typ, **kw):
+    ctx["notes"].append({"t": now_jst().isoformat(timespec="seconds"), "type": typ, **kw})
+
+
+def _run(ctx):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
     ap.add_argument("--odds", default="odds")
+    ap.add_argument("--raw", default=None, help="元の取得データを置くフォルダ（無ければハッシュだけ台帳に残す）")
     ap.add_argument("--done-flag", default="/tmp/daily_done")
     ap.add_argument("--date", default=None, help="テスト用 YYYYMMDD")
     ap.add_argument("--preview", action="store_true", help="前日の夜：翌日の出馬表と前日発売のオッズだけ取る")
@@ -54,6 +91,7 @@ def main():
     date = a.date or (now + dt.timedelta(days=1 if a.preview else 0)).strftime("%Y%m%d")
     D, O = Store(Path(a.data)), Store(Path(a.odds))
     cl = jra.Client()
+    ctx.update(cl=cl, D=D, date=date, raw=a.raw, preview=a.preview)
     live = D.read(f"live/{date}.json", None)
 
     # 1. 予定（朝に1回。読めていなければ読み直す）
@@ -77,6 +115,7 @@ def main():
         D.write(f"live/{date}.json", live)
 
     races = live["races"]
+    ctx["live"] = live
     # 出馬表（未取得のものを、発走の早い順に）
     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
         if time.time() - t0 > BUDGET:
@@ -90,6 +129,7 @@ def main():
                 r["odds_cname"] = odds[0] if odds else r["odds_cname"]
             except RuntimeError as e:
                 print("出馬表を取得できず", rid, e)
+                _note(ctx, "failed", rid=rid, what="出馬表")
 
     # 2. 締切前のオッズ
     ex_live = None
@@ -116,8 +156,15 @@ def main():
             stamp = now_jst().isoformat(timespec="seconds")
             if due_tf:
                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
+                if CFG.get("prerace"):
+                    try:   # その時点でページから読めた発走時刻・天候・馬場状態と、取消・除外の表示（読めなければ入れない）
+                        r["tf"][str(min(due_tf))].update(jra.parse_odds_tf_extra(html))
+                    except Exception as e:  # noqa: BLE001
+                        _note(ctx, "failed", rid=rid, what="見出し・取消除外の読み取り", err=type(e).__name__)
                 for m in due_tf:
                     r["tf"].setdefault(str(m), None)  # 取れなかった時点
+                if len(due_tf) > 1:
+                    _note(ctx, "missed", rid=rid, what="単複", marks=sorted(set(due_tf) - {min(due_tf)}), mins=round(mins, 1))
             if due_ex:
                 c7, c8 = _exotic_links(html, rid)
                 if not c7 or not c8:
@@ -132,9 +179,12 @@ def main():
                     "at": stamp, "mins": round(mins, 1), "nos": nos,
                     "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs}
                 r["ex"] += due_ex
+                if len(due_ex) > 1:
+                    _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due_ex) - {min(due_ex)}), mins=round(mins, 1))
             print(f"{rid} 発走{mins:.0f}分前 単複{'○' if due_tf else '-'} 3連{'○' if due_ex else '-'}")
         except RuntimeError as e:
             print("オッズを取得できず", rid, e)
+            _note(ctx, "failed", rid=rid, what="オッズ", due_tf=due_tf, due_ex=due_ex, mins=round(mins, 1))
 
     # 3. 結果と確定オッズ
     res_day = ex_day = pr_day = None
@@ -186,6 +236,7 @@ def main():
             print(f"{rid} 結果・確定オッズ ○")
         except RuntimeError as e:
             print("結果を取得できず", rid, e)
+            _note(ctx, "failed", rid=rid, what="結果")
 
     D.write(f"live/{date}.json", live)
     if ex_live is not None:
@@ -196,6 +247,7 @@ def main():
         O.write(f"pairs/{date}.json", pr_day, gz=True)
     if races and all(r["result"] for r in races.values()):
         Path(a.done_flag).write_text("all done")
+        ctx["all_done"] = True
         print(f"{date}: 全{len(races)}レースの結果まで取り終えました")
     print(f"アクセス {cl.count}回 {time.time()-t0:.0f}秒")
     if cl.count >= 3 and cl.ok == 0:

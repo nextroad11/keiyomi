@@ -1,0 +1,42 @@
+name: 発走前データの保存の確認（手動）
+# その開催日の「開催日の取得」の実行ログ（公開）から控え（ANCHOR の行）を集め、data ブランチの台帳・元データ・予測時点の記録と照合する。
+# ログには件数と判定だけを出す。
+on:
+  workflow_dispatch:
+    inputs:
+      date: {description: "確かめる開催日 YYYYMMDD", required: true}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: data・odds・元データのブランチ
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 --branch data "$url" data
+          git clone -q --depth 1 --branch odds "$url" odds
+          git clone -q --depth 1 --branch "raw-${{ github.event.inputs.date }}" "$url" raw || echo "元データのブランチがありません"
+      - name: 実行ログから控えを集める
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          d="${{ github.event.inputs.date }}"; day="${d:0:4}-${d:4:2}-${d:6:2}"; : > /tmp/anchors.txt
+          prev=$(date -u -d "$day -1 day" +%Y-%m-%d)
+          for id in $(gh run list -R ${{ github.repository }} -w daily.yml -L 200 --json databaseId,createdAt --jq ".[]|select(.createdAt>=\"${prev}T15:00:00Z\" and .createdAt<\"${day}T15:00:00Z\")|.databaseId"); do
+            gh run view "$id" -R ${{ github.repository }} --log 2>/dev/null | grep -o "ANCHOR[-A-Z]* .*" >> /tmp/anchors.txt || true
+          done
+          echo "控えの行数: $(wc -l < /tmp/anchors.txt)"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
+      - run: pip install -r scraper/requirements.txt -r model/requirements.txt
+      - name: テスト（偽のページ・試験用の合言葉。JRA にはアクセスしない）
+        env: { APP_PASS: "test-only-not-real", KEIYOMI_DEV: "0" }
+        run: python scripts/test_prerace.py && python scripts/test_snapshot.py
+      - name: 実データの確認
+        env:
+          APP_PASS: ${{ secrets.APP_PASS }}
+          KEIYOMI_DEV: "0"
+        run: python scripts/check_prerace.py "${{ github.event.inputs.date }}" /tmp/anchors.txt raw

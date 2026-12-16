@@ -76,13 +76,31 @@ def save(store, snap) -> bool:
     return True
 
 
-def verify(store, date) -> list:
-    """食い違いの一覧（空なら問題なし）。書き換え・削除・連鎖の切れ・連鎖に無い記録を見つける。"""
+def head(store, date) -> dict:
+    """連鎖の先頭（最後の記録のつなぎのハッシュ）と件数。これを data ブランチの外（公開の実行ログ・通知など）に控えておく。"""
+    chain = store.read(f"snap/{date}/chain.json", None) or {"entries": []}
+    return {"date": date, "count": len(chain["entries"]), "head": chain["entries"][-1]["link"] if chain["entries"] else ""}
+
+
+def verify(store, date, expect_head=None, expect_count=None, expect_rids=None) -> list:
+    """食い違いの一覧（空なら問題なし）。書き換え・削除・連鎖の切れ・連鎖に無い記録を見つける。
+    連鎖だけでは、末尾の削除・全部の削除・「書き換えて連鎖ごと計算し直す」改変は検知できない（外部監査 指摘2）。
+    それらは、外に控えた先頭ハッシュ（expect_head = head() の結果）・件数・レースIDの一覧と照合して検知する。"""
     bad = []; chain = store.read(f"snap/{date}/chain.json", None)
+    h = head(store, date)
+    if expect_head is not None:
+        eh = expect_head["head"] if isinstance(expect_head, dict) else expect_head
+        if h["head"] != eh: bad.append("外に控えた先頭ハッシュと一致しない（削除・書き換え・計算し直し）")
+        if isinstance(expect_head, dict) and expect_count is None: expect_count = expect_head.get("count")
+    if expect_count is not None and h["count"] != expect_count:
+        bad.append(f"件数が合わない（控え {expect_count}、いま {h['count']}）")
+    if expect_rids is not None:
+        have = {e["rid"] for e in (chain or {"entries": []})["entries"]}
+        for rid in sorted(set(expect_rids) - have): bad.append(f"{rid}: 買い目を固定したのに記録が無い")
     d = store.data / "enc" / "snap" / date
     files = {f.stem for f in d.glob("*.json")} - {"chain"} if d.exists() else set()
     if chain is None:
-        return [f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else []
+        return bad + ([f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else [])
     prev = ""; seen = set()
     for e in chain["entries"]:
         rid = e["rid"]; seen.add(rid)

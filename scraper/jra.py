@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import datetime as _dt
 import time
 
 import requests
@@ -22,11 +23,20 @@ VENUE_CODE = {v: k for k, v in VENUES.items()}
 CNAME_RE = re.compile(r"(pw\w+?/[0-9A-F]{2})")
 
 
+_JST = _dt.timezone(_dt.timedelta(hours=9))
+
+
 class Client:
     def __init__(self, wait: float = WAIT):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "ja"})
         self.wait, self.last, self.count, self.ok = wait, 0.0, 0, 0
+        self.events = []   # 取得の記録：成功・失敗・やり直しを1回のアクセスごとに（scraper/prerace.py が保存する）
+        self.pages = []    # 取得できたページの元データ（バイト列のまま）
+
+    def _event(self, t0, path, cname, i, status=None, size=None, ok=False, err=None):
+        self.events.append({"t": _dt.datetime.fromtimestamp(t0, _JST).isoformat(timespec="milliseconds"), "path": path, "cname": cname,
+                            "try": i + 1, "status": status, "bytes": size, "ok": ok, "err": err, "ms": int((time.time() - t0) * 1000)})
 
     def get(self, path: str, cname: str) -> str:
         """path は /JRADB/accessS.html など。失敗したら2回までやり直す。"""
@@ -35,14 +45,19 @@ class Client:
             if dt < self.wait:
                 time.sleep(self.wait - dt)
             self.last = time.time(); self.count += 1
+            t0 = self.last
             try:
                 r = self.s.post(BASE + path, data={"cname": cname}, timeout=30)
                 if r.status_code == 200 and len(r.content) > 2000:
                     self.ok += 1
+                    self._event(t0, path, cname, i, r.status_code, len(r.content), True)
+                    self.pages.append({"t": self.events[-1]["t"], "done": _dt.datetime.now(_JST).isoformat(timespec="milliseconds"),
+                                       "path": path, "cname": cname, "raw": r.content})
                     return r.content.decode("cp932", errors="replace")
                 print(f"  JRAの応答 {r.status_code} {len(r.content)}バイト")
-            except requests.RequestException:
-                pass
+                self._event(t0, path, cname, i, r.status_code, len(r.content), False, "応答が不正（状態コードまたは大きさ）")
+            except requests.RequestException as e:
+                self._event(t0, path, cname, i, None, None, False, type(e).__name__)
             time.sleep(5 * (i + 1))
         raise RuntimeError(f"取得できません {path} {cname}")
 
@@ -227,6 +242,24 @@ def parse_odds_tf(html: str) -> dict:
         out[no] = {"win": tan, "pmin": fmin, "pmax": fmax,
                    "body": int(bw.group(1)) if bw else None,
                    "body_diff": _num(bw.group(2), int) if bw and bw.group(2) else None}
+    return out
+
+
+def parse_odds_tf_extra(html: str) -> dict:
+    """単勝・複勝オッズのページから、オッズ以外にその時点で読めるもの。読めなければ入れない（推測で埋めない）。
+    hdr：ページの見出しにある発走時刻・天候・馬場状態（見出しが無ければ空）。
+    status：単勝の欄が数字でない馬の、欄の文字そのまま（取消・除外など）。"""
+    s = BeautifulSoup(html, "html.parser")
+    h = parse_header(s)
+    out = {"hdr": {k: h.get(k) for k in ("post", "weather", "surface", "going") if h.get(k) is not None}, "status": {}}
+    tb = s.find("table", class_="basic")
+    for tr in (tb.find_all("tr")[1:] if tb else []):
+        num = tr.find("td", class_="num"); tan = tr.find("td", class_="odds_tan")
+        if not num or tan is None:
+            continue
+        txt = _t(tan)
+        if txt and _num(txt) is None:
+            out["status"][str(_num(_t(num), int))] = txt
     return out
 
 
