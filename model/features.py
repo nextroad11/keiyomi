@@ -189,5 +189,5 @@ def finalize(df: pd.DataFrame) -> pd.DataFrame:
     for c in FEATURES:
         g = df.groupby("rid")[c]
         mu, sd = g.transform("mean"), g.transform("std")
-        df["z_" + c] = ((df[c] - mu) / sd.replace(0, np.nan)).fillna(0).clip(-4, 4)
+        df["z_" + c] = ((df[c] - mu) / sd.where(sd > 1e-9)).fillna(0).clip(-4, 4)   # 本番の prod.zscore_race と同じ決まり（ばらつきが無ければ 0）
     return df

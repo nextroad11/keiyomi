@@ -83,7 +83,9 @@ def zscore_race(g: pd.DataFrame) -> pd.DataFrame:
     g["runs_log"] = np.log1p(g["runs"]); g["female"] = (g["sex"] == "牝").astype(float)
     for c in F.FEATURES:
         mu, sd = g[c].mean(), g[c].std()
-        g["z_" + c] = ((g[c] - mu) / (sd if sd and sd == sd else np.nan)).fillna(0).clip(-4, 4)
+        # 2026-12-17 修正（研究側のみ。本番 main は未修正）：全頭が同じ値のとき、標準偏差が計算の誤差で 0 にならず
+        # （例 4.6e-16）、全頭に同じ意味のない値（例 −0.957）が入っていた。全頭同じ値なので確率には影響しないが、0 にそろえる。
+        g["z_" + c] = ((g[c] - mu) / (sd if sd == sd and sd > 1e-9 else np.nan)).fillna(0).clip(-4, 4)
     return g
 
 
