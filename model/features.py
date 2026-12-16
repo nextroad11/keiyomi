@@ -62,7 +62,7 @@ def runners_frame(races: list[dict]) -> pd.DataFrame:
                 "rid": r["id"], "date": r["date"], "jcd": r["jcd"], "surface": surf, "distance": r.get("distance"),
                 "going": r.get("going"), "cls": class_level(r.get("cls"), r.get("name")), "n": n,
                 "no": x["no"], "waku": x.get("waku"), "hid": x.get("hid"), "jockey": (x.get("jockey") or "").lstrip("▲△☆★◇ "),
-                "pos": x.get("pos"), "time": secs(x.get("time")), "f3": x.get("f3"),
+                "pos": x.get("pos"), "ptxt": x.get("pos_text"), "time": secs(x.get("time")), "f3": x.get("f3"),
                 "corner1": _first_corner(x.get("corner")), "body": x.get("body"), "body_diff": x.get("body_diff"),
                 "weight": x.get("weight"), "sex": sa[:1] or None, "age": _int(sa[1:]),
                 "pop": x.get("pop"), "odds": o.get("win"), "pmin": o.get("pmin"),
@@ -158,6 +158,10 @@ def add_history(df: pd.DataFrame) -> pd.DataFrame:
             })
         # その日のレースが終わってから履歴に足す
         for i, x in g.iterrows():
+            # 2026-12-17 修正：出走取消・競走除外は「走っていない」ので、馬の履歴にも騎手の成績にも入れない
+            # （以前は過去走1回として数えていた。独立監査 第2回の指摘、1,713件）
+            if x.get("ptxt") in ("取消", "除外"):
+                continue
             if x["hid"]:
                 posrel = (x["pos"] - 1) / max(1, x["n"] - 1) if x["pos"] == x["pos"] and x["pos"] is not None else None
                 c1rel = (x["corner1"] - 1) / max(1, x["n"] - 1) if x["corner1"] == x["corner1"] and x["corner1"] is not None else None

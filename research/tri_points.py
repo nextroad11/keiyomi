@@ -6,7 +6,7 @@
 import sys, json, time, base64, warnings, numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
-import pl, exotic as X, prod, stage, feats  # noqa: E402
+import pl, exotic as X, prod, stage, feats, scoring  # noqa: E402
 from walkforward import FOLDS, SEED, load
 from scipy.optimize import minimize
 
@@ -50,9 +50,9 @@ def arrays2(g, race, v):
     gs = g.set_index(g["no"].astype(int)).loc[sub]; pos = {no: i for i, no in enumerate(nos)}
     P, _, _ = X.perms(n); mask = pres[P[:, 0]] & pres[P[:, 1]] & pres[P[:, 2]]
     pays = {}
-    for r in race["pay"]["3連単"]:
-        w3 = [pos[int(x)] for x in r["combo"].replace(" ", "").split("-")]
-        pays[int(np.where((P[:, 0] == w3[0]) & (P[:, 1] == w3[1]) & (P[:, 2] == w3[2]))[0][0])] = r["yen"]
+    for ck, yen in scoring.pays(race, "3連単").items():   # 払戻は採点の共通処理から取る
+        w3 = [pos[int(x)] for x in ck.split("-")]
+        pays[int(np.where((P[:, 0] == w3[0]) & (P[:, 1] == w3[1]) & (P[:, 2] == w3[2]))[0][0])] = yen
     return dict(n=n, nos=nos, P=P, mask=mask, tri=tri, Xg=gs[COLS].to_numpy(float), lm=gs["logp_mkt"].to_numpy(float),
                 pays=pays, wt=next(iter(pays)) if len(pays) == 1 else None)
 

@@ -7,7 +7,7 @@ import exotic as X, pl, prod, stage, scoring  # noqa: E402
 R = pickle.load(open("/tmp/ten/races.pkl", "rb")); BY = {r["id"]: r for r in R}; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
 B = pd.read_pickle("/tmp/research/wf_bets.pkl"); W = pd.read_pickle("/tmp/research/wf_races.pkl")
 T = pd.read_pickle("/tmp/research/tri_points_bets.pkl")   # 3連単の検証の買い目（tri_points.py、全9通り）
-DF = pd.read_pickle("/tmp/research/feat2_20250531_20261113.pkl"); COLS = ["logp_mkt"] + prod.Z
+DF = pd.read_pickle("/tmp/research/feat3_20250531_20261113.pkl"); COLS = ["logp_mkt"] + prod.Z
 
 
 def sample_races(k=400, seed=1):
@@ -136,12 +136,46 @@ def t7_scoring():
     return f"3連単の買い目 {len(T)}点も公式の払戻と一致（的中 {hitt}点）。" + f"買い目 {len(B)}点すべてで、払戻が公式の払戻と一致（的中 {hit}点）。公式の当たりの組は着順の上位3頭と一致"
 
 
+def t8_prod_match():
+    """研究の特徴量（レース内の標準化・人気の確率）が、本番の計算（prod.zscore_race）と同じになる"""
+    import features as F
+    rng = np.random.default_rng(8); rids = rng.choice(DF.rid.unique(), 600, replace=False); worst = 0; sc = 0
+    for rid in rids:
+        g = DF[DF.rid == rid]; z = prod.zscore_race(g[["odds", "runs", "sex"] + [c for c in F.FEATURES if c not in ("runs_log", "female")]])
+        d = np.nanmax(np.abs(z[COLS].to_numpy(float) - g[COLS].to_numpy(float))); worst = max(worst, d); assert d < 1e-9, (rid, d)
+        sc += bool(scoring.scratched(BY[rid]))
+    assert sc > 0
+    return f"600レース（うち取消・除外の馬がいるレース {sc}）で、標準化と人気の確率が本番の計算と一致（最大差 {worst:.1e}）"
+
+
+def t9_history_scratch():
+    """出走取消・競走除外は過去走として数えない"""
+    import feats
+    rs = [r for r in R if "20240101" <= r["date"] <= "20240630"]; df = feats.build(rs, "20240531"); n = 0
+    seen = {}
+    for r in sorted(rs, key=lambda r: r["date"]):
+        if r.get("surface") == "障害" and False: continue
+        for x in r["runners"]:
+            if x.get("pos") is None and x.get("pos_text") in ("取消", "除外"): continue
+            seen.setdefault(x.get("hid"), []).append(r["date"])
+    d = df.set_index(["rid", "no"])
+    for r in rs:
+        if r["date"] < "20240601": continue
+        for x in r["runners"]:
+            k = (r["id"], x["no"])
+            if k in d.index and x.get("hid"):
+                want = min(10, sum(1 for t in seen.get(x["hid"], []) if t < r["date"])); got = int(d.loc[k, "runs"])
+                assert got == want, (k, got, want); n += 1
+    return f"{n}頭で、出走回数が『取消・除外を除いた、それより前の出走』の数と一致"
+
+
 if __name__ == "__main__":
     ok = True
     for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
-                     ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring)):
+                     ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring),
+                     ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch)):
         try:
             print(f"合格 {name}：{fn()}", flush=True)
         except Exception as e:  # noqa: BLE001
             ok = False; print(f"不合格 {name}：{type(e).__name__} {str(e)[:300]}", flush=True); traceback.print_exc(limit=2)
-    print("結果：7項目すべて合格" if ok else "結果：不合格あり（検証結果は有効としない）"); sys.exit(0 if ok else 1)
+    print("結果：全項目合格" if ok else "結果：不合格あり（検証結果は有効としない）"); sys.exit(0 if ok else 1)

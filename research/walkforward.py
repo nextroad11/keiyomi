@@ -6,7 +6,7 @@
 import sys, pickle, base64, json, hashlib, warnings, time, numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
-import pl, exotic as X, prod, feats  # noqa: E402
+import pl, exotic as X, prod, feats, scoring  # noqa: E402
 from scipy.optimize import minimize
 
 SEED = 20261208
@@ -35,10 +35,10 @@ def arrays(g, race, v, W3, WM):
     for i, no in enumerate(g["no"]):
         s_ai[pos[no]], s_mk[pos[no]] = sa[i], sm[i]
     P, Cc, M = X.perms(n)
-    pays_f = {}   # 当たりの組の番号 → 払戻（同着なら複数）
-    for r in race["pay"]["3連複"]:
-        c = sorted(pos[int(x)] for x in r["combo"].replace(" ", "").split("-"))
-        pays_f[int(np.where((Cc == c).all(1))[0][0])] = r["yen"]
+    pays_f = {}   # 当たりの組の番号 → 払戻（同着なら複数）。払戻は採点の共通処理 scoring.pays から取る
+    for ck, yen in scoring.pays(race, "3連複").items():
+        c = sorted(pos[int(x)] for x in ck.split("-"))
+        pays_f[int(np.where((Cc == c).all(1))[0][0])] = yen
     wf = next(iter(pays_f)) if len(pays_f) == 1 else None   # 当てはまりの計算は同着のレースを除く（件数は別に数える）
     return dict(n=n, nos=nos, C=Cc, tri=tri, trio=trio, s_ai=s_ai, s_mk=s_mk, wf=wf, pays_f=pays_f)
 
