@@ -1,6 +1,6 @@
 """年ごとの時系列検証（作り直し版）。
-- 各期間の基準タイム・特徴量は、その期間の学習データの終わりまでで作る（未来データの混入なし）
-- 乱数の種を固定（再現性）
+- 基準タイムは時点ごと（四半期の初日より前のデータだけ）で作るので、特徴量は学習期間の区切りに依らない（未来データの混入なし）
+- 乱数は信頼区間の入れ替えにだけ使う（種は固定）。実オッズと混ぜる重みは学習レース全部で当てはめる（抜き出しはしない）
 - 信頼区間は開催日ごとにまとめて入れ替える（同じ日のレースの依存を考慮）
 対象：3連複の本番ルール（期待値1以上・確率1%以上・オッズ10倍以上）、100円均等、確定オッズ。"""
 import sys, pickle, base64, json, hashlib, warnings, time, numpy as np, pandas as pd
@@ -64,20 +64,25 @@ def fit_bw(G, byid, EX, rids, W3, WM):
     return r.x.tolist()
 
 
+N_BW = int(__import__("os").environ.get("KEIYOMI_BW_SAMPLE", "0") or 0)   # 0＝学習レース全部（既定）
+
+
 def run():
     races, EX = load(); byid = {r["id"]: r for r in races}
-    rng = np.random.default_rng(SEED); bets, rows, meta = [], [], {}
+    rng = np.random.default_rng(int(__import__("os").environ.get("KEIYOMI_SEED", SEED))); bets, rows, meta = [], [], {}
     cache = None
     for name, a0, a1, b0, b1 in FOLDS:
         t0 = time.time()
-        df = feats.cached(races, a1, b1)  # 基準タイムは学習の終わり a1 まで、特徴量は採点の終わり b1 まで
+        df = feats.cached(races, a1, b1)  # 特徴量は全期間を1回作って使い回す（基準タイムは時点ごと。学習期間の区切りには依らない）
         G = {rid: g for rid, g in df.groupby("rid", sort=False)}
         if name == "F8" and cache:
             W3, WM, bw = cache
         else:
             tr = df[(df.date >= a0) & (df.date <= a1)]
             W3 = pl.fit(pl.pack(tr, ["logp_mkt"] + prod.Z), l2=3, stages=3, name=f"{name} 勝ち馬モデル"); WM = pl.fit(pl.pack(tr, ["logp_mkt"]), l2=3, stages=3, name=f"{name} 人気だけ")
-            trr = sorted(r for r in tr.rid.unique() if r in EX); samp = rng.choice(trr, min(6000, len(trr)), replace=False)
+            # 2026-12-17（独立監査 第4回）：実オッズと混ぜる重みは、学習レースから6,000を抜き出さず、全部で当てはめる。
+            # 抜き出しの乱数の種だけで回収率が 91〜99% と動いていたため。環境変数 KEIYOMI_BW_SAMPLE に数を入れると以前の抜き出し方を再現できる（切り分け用）。
+            trr = sorted(r for r in tr.rid.unique() if r in EX); samp = trr if not N_BW or N_BW >= len(trr) else rng.choice(trr, N_BW, replace=False)
             bw = fit_bw(G, byid, EX, samp, W3, WM); cache = (W3, WM, bw)
         BW = {"f": bw, "t": bw}
         te = df[(df.date >= b0) & (df.date <= b1)]

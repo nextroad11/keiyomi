@@ -1,5 +1,5 @@
 """3連単の点数を広げたら、的中率と回収率はどう変わるか（年ごとの時系列検証、ペーパーのみ）。
-- 期間・学習の作り方は walkforward.py と同じ（F1〜F8、基準タイムは各期間の学習の終わりまで）
+- 期間・学習の作り方は walkforward.py と同じ（F1〜F8、基準タイムは時点ごと）
 - 3連単の確率は本番と同じ形（着順ごとの重み ST ＋ 実オッズとの組み合わせ BW["t2"]）を期間ごとに学習し直す
 - 100円均等・確定オッズ。本番は発走5分前のオッズで決めるので、ここの数字はやや良く出やすい
 - 信頼区間は開催日ごとにまとめて入れ替え（乱数の種は固定）"""
@@ -93,7 +93,8 @@ def run():
         if name != "F8":  # F8 は F7 と同じ学習期間
             tr = df[(df.date >= a0) & (df.date <= a1)]
             ST = stage.fit(pl.pack(tr, COLS)); ST["wm"] = stage.fit_market(pl.pack(tr, ["logp_mkt"]))
-            trr = sorted(r for r in tr.rid.unique() if r in EX); samp = rng.choice(trr, min(6000, len(trr)), replace=False)
+            import walkforward as _wf   # 重みの当てはめは学習レース全部で（walkforward.py と同じ。KEIYOMI_BW_SAMPLE で以前の抜き出し方を再現できる）
+            trr = sorted(r for r in tr.rid.unique() if r in EX); samp = trr if not _wf.N_BW or _wf.N_BW >= len(trr) else rng.choice(trr, _wf.N_BW, replace=False)
             items = [a for a in (arrays2(G.get(r), byid.get(r), EX.get(r)) for r in samp) if a]
             bw = fit_t2(items, ST)
         meta[name] = {"bw_t2": np.round(bw, 4).tolist()}

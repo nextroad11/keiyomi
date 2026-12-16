@@ -1,4 +1,4 @@
-"""自動テスト12項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
+"""自動テスト13項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
 使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
 import sys, pickle, copy, base64, subprocess, traceback, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
@@ -218,12 +218,25 @@ def t12_deadheat_order():
     return f"試験用データ：{out.stdout.strip().splitlines()[-2][3:]}。実データ（2023〜2024年、同着のあるレース {nt}）：行の順を2通り入れ替えて、尤度の差 {dl:.1e}、勾配の差 {dg:.1e}、着順別モデルの尤度の差 {ds:.1e}、学習した係数の差 {dw:.1e}"
 
 
+def t13_fit_stability():
+    """最適化：終了理由・関数値・勾配と、初期値を変えたときの解の一致（第2回指示書 第9条）。加えて、8期間の全最適化で1レースあたりの勾配が十分小さいこと"""
+    import json as _j
+    out = subprocess.run([sys.executable, "/home/claude/rs/research/tests/test_fit_stability.py"], capture_output=True, text=True)
+    assert out.returncode == 0, (out.stdout[-400:], out.stderr[-300:])
+    g = []; fits = []
+    for f in ("wf_fits.json", "tri_fits.json"): fits += _j.load(open(f"/tmp/research/{f}"))
+    for x in fits:
+        if x.get("grad_max_per_race") is not None: g.append(x["grad_max_per_race"])
+    assert g and max(g) < 1e-5, max(g)
+    return out.stdout.strip().splitlines()[-1][3:] + f"。8期間の最適化 {len(fits)}回の、1レースあたりの勾配の最大は {max(g):.1e}"
+
+
 if __name__ == "__main__":
     ok = True
     for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
                      ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring),
                      ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch),
-                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits), ("12 同着馬の並び順", t12_deadheat_order)):
+                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits), ("12 同着馬の並び順", t12_deadheat_order), ("13 最適化の安定性", t13_fit_stability)):
         try:
             print(f"合格 {name}：{fn()}", flush=True)
         except Exception as e:  # noqa: BLE001

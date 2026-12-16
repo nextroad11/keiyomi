@@ -11,6 +11,7 @@ import features as F  # noqa: E402
 
 CACHE = pathlib.Path("/tmp/research"); CACHE.mkdir(exist_ok=True)
 DATA = pathlib.Path("/tmp/ten/races.pkl")
+USE_GRADES = __import__("os").environ.get("KEIYOMI_NO_GRADES") != "1"   # 切り分け用：1 なら格を使わない（以前と同じ、オープンは全部4）
 GRADE_FILE = pathlib.Path("/tmp/ten/grades.json")   # レースの格（research/grades.py が JRA 公式の一覧から作る）。無ければ格なしで作る
 ASOF = True     # 設定：基準タイムを時点ごとに作る
 CUT = "20261113"  # 設定：検証に使うデータの最終日（それより後は速報の不完全な結果が混ざっていたため使わない）
@@ -21,7 +22,7 @@ def build(races, train_end: str, upto: str | None = None) -> pd.DataFrame:
     """upto（含む）までの全出走の特徴量。train_end は ASOF=False のときだけ使う（従来の作り方の再現用）。"""
     rs = [r for r in races if upto is None or r["date"] <= upto]
     import json as _json
-    F.GRADES = _json.loads(GRADE_FILE.read_text())["grades"] if GRADE_FILE.exists() else {}
+    F.GRADES = _json.loads(GRADE_FILE.read_text())["grades"] if USE_GRADES and GRADE_FILE.exists() else {}
     F.GRADES = {k: v["grade"] for k, v in F.GRADES.items() if v.get("grade")}
     df = F.runners_frame(rs)
     df = F.add_figures(df, train_end, asof=ASOF)
@@ -38,7 +39,7 @@ def cache_key() -> str:
     for f in (ROOT / "model" / "features.py", pathlib.Path(__file__)):
         h.update(f.read_bytes())
     h.update((str(ASOF) + CUT).encode())
-    if GRADE_FILE.exists(): h.update(GRADE_FILE.read_bytes())   # 格の表が変われば鍵も変わる
+    if USE_GRADES and GRADE_FILE.exists(): h.update(GRADE_FILE.read_bytes())   # 格の表が変われば鍵も変わる
     d = hashlib.sha256()
     with open(DATA, "rb") as fh:
         for b in iter(lambda: fh.read(1 << 22), b""):

@@ -4,7 +4,7 @@
 使い方：python3 research/tests/test_fit_stability.py  → /tmp/research/fit_stability.json"""
 import sys, json, pathlib, time
 import numpy as np
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path("/home/claude/rs")
 sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "research"))
 import pl, stage, prod, feats  # noqa: E402
 
