@@ -1,6 +1,6 @@
 name: 発走前データの保存の確認（手動）
 # その開催日の「開催日の取得」の実行ログ（公開）から控え（ANCHOR の行）を集め、data ブランチの台帳・元データ・予測時点の記録と照合する。
-# ログには件数と判定だけを出す。
+# ログには件数と判定だけを出す。照合できなかった場合は「判定できない」として失敗にする（問題なしとは出さない）。
 on:
   workflow_dispatch:
     inputs:
@@ -12,23 +12,29 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DAY: ${{ github.event.inputs.date }}
     steps:
+      - name: 入力の確認
+        run: 'echo "$DAY" | grep -Eq "^[0-9]{8}$" || { echo "開催日は数字8桁で入れてください"; exit 1; }'
       - uses: actions/checkout@v4
       - name: data・odds・元データのブランチ
         run: |
           url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           git clone -q --depth 1 --branch data "$url" data
           git clone -q --depth 1 --branch odds "$url" odds
-          git clone -q --depth 1 --branch "raw-${{ github.event.inputs.date }}" "$url" raw || echo "元データのブランチがありません"
+          if git ls-remote --exit-code origin "refs/heads/raw-$DAY" >/dev/null; then git clone -q --depth 1 --branch "raw-$DAY" "$url" raw; else echo "元データのブランチ raw-$DAY がありません（判定できない項目が出ます）"; fi
       - name: 実行ログから控えを集める
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          d="${{ github.event.inputs.date }}"; day="${d:0:4}-${d:4:2}-${d:6:2}"; : > /tmp/anchors.txt
+          day="${DAY:0:4}-${DAY:4:2}-${DAY:6:2}"; : > /tmp/anchors.txt; n=0; ng=0
           prev=$(date -u -d "$day -1 day" +%Y-%m-%d)
-          for id in $(gh run list -R ${{ github.repository }} -w daily.yml -L 200 --json databaseId,createdAt --jq ".[]|select(.createdAt>=\"${prev}T15:00:00Z\" and .createdAt<\"${day}T15:00:00Z\")|.databaseId"); do
-            gh run view "$id" -R ${{ github.repository }} --log 2>/dev/null | grep -o "ANCHOR[-A-Z]* .*" >> /tmp/anchors.txt || true
+          # その開催日（日本時間）に始まった「開催日の取得」の実行を、日付で絞って全部（件数の上限に頼らない）
+          for id in $(gh run list -R ${{ github.repository }} -w daily.yml --created "${prev}T15:00:00Z..${day}T14:59:59Z" -L 1000 --json databaseId --jq ".[].databaseId"); do
+            n=$((n+1))
+            if gh run view "$id" -R ${{ github.repository }} --log > /tmp/one.log 2>/dev/null; then grep -o "ANCHOR[-A-Z]* .*" /tmp/one.log >> /tmp/anchors.txt || true; else ng=$((ng+1)); fi
           done
-          echo "控えの行数: $(wc -l < /tmp/anchors.txt)"
+          echo "その日の実行 $n 回（ログを読めなかった実行 $ng 回）、控えの行数: $(wc -l < /tmp/anchors.txt)"
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
@@ -39,4 +45,4 @@ jobs:
         env:
           APP_PASS: ${{ secrets.APP_PASS }}
           KEIYOMI_DEV: "0"
-        run: python scripts/check_prerace.py "${{ github.event.inputs.date }}" /tmp/anchors.txt raw
+        run: python scripts/check_prerace.py "$DAY" /tmp/anchors.txt raw

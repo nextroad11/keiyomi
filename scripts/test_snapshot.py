@@ -54,3 +54,28 @@ predict._snap_save(D, "20991231-06-09", date, r, {"tf": tf, "ex": ex, "feats": f
 assert D.read(f"snap/{date}/20991231-06-09.json")["config"]["real_buy"] is False and snapshot.verify(D, date) == []
 predict._snap_save(None, "x", date, r, None, p, model, late=False)   # 保存先が壊れていても止まらない
 print("合格：予測時点の記録（上書き禁止・欠けの明記・暗号化・書き換え/削除/順番変更の検知・失敗しても止まらない）")
+
+# ---- 外の控えとの照合（外部監査 指摘2、独立監査 2026-12-17 の指摘）：末尾の削除・全部の削除・連鎖ごとの計算し直しは、控えがあれば分かる
+import shutil, hashlib  # noqa: E402
+sys.path.insert(0, str(ROOT / "scraper")); import prerace  # noqa: E402
+tmp3 = pathlib.Path(tempfile.mkdtemp()); D3 = Store(tmp3); heads = []
+for i in range(1, 5):
+    assert snapshot.save(D3, snapshot.build(f"20991231-06-{i:02d}", date, r, tf, ex, feats, p, model, {"rules": {}}, now=now)); h = snapshot.head(D3, date); heads.append((h["count"], h["head"]))
+rids = [f"20991231-06-{i:02d}" for i in range(1, 5)]
+assert snapshot.verify(D3, date, expect_head=snapshot.head(D3, date), expect_rids=rids) == [] and prerace.verify_snap_anchors(D3, date, heads) == []
+def cp():
+    t = pathlib.Path(tempfile.mkdtemp()) / "d"; shutil.copytree(tmp3, t); return Store(t)
+def rechain(S, entries):
+    prev = ""
+    for e in entries: e["link"] = hashlib.sha256((prev + e["sha256"]).encode()).hexdigest(); prev = e["link"]
+    S.write(f"snap/{date}/chain.json", {"schema": 1, "date": date, "entries": entries})
+last = {"head": heads[-1][1], "count": heads[-1][0]}
+S = cp(); c = S.read(f"snap/{date}/chain.json"); (S.data / "enc" / "snap" / date / f"{rids[-1]}.json").unlink(); rechain(S, c["entries"][:-1])      # 末尾の削除
+assert snapshot.verify(S, date) == [] and snapshot.verify(S, date, expect_head=last) and prerace.verify_snap_anchors(S, date, heads) and snapshot.verify(S, date, expect_rids=rids)
+S = cp(); shutil.rmtree(S.data / "enc" / "snap" / date)                                                                                       # 全部の削除
+assert snapshot.verify(S, date) == [] and snapshot.verify(S, date, expect_head=last) and prerace.verify_snap_anchors(S, date, heads)
+S = cp(); c = S.read(f"snap/{date}/chain.json"); s2 = S.read(f"snap/{date}/{rids[1]}.json"); s2["outputs"]["trio"] = []; s2["hash"]["outputs"] = snapshot.sha(s2["outputs"])
+S.write(f"snap/{date}/{rids[1]}.json", s2, gz=True); c["entries"][1]["sha256"] = snapshot.sha(s2); rechain(S, c["entries"])                    # 書き換えて計算し直し
+assert snapshot.verify(S, date) == [] and snapshot.verify(S, date, expect_head=last) and len(prerace.verify_snap_anchors(S, date, heads)) == 3
+assert prerace.verify_snap_anchors(S, date, heads[:1]) == []     # 書き換えより前の控えしか無ければ分からない（限界）
+print("合格：外の控えとの照合（末尾の削除・全部の削除・計算し直しを検知。控えが無い・古い控えだけでは検知できないことも確認）")

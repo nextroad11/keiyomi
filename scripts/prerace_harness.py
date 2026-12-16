@@ -1,0 +1,163 @@
+"""テスト用の共通部品：偽の JRA サイト・仮想の時計・daily.main の呼び出し。JRA にはアクセスしない。中身は架空（実データとして扱わない）。
+独立監査（2026-12-17、発走前データの保存）で監査役が作ったものを取り込んだ。
+使い方：import prerace_harness as harness; H = harness.load(リポジトリの場所)
+"""
+import os, sys, io, json, types, tempfile, pathlib, contextlib, datetime as dt, importlib, traceback
+
+os.environ.setdefault("APP_PASS", "test-only-not-real")
+os.environ.setdefault("KEIYOMI_DEV", "0")
+sys.dont_write_bytecode = True
+JST = dt.timezone(dt.timedelta(hours=9))
+DATE = "20991231"
+PAD = "<!-- " + "x" * 2100 + " -->"
+
+
+class Clock:
+    """仮想の時計。time.time / time.sleep / now_jst / jra の datetime.now を全部これに合わせる"""
+    def __init__(self): self.t = 0.0; self.sleeps = []
+    def set(self, hms):
+        self.t = dt.datetime.strptime(DATE + hms, "%Y%m%d%H:%M:%S").replace(tzinfo=JST).timestamp()
+    def time(self): return self.t
+    def sleep(self, s): self.sleeps.append(s); self.t += max(0, s)
+    def now(self, tz=JST): return dt.datetime.fromtimestamp(self.t, tz)
+
+
+class Site:
+    """偽のサイト。races: {(jcd, rno): post or None}"""
+    def __init__(self, clock, races=None, latency=0.3):
+        self.clock, self.latency = clock, latency
+        self.races = races if races is not None else {("06", 1): "10:05", ("06", 2): "10:35"}
+        self.fail, self.boom, self.results, self.no_race = set(), 0, False, False
+        self.requests = []          # (仮想時刻, cname)
+        self.tf_header = True; self.weather_txt = True; self.cancel = {5: "取消"}
+        self.raise_on = None        # この種類のページで requests 以外の例外
+        self.big = {}               # kind -> 追加バイト数
+
+    def key(self, jcd, rno): return f"{jcd}20990508{rno:02d}{DATE}"
+
+    def find(self, cname):
+        import re
+        d = re.search(r"(\d{20,})Z?\d*/[0-9A-F]{2}$", cname).group(1)[-20:]
+        return d[0:2], int(d[10:12])
+
+    def page(self, cname):
+        k = cname[:7]
+        if k == "pw01dli":
+            if self.no_race: return f"<a>pw01drl00062099050820991230/AA</a>{PAD}"
+            return "".join(f"<a>pw01drl00{j}2099050820991231/AA</a>" for j in sorted({j for j, _ in self.races})) + PAD
+        if k == "pw01drl":
+            jcd = cname[9:11]
+            rows = ""
+            for (j, n), p in sorted(self.races.items()):
+                if j != jcd: continue
+                t = f"{int(p[:2])}時{int(p[3:])}分" if p else ""
+                res = f"pw01sde01{self.key(j, n)}/EF" if self.results else ""
+                rows += (f'<tr><td class="syutsuba">pw01dde01{self.key(j, n)}/AB</td><td class="odds">pw151ou10{self.key(j, n)}Z/CD</td>'
+                         f'<td class="time">{t}</td><td>{res}</td></tr>')
+            return f"<table><tr><th>R</th></tr>{rows}</table>{PAD}"
+        jcd, rno = self.find(cname); p = self.races[(jcd, rno)] or "00:00"
+        w = '<span class="txt">晴</span>' if self.weather_txt else ""
+        hdr = (f'<div class="race_header"><div class="date">2099年12月31日</div><div class="time">{int(p[:2])}時{int(p[3:])}分</div>'
+               f'<div class="weather">{w}</div><div class="baba"><ul><li><span class="cap">芝</span><span class="txt">良</span></li></ul></div></div>')
+        pad = PAD + "y" * self.big.get(k, 0)
+        if k == "pw01dde":
+            rows = "".join(f'<tr><td class="waku"><img alt="{i}"></td><td class="num">{i}</td><td class="horse"><div class="name"><a href="x">試験馬{i}</a></div></td>'
+                           f'<td class="jockey">牡3/鹿 55.0kg 試験騎手</td></tr>' for i in range(1, 6))
+            return f'{hdr}<table class="basic"><tr><th></th></tr>{rows}</table>pw151ou10{self.key(jcd, rno)}Z/CD{pad}'
+        if k == "pw151ou":
+            rows = "".join(f'<tr><td class="num">{i}</td><td class="odds_tan">{self.cancel.get(i, 7777.0 + i)}</td>'
+                           f'<td class="odds_fuku"><span class="min">{1.1 + i / 10:.1f}</span><span class="max">{1.5 + i / 10:.1f}</span></td>'
+                           f'<td class="h_weight">{470 + i}(+2)</td></tr>' for i in range(1, 6))
+            lk = " ".join(f"pw15{d}ou10{self.key(jcd, rno)}Z/E{d}" for d in "345678")
+            return f'{hdr if self.tf_header else ""}<table class="basic"><tr><th></th></tr>{rows}</table>{lk}{pad}'
+        if k == "pw157ou": return f'<table class="basic fuku3"><caption>1-2</caption><tr><th scope="row">3</th><td>8888.3</td></tr><tr><th scope="row">4</th><td>45.6</td></tr></table>{pad}'
+        if k == "pw158ou": return f'<ul><li><div class="p_line"><div class="num">1</div><div class="num">2</div></div> tan3 <table><tr><th scope="row">3</th><td>9999.9</td></tr></table></li></ul>{pad}'
+        if k in ("pw153ou", "pw154ou", "pw155ou", "pw156ou"):
+            cls = {"pw153ou": "waku", "pw154ou": "umaren", "pw155ou": "wide", "pw156ou": "umatan"}[k]
+            cell = '<span class="min">1.5</span><span class="max">2.5</span>' if cls == "wide" else "5.5"
+            return f'<table class="basic narrow-xy {cls}"><caption>1</caption><tr><th scope="row">2</th><td>{cell}</td></tr></table>{pad}'
+        if k == "pw01sde":
+            rows = "".join(f'<tr><td class="place">{i}</td><td class="waku"><img alt="{i}"></td><td class="num">{i}</td><td class="horse">試験馬{i}</td></tr>' for i in range(1, 6))
+            return f'{hdr}<table class="basic"><tr><th></th></tr>{rows}</table>pw151ou10{self.key(jcd, rno)}Z/CD{pad}'
+        raise AssertionError(cname)
+
+
+class Resp:
+    def __init__(self, code, body): self.status_code, self.content, self.ok = code, body, code == 200
+
+
+def load(src):
+    """src の scraper を読み込み、偽の通信と仮想の時計に差し替える"""
+    src = pathlib.Path(src)
+    for m in ("jra", "daily", "prerace", "store", "crypt", "odds_codec", "notify", "snapshot"):
+        sys.modules.pop(m, None)
+    sys.path[:] = [p for p in sys.path if "/scraper" not in p and "/model" not in p]
+    sys.path.insert(0, str(src / "scraper"))
+    import time as _time
+    clock = Clock(); site = Site(clock)
+    real = (_time.time, _time.sleep)
+    import jra, daily
+    from store import Store
+    try:
+        import prerace
+    except ImportError:
+        prerace = None
+    H = types.SimpleNamespace(src=src, clock=clock, site=site, jra=jra, daily=daily, Store=Store, prerace=prerace, real=real, DATE=DATE)
+    # 時計の差し替え（jra と daily が使う time モジュールだけ。実時間の計測は H.real を使う）
+    vt = types.SimpleNamespace(time=clock.time, sleep=clock.sleep)
+    jra.time = vt; daily.time = vt
+    daily.now_jst = lambda: clock.now()
+    if hasattr(jra, "_dt"):
+        class VDT(dt.datetime):
+            @classmethod
+            def now(cls, tz=None): return clock.now(tz or JST)
+        jra._dt = types.SimpleNamespace(datetime=VDT, timezone=dt.timezone, timedelta=dt.timedelta)
+
+    class FakeSession:
+        def __init__(self): self.headers = {}
+        def post(self, url, data=None, timeout=None):
+            c = data["cname"]; site.requests.append((clock.t, c)); clock.t += site.latency
+            if site.raise_on and c[:7] == site.raise_on: raise ValueError("監査用：想定外の例外")
+            if site.boom > 0:
+                site.boom -= 1; raise jra.requests.ConnectionError("試験用の通信障害")
+            if c[:7] in site.fail or "ALL" in site.fail: return Resp(503, b"busy")
+            return Resp(200, site.page(c).encode("cp932"))
+    jra.requests.Session = FakeSession
+
+    def run(hms, tmp, extra=(), raw=True, date=True):
+        """daily.main を1回。戻り値 (標準出力, 終了の種類)"""
+        clock.set(hms)
+        sys.argv = (["daily.py", "--data", str(tmp / "data"), "--odds", str(tmp / "odds"), "--done-flag", str(tmp / "done")]
+                    + (["--date", DATE] if date else []) + (["--raw", str(tmp / "raw")] if raw and prerace else []) + list(extra))
+        buf = io.StringIO(); end = "ok"
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            try: daily.main()
+            except SystemExit as e: end = f"SystemExit({e.code})"
+            except BaseException as e: end = f"{type(e).__name__}: {e}"
+        return buf.getvalue(), end
+    H.run = run
+
+    def newtmp():
+        t = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); (t / "raw").mkdir(); return t
+    H.newtmp = newtmp
+    return H
+
+
+def dump(root):
+    """保存先の全ファイルを復号して {相対パス: 中身} にする（比較用）"""
+    import gzip
+    from crypt import decrypt_bytes, data_key, _pass
+    key = data_key(_pass()); out = {}
+    root = pathlib.Path(root)
+    for f in sorted(root.rglob("*")):
+        if f.is_file() and ".git" not in f.parts:
+            rel = str(f.relative_to(root))
+            try:
+                raw = decrypt_bytes(key, json.loads(f.read_text()))
+                if raw[:2] == b"\x1f\x8b": raw = gzip.decompress(raw)
+                try: out[rel] = json.loads(raw)
+                except Exception: out[rel] = f"<{len(raw)} bytes>"
+            except Exception:
+                out[rel] = "<not enc> " + f.read_text()[:60]
+    return out
+

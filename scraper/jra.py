@@ -251,14 +251,14 @@ def parse_odds_tf_extra(html: str) -> dict:
     status：単勝の欄が数字でない馬の、欄の文字そのまま（取消・除外など）。"""
     s = BeautifulSoup(html, "html.parser")
     h = parse_header(s)
-    out = {"hdr": {k: h.get(k) for k in ("post", "weather", "surface", "going") if h.get(k) is not None}, "status": {}}
+    out = {"hdr": {k: h.get(k) for k in ("post", "weather", "surface", "going") if h.get(k)}, "status": {}}   # 空の文字も入れない
     tb = s.find("table", class_="basic")
     for tr in (tb.find_all("tr")[1:] if tb else []):
         num = tr.find("td", class_="num"); tan = tr.find("td", class_="odds_tan")
         if not num or tan is None:
             continue
         txt = _t(tan)
-        if txt and _num(txt) is None:
+        if txt and not re.fullmatch(r"[\d,]+(\.\d+)?", txt):   # 数字だけ（オッズ）でなければ、欄の文字をそのまま残す（「取消」「除外」、発売前の記号など）
             out["status"][str(_num(_t(num), int))] = txt
     return out
 
