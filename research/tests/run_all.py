@@ -1,4 +1,4 @@
-"""自動テスト11項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
+"""自動テスト12項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
 使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
 import sys, pickle, copy, base64, subprocess, traceback, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
@@ -195,12 +195,35 @@ def t11_fits():
     return f"最適化 {n}回すべて収束、係数は有限"
 
 
+def t12_deadheat_order():
+    """同着馬の並び順（表の行の順）を入れ替えても、尤度と学習した係数が変わらない（第2回指示書 第5条）。試験用データと実データの両方で確かめる"""
+    out = subprocess.run([sys.executable, "/home/claude/rs/research/tests/test_deadheat.py"], capture_output=True, text=True)
+    assert out.returncode == 0, (out.stdout[-300:], out.stderr[-300:])
+    tr = DF[(DF.date >= "20230101") & (DF.date <= "20241231")]; P = pl.pack(tr, COLS); nt = len(P["T"]); assert nt >= 10, nt
+    rng = np.random.default_rng(12); w = np.r_[0.85, rng.normal(0, 0.05, len(COLS) - 1)]; th = np.r_[w, rng.normal(0, 0.02, 2 * len(COLS))]
+    tied_rids = {P["rids"][r] for r in P["T"]}
+    def shuffle(seed):
+        r = np.random.default_rng(seed); key = pd.Series(r.random(len(tr)), index=tr.index)
+        # 同着のあるレースは全部の行を、ほかのレースもまとめて、レースの中で行の順を入れ替える（レースの順は変えない）
+        return tr.assign(_k=key).sort_values(["date", "rid", "_k"], kind="stable").drop(columns="_k")
+    base_order = tr.sort_values(["date", "rid"], kind="stable"); Pb = pl.pack(base_order, COLS)
+    l0, g0 = pl._loglik(w, Pb, 3.0, 3); s0 = stage._ll(th, Pb, len(COLS))[0]; n0 = len(pl.FITS); w0 = pl.fit(Pb, l2=3, name="テスト12 基準")
+    dl = dg = ds = dw = 0.0
+    for seed in (1, 2):
+        P2 = pl.pack(shuffle(seed), COLS); assert len(P2["T"]) == nt
+        l1, g1 = pl._loglik(w, P2, 3.0, 3); dl = max(dl, abs(l1 - l0)); dg = max(dg, float(np.abs(g1 - g0).max())); ds = max(ds, abs(stage._ll(th, P2, len(COLS))[0] - s0))
+        dw = max(dw, float(np.abs(pl.fit(P2, l2=3, name=f"テスト12 入れ替え{seed}") - w0).max()))
+    del pl.FITS[n0:]
+    assert dl < 1e-6 and dg < 1e-6 and ds < 1e-6 and dw < 1e-5, (dl, dg, ds, dw)
+    return f"試験用データ：{out.stdout.strip().splitlines()[-2][3:]}。実データ（2023〜2024年、同着のあるレース {nt}）：行の順を2通り入れ替えて、尤度の差 {dl:.1e}、勾配の差 {dg:.1e}、着順別モデルの尤度の差 {ds:.1e}、学習した係数の差 {dw:.1e}"
+
+
 if __name__ == "__main__":
     ok = True
     for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
                      ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring),
                      ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch),
-                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits)):
+                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits), ("12 同着馬の並び順", t12_deadheat_order)):
         try:
             print(f"合格 {name}：{fn()}", flush=True)
         except Exception as e:  # noqa: BLE001

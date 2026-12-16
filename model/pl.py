@@ -5,8 +5,47 @@
 """
 from __future__ import annotations
 
+import itertools
+
 import numpy as np
 from scipy.optimize import minimize
+
+
+def orderings(pos, stages=3):
+    """着順（同着あり）と矛盾しない「上位 stages 頭の並び」を全部返す（行位置の組の一覧、行位置の小さい順に整列）。
+    同着が無ければ1通り。1着同着（1,1,3）なら2通り、3着同着（1,2,3,3）なら2通り、1着が3頭同着なら6通り。
+    対象は着順が3以内の馬だけ（着順の無い馬・4着以下は入らない）。"""
+    pos = np.asarray(pos, float)
+    groups = [[i for i in range(len(pos)) if pos[i] == v] for v in sorted({v for v in pos if np.isfinite(v) and v <= 3})]
+    out = set()
+    for combo in itertools.product(*[itertools.permutations(g) for g in groups]):
+        seq = tuple(itertools.chain.from_iterable(combo))[:stages]
+        if seq:
+            out.add(seq)
+    return sorted(out)
+
+
+def tie_ll(S, M, T, stages=3):
+    """同着のあるレースの対数尤度：着順と矛盾しない並びすべての確率の合計の対数（周辺尤度）。
+    同着馬をどちらの順に置くかを決めないので、表の並び順に依らない。
+    S: 着順ごとのスコア [R,N] のリスト、M: 出走の有無 [R,N]、T: {レースの位置: 並びの一覧}。
+    戻り値：(対数尤度の合計, {レースの位置: 着順ごとのスコアに対する勾配 [stages,N]})"""
+    total = 0.0; G = {}
+    for r, seqs in T.items():
+        seqs = sorted({q[:stages] for q in seqs}); m = M[r]; n = int(m.sum())
+        lps = []; grads = []
+        for q in seqs:
+            alive = m.copy(); lp = 0.0; g = np.zeros((stages, len(m)))
+            for k, i in enumerate(q):
+                sk = np.where(alive, S[k][r], -np.inf); mx = sk[alive].max(); e = np.exp(sk - mx) * alive; Z = e.sum()
+                lp += S[k][r, i] - (np.log(Z) + mx)
+                g[k] -= e / Z; g[k, i] += 1.0
+                alive[i] = False
+            lps.append(lp); grads.append(g)
+        lps = np.array(lps); mx = lps.max(); w = np.exp(lps - mx); tot = w.sum()
+        total += mx + np.log(tot)
+        G[r] = sum(wi / tot * gi for wi, gi in zip(w, grads))
+    return total, G
 
 
 def pack(df, cols, order_col="pos"):
@@ -14,19 +53,21 @@ def pack(df, cols, order_col="pos"):
     groups = list(df.groupby("rid", sort=False))
     R, N, K = len(groups), max(len(g) for _, g in groups), len(cols)
     X = np.zeros((R, N, K)); M = np.zeros((R, N), bool); O = -np.ones((R, 3), int)
-    rids, idx = [], -np.ones((R, N), int)
+    rids, idx = [], -np.ones((R, N), int); T = {}
     for r, (rid, g) in enumerate(groups):
         n = len(g)
         X[r, :n] = g[cols].to_numpy(float); M[r, :n] = True; idx[r, :n] = g.index.to_numpy(); rids.append(rid)
         pos = g[order_col].to_numpy(float)
-        # 2026-12-17 修正（外部監査 指摘4）：同着を含めて、着順の小さい順に上位3頭を1〜3着の段に入れる。
-        # 以前は「着順がちょうど k の馬」を探していたので、1着同着（着順 1,1,3）だと2着の段が抜け、同着の2頭目は負けた馬として扱われていた。
-        # 同着どうしの順番は表の並び順（決め方に意味は無い。両方の順を平均する処理はしていない）。
-        fin = [i for i in np.argsort(np.where(np.isfinite(pos), pos, np.inf), kind="stable") if np.isfinite(pos[i])][:3]
-        for k, i in enumerate(fin):
-            if pos[i] <= 3:
+        # 2026-12-17 再修正（第2回指示書 第5条）：同着馬の順番を表の並び順で決めるのをやめた。
+        # 同着のあるレースは、着順と矛盾しない並びを全部 T に入れ、学習・評価ではその確率の合計（周辺尤度）を使う。
+        # O には従来どおり1通りの並びを入れるが（同着のないレースはこれが唯一の並び）、同着のあるレースの学習・評価には使わない。
+        seqs = orderings(pos)
+        if seqs:
+            for k, i in enumerate(seqs[0]):
                 O[r, k] = i
-    return {"X": X, "M": M, "O": O, "rids": rids, "idx": idx}
+            if len(seqs) > 1:
+                T[r] = seqs
+    return {"X": X, "M": M, "O": O, "rids": rids, "idx": idx, "T": T}
 
 
 def _loglik(w, P, l2, stages):
@@ -36,8 +77,10 @@ def _loglik(w, P, l2, stages):
     alive = M.copy()
     ll = 0.0; grad = np.zeros_like(w)
     R = np.arange(len(X))
+    T = P.get("T") or {}
+    tied = np.zeros(len(X), bool); tied[list(T)] = True
     for k in range(stages):
-        o = O[:, k]; ok = o >= 0
+        o = O[:, k]; ok = (o >= 0) & ~tied          # 同着のあるレースは下でまとめて扱う
         if not ok.any():
             break
         sk = np.where(alive, s, -1e9)
@@ -48,6 +91,12 @@ def _loglik(w, P, l2, stages):
         ll += (s[R[ok], o[ok]] - (np.log(Z[ok, 0]) + mx[ok, 0])).sum()
         grad += (X[R[ok], o[ok]] - (p[ok][:, :, None] * X[ok]).sum(1)).sum(0)
         alive[R[ok], o[ok]] = False
+    if T:
+        s0 = X @ w
+        lt, G = tie_ll([s0] * stages, M, T, stages)
+        ll += lt
+        for r, g in G.items():
+            grad += X[r].T @ g.sum(0)
     ll -= l2 * (w @ w); grad -= 2 * l2 * w
     return -ll, -grad
 

@@ -14,8 +14,9 @@ def _ll(theta, P, K, l2=3.0, l2d=30.0):
     w = theta[:K]; D = theta[K:].reshape(2, K)
     S = [Xa @ w, Xa @ (w + D[0]), Xa @ (w + D[1])]
     alive = M.copy(); L = 0.0; g = np.zeros_like(theta)
+    T = P.get("T") or {}; tied = np.zeros(len(Xa), bool); tied[list(T)] = True   # 同着のあるレースは周辺尤度で扱う（pl.tie_ll）
     for k in range(3):
-        o = O[:, k]; ok = o >= 0
+        o = O[:, k]; ok = (o >= 0) & ~tied
         sk = np.where(alive, S[k], -1e9); mx = sk.max(1, keepdims=True); e = np.exp(sk - mx) * alive; Z = e.sum(1, keepdims=True); p = e / Z
         L += (S[k][R[ok], o[ok]] - (np.log(Z[ok, 0]) + mx[ok, 0])).sum()
         gx = (Xa[R[ok], o[ok]] - (p[ok][:, :, None] * Xa[ok]).sum(1)).sum(0)
@@ -23,6 +24,12 @@ def _ll(theta, P, K, l2=3.0, l2d=30.0):
         if k:
             g[K + (k - 1) * K: K + k * K] += gx
         alive[R[ok], o[ok]] = False
+    if T:
+        import pl as _pl
+        lt, G = _pl.tie_ll(S, M, T, 3); L += lt
+        for r, gr in G.items():
+            gx = Xa[r].T @ gr.T                     # [K, 3]：着順ごとのスコアの勾配を係数の勾配に
+            g[:K] += gx.sum(1); g[K:2 * K] += gx[:, 1]; g[2 * K:3 * K] += gx[:, 2]
     L -= l2 * (w @ w) + l2d * (D ** 2).sum(); g[:K] -= 2 * l2 * w; g[K:] -= 2 * l2d * D.ravel()
     return -L, -g
 
@@ -38,8 +45,12 @@ def fit_market(P) -> list:
     """人気だけ：k着のスコア = t_k · log(人気の確率)"""
     def f(t):
         Xa, M, O = P["X"], P["M"], P["O"]; R = np.arange(len(Xa)); alive = M.copy(); L = 0
+        T = P.get("T") or {}; tied = np.zeros(len(Xa), bool); tied[list(T)] = True
+        if T:
+            import pl as _pl
+            L += _pl.tie_ll([t[k] * Xa[:, :, 0] for k in range(3)], M, T, 3)[0]
         for k in range(3):
-            s = t[k] * Xa[:, :, 0]; o = O[:, k]; ok = o >= 0
+            s = t[k] * Xa[:, :, 0]; o = O[:, k]; ok = (o >= 0) & ~tied
             sk = np.where(alive, s, -1e9); mx = sk.max(1, keepdims=True); e = np.exp(sk - mx) * alive
             L += (s[R[ok], o[ok]] - np.log(e.sum(1)[ok]) - mx[ok, 0]).sum(); alive[R[ok], o[ok]] = False
         return -L
