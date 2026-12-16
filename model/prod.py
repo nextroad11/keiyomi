@@ -21,12 +21,15 @@ import features as F  # noqa: E402
 
 Z = ["z_" + c for c in F.FEATURES]
 RULES = {
-    # 2026-12-19〜：期待値の下限を 1.0 → 1.1（6年の年ごと検証で 1.0〜1.25 の組は回収率94%。research/results/20261215_trio_ev.md）
+    # 2026-12-19〜：期待値の下限 1.0 → 1.1。ただし根拠にした検証は誤りと判明（2026-12-16 独立監査）。
+    # 正当性が確認された条件ではない。実際の購入は停止中で、12/14までの条件（RULES_PAPER）と並べてペーパーで比べている。
     "trio": {"th": 1.1, "pmin": 0.01, "omin": 10},
     # 第8回：3連複で選んだ3頭の並びから、当たる確率の高い順に10点まで（確率≧0.5%・期待値≧1）
     # 第11回：着順ごとの重みのAIで、3連複と切り離して、期待値≧1・確率≧1%を確率の高い順に5点まで
     "tri": {"th": 1.0, "cap": 5, "pmin": 0.01, "from_trio": False},
 }
+# 記録だけの比較用（お金は賭けない）：12/14 までの3連複の条件
+RULES_PAPER = {"trio_v5": {"th": 1.0, "pmin": 0.01, "omin": 10}}
 MARKS = ["◎", "○", "▲", "△", "△"]
 
 
@@ -202,8 +205,9 @@ try:
     import json as _json
     _cfg = _json.loads((Path(__file__).resolve().parent.parent / "config" / "bet.json").read_text())
     SCALE = float(_cfg["scale"]); BET_TYPES = list(_cfg.get("types", ["trio", "tri"]))
+    REAL_BUY = bool(_cfg.get("real_buy", True))   # False：実際の購入は停止中（予想・通知・仮想購入・記録は続ける）
 except Exception:  # noqa: BLE001
-    SCALE, BET_TYPES = 1.0, ["trio", "tri"]
+    SCALE, BET_TYPES, REAL_BUY = 1.0, ["trio", "tri"], True
 if SCALE != 1.0:
     _r = lambda v: max(100, int(round(v * SCALE / 100)) * 100)
     BANK, RACE_CAP, DAY_CAP, BIG_CAP, BIG_EV = BANK * SCALE, _r(RACE_CAP), _r(DAY_CAP), _r(BIG_CAP), BIG_EV * SCALE

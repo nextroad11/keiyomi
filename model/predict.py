@@ -212,6 +212,16 @@ def predict_race(rid, r, rows, ex_snaps, model):
         out["pat"] = {
             "honsen": [{"c": combo_str(C[i], nos, False), "p": round(float(p_f[i]), 4), "o": float(o_f[i]), "y": prod.PATTERNS["honsen"]["unit"]} for i in pp.get("honsen", [])],
             "ana": [{"c": combo_str(P[i], nos, True), "p": round(float(p_t[i]), 5), "o": float(o_t[i]), "y": prod.PATTERNS["ana"]["unit"]} for i in pp.get("ana", [])]}
+        # 比較用の記録（お金は賭けない）：12/14 までの3連複の条件。失敗しても本体の予想は止めない
+        try:
+            if p_f is not None:
+                for name, r in prod.RULES_PAPER.items():
+                    evp = p_f * o_f
+                    idx = np.where(okf & (evp >= r["th"]) & (p_f >= r["pmin"]) & (o_f >= r["omin"]))[0]
+                    idx = idx[np.argsort(-evp[idx])]
+                    out["pat"][name] = [{"c": combo_str(C[i], nos, False), "p": round(float(p_f[i]), 4), "o": float(o_f[i]), "ev": round(float(evp[i]), 3), "y": 100} for i in idx]
+        except Exception as e:  # noqa: BLE001
+            print("比較用の記録に失敗", e)
         # 参考：AIの確率が高い3連複の上位（買い目ではない）
         if p_f is not None:
             top = np.argsort(-p_f)[:5]
@@ -242,6 +252,9 @@ def score(paper, race_res):
         return {"cost": cost, "ret": round(ret)}
     t["money"] = {"trio": money("3連複", paper["trio"]), "tri": money("3連単", paper["tri"]), "ana": money("3連単", paper.get("ana", []))}
     t["pat"] = {"honsen": money("3連複", (paper.get("pat") or {}).get("honsen", [])), "ana": money("3連単", (paper.get("pat") or {}).get("ana", []))}
+    for name in prod.RULES_PAPER:   # 比較用（3連複）。記録が無い古い買い目では付けない
+        if name in (paper.get("pat") or {}):
+            t["pat"][name] = dict(money("3連複", paper["pat"][name]), pts=len(paper["pat"][name]))
     t["trio_pay"] = (pay.get("3連複") or [{}])[0].get("yen"); t["tri_pay"] = (pay.get("3連単") or [{}])[0].get("yen")
     order = sorted([x for x in race_res.get("runners", []) if x.get("pos")], key=lambda x: x["pos"])[:3]
     t["top3"] = [x["no"] for x in order]
@@ -278,9 +291,12 @@ def _send(kind, p, q):
         lines.append(f"【{name}】{len(xs)}点")
         for x in xs:
             lines.append(f"{x['c']}  {x['y']:,}円（{x['o']:.1f}倍）"); tot += x["y"]
-    head = "予告（まだ変わります）" if kind == "pre" else "確定・購入してください"
+    if prod.REAL_BUY:
+        head = "予告（まだ変わります）" if kind == "pre" else "確定・購入してください"
+    else:
+        head = "予告（記録だけ）" if kind == "pre" else "確定（記録だけ・購入停止中）"
     title = f"{p.get('venue','')}{p.get('rno','')}R {p.get('post','')} {head}"
-    body = f"合計 {tot:,}円\n" + "\n".join(lines)
+    body = ("" if prod.REAL_BUY else "※購入停止中。仮想購入として記録します。\n") + f"合計 {tot:,}円\n" + "\n".join(lines)
     try:
         notify.send(title, body, 5 if kind == "fix" else 3)
     except Exception as e:  # noqa: BLE001

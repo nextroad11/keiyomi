@@ -428,7 +428,8 @@ function renderRecord(){
   const T=sum("trio"), X=sum("tri");
   const M = k => { let c=0, r=0; rs.forEach(x=>{ const m=x.money?.[k]; if(m){ c+=m.cost; r+=m.ret; } }); return {c,r,roi:c?r/c:null}; };
   const MT=M("trio"), MX=M("tri"), MN=M("ana"), MA={c:MT.c+MX.c+MN.c, r:MT.r+MX.r+MN.r}; MA.roi = MA.c? MA.r/MA.c : null;
-  let html = `<div class="banner"><b>本番の成績</b>：締切5分前に決めたAIの買い目を、AIが決めた金額で買ったとして実際の払戻で採点しています（お金は賭けていません）。回収率の判断には数百レースが必要です（いま ${rs.length}レース）。</div>
+  let html = `<div class="banner" style="border-color:var(--bad,#b00)"><b>購入停止中（12/16〜）</b>：過去の検証に誤りが見つかり、「勝てる」という根拠が今はありません。予想・通知・記録は続けますが、通知は記録だけで、実際の購入はしないでください。</div>
+  <div class="banner"><b>本番の成績</b>：締切5分前に決めたAIの買い目を、AIが決めた金額で買ったとして実際の払戻で採点しています（お金は賭けていません）。回収率の判断には数百レースが必要です（いま ${rs.length}レース）。</div>
   <div class="card"><h2>本番の賭け方での成績 <span class="sub">3連複 1レース10,000円／3連単 1点100円・1レース500円（12/19〜）／合わせて1日50,000円</span></h2>
     <div class="tiles">
       <div class="tile"><div class="k">回収率（3連複＋3連単）</div><div class="v ${MA.roi>=1?"pos":MA.roi!=null?"neg":""}">${MA.roi!=null?pct(MA.roi,1):"—"}</div></div>
@@ -449,11 +450,11 @@ function renderRecord(){
   if(Object.keys(os).length) html += `<div class="card"><h2>ほかの券種（試験運用）</h2><div class="tw"><table><thead><tr><th>券種</th><th class="r">レース</th><th class="r">点数</th><th class="r">的中</th><th class="r">回収率</th></tr></thead><tbody>
     ${OT.filter(t=>os[t]).map(t=>{const o=os[t]; return `<tr><td>${t}</td><td class="r num">${o.races}</td><td class="r num">${o.pts}</td><td class="r num">${o.hit}</td><td class="r num ${o.ret>=o.pts*100?"pos":"neg"}">${pct(o.ret/(o.pts*100),1)}</td></tr>`;}).join("")}
     </tbody></table></div></div>`;
-  const PT={honsen:{n:"本線（3連複・1点1,000円）",c:0,r:0,races:0,hit:0},ana:{n:"大穴（3連単・1点100円）",c:0,r:0,races:0,hit:0}};
+  const PT={honsen:{n:"本線（3連複・1点1,000円）",c:0,r:0,races:0,hit:0},ana:{n:"大穴（3連単・1点100円）",c:0,r:0,races:0,hit:0},trio_v5:{n:"比較：3連複 12/14までの条件（期待値1.0以上・1点100円）",c:0,r:0,races:0,hit:0}};
   rs.forEach(r=>Object.entries(r.pat||{}).forEach(([k,x])=>{ const o=PT[k]; if(!o||!x.cost) return; o.c+=x.cost; o.r+=x.ret||0; o.races++; if(x.ret) o.hit++; }));
   html += `<div class="card"><h2>記録だけのパターン <span class="sub">11/28〜・本線は記録だけ（大穴は本番、1点100円の成績）</span></h2><div class="tw"><table><thead><tr><th>パターン</th><th class="r">レース</th><th class="r">的中</th><th class="r">投資</th><th class="r">回収率</th></tr></thead><tbody>
     ${Object.values(PT).map(o=>`<tr><td>${o.n}</td><td class="r num">${o.races}</td><td class="r num">${o.hit}</td><td class="r num">${yen(o.c)}</td><td class="r num ${o.c&&o.r>=o.c?"pos":"neg"}">${o.c?pct(o.r/o.c,1):"—"}</td></tr>`).join("")}
-    </tbody></table></div><p class="note" style="margin-top:6px">本線：3連複でAIの確率6%以上・期待値1以上の組を上位3点。大穴：単勝20倍以上の馬を1着に置いた3連単で、期待値1以上の並びを確率の高い順に20点まで。過去（2025年6月〜2026年5月）では本線 回収率161%（的中27/209点）、大穴 240%（的中5/1,891点）。</p></div>`;
+    </tbody></table></div><p class="note" style="margin-top:6px">本線：3連複でAIの確率6%以上・期待値1以上の組を上位3点。大穴：単勝20倍以上の馬を1着に置いた3連単で、期待値1以上の並びを確率の高い順に20点まで。比較：12/19から、今の条件（期待値1.1以上）と12/14までの条件（1.0以上）を並べて記録しています。<b>過去の検証の数字（本線161%・大穴240%など）は、検証の作り方に誤りが見つかったため無効です（再検証中）。</b></p></div>`;
   html += `<div class="card" id="virt-card"><h2>全レースの仮想予想 <span class="sub">買い・見送りに関係なく記録（11/28〜）</span></h2><p class="muted" style="margin:0">読み込み中…</p></div>`;
   html += `<div class="card"><h2>回収率の推移 <span class="sub">記録を積み上げた累計</span></h2>${chart(rs)}</div>`;
   const byDate = {}; rs.forEach(r=>{ const d=byDate[r.date]=byDate[r.date]||{n:0,tp:0,tr:0,xp:0,xr:0}; d.n++; d.tp+=r.trio?.pts||0; d.tr+=r.trio?.ret||0; d.xp+=r.tri?.pts||0; d.xr+=r.tri?.ret||0; });
@@ -506,7 +507,7 @@ function renderAbout(){
     <p style="margin:0 0 8px">JRA公式サイトの出馬表・オッズ・結果を自動で集め、AIが各馬の勝つ確率を出します。単勝の人気（オッズ）に、走破タイム・上がり3Fを馬場差で補正した指数などを足しています。</p>
     <p style="margin:0 0 8px">3連複・3連単は、実際のオッズとAIの確率を組み合わせて、各組が当たる確率を出します。<b>期待値</b>＝当たる確率×オッズ。1.0を超える組は、オッズが本当の当たりやすさより高い（割に合う）とAIが見ている組です。</p>
     <ul class="note" style="padding-left:18px;margin:0">
-      <li>3連複の候補：期待値1.1以上（12/19〜。それまでは1.0以上）・確率1%以上・10倍以上の組を全部（点数の上限なし）</li>
+      <li>3連複の候補：期待値1.1以上（12/19〜。それまでは1.0以上）・確率1%以上・10倍以上の組を全部（点数の上限なし）。この1.1は根拠にした検証が誤りと分かり、正しさが確認された条件ではありません。12/14までの条件と並べて記録だけで比べています</li>
       <li>3連単の候補：3連複とは別に、期待値1.0以上・確率1%以上の並びを確率の高い順に5点まで（1点100円）</li>
       <li>記録：締切5分前のオッズで買い目を固定し、実際の払戻で採点（まだ賭けない）</li>
       <li>取得できない項目は推測で埋めず「取得不可」と表示</li>

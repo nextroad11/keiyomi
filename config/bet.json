@@ -1,1 +1,1 @@
-{"scale": 0.3, "types": ["trio", "tri"], "race_cap": 10000, "day_cap": 50000, "big_cap": 50000, "tri_race_cap": 500, "tri_day_cap": 50000, "ana_race_cap": 2000, "tri_unit": 100}
+{"scale": 0.3, "types": ["trio", "tri"], "race_cap": 10000, "day_cap": 50000, "big_cap": 50000, "tri_race_cap": 500, "tri_day_cap": 50000, "ana_race_cap": 2000, "tri_unit": 100, "real_buy": false}
