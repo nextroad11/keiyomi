@@ -1,0 +1,191 @@
+[
+ {
+  "name": "F1 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 20,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.23602518848799348
+ },
+ {
+  "name": "F1 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 3.5872047376983573e-07
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 17,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.1837039261997604
+ },
+ {
+  "name": "F2 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 20,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 1.3424113442198728
+ },
+ {
+  "name": "F2 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 6.567972956617041e-07
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 9,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.6797835687420788
+ },
+ {
+  "name": "F3 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 23,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.5471172110740673
+ },
+ {
+  "name": "F3 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 7.467082250300905e-07
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.07569064400443404
+ },
+ {
+  "name": "F4 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 22,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 3.06774301700093
+ },
+ {
+  "name": "F4 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 6.569805890421776e-07
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 14,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.0432791288572032
+ },
+ {
+  "name": "F5 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 23,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.5282221314278397
+ },
+ {
+  "name": "F5 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 7.164536697246149e-07
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 16,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.019197045021226877
+ },
+ {
+  "name": "F6 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 23,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.4826741850539403
+ },
+ {
+  "name": "F6 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 1.2143070211578788e-06
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 9,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.0022925491583341007
+ },
+ {
+  "name": "F7 勝ち馬モデル",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 23,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.5093497436431329
+ },
+ {
+  "name": "F7 人気だけ",
+  "success": true,
+  "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+  "nit": 6,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 2.4350238225778753e-06
+ },
+ {
+  "name": "walkforward.fit_bw",
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "nit": 14,
+  "finite": true,
+  "fun_finite": true,
+  "grad_max": 0.004321718389211249
+ }
+]

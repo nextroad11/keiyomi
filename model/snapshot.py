@@ -100,7 +100,7 @@ def verify(store, date, expect_head=None, expect_count=None, expect_rids=None) -
     d = store.data / "enc" / "snap" / date
     files = {f.stem for f in d.glob("*.json")} - {"chain"} if d.exists() else set()
     if chain is None:
-        return [f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else []
+        return bad + ([f"連鎖のファイルが無い（記録 {len(files)}件）"] if files else [])
     prev = ""; seen = set()
     for e in chain["entries"]:
         rid = e["rid"]; seen.add(rid)

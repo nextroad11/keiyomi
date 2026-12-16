@@ -1,0 +1,16 @@
+実行ID: 20261217T024258
+コミット: fad1f4e06071ee2272b2271ba1d5be9fd92a4696
+ブランチ: research
+データ races.pkl sha256: 21d5b976584e7c18367a84209e4f1f117aed2a0810d6deebc4733386f1bbeeff
+データ ex.pkl sha256: 79d2440a10b946a99e4076cd97fc12bb57fb103b79698971317173e718bed007
+元データ（封）manifest sha256: 3a3db294c560c5a1616e65bddf0630c590e2c405aa6f354e0a3283c59c276630
+環境: python 3.13.18 numpy 2.5.3 pandas 3.0.5 scipy 1.18.1 Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39
+レース数 34519 20161203 20261123
+乱数の種: 20261208（walkforward.SEED）
+作り直した races.pkl sha256: 21d5b976584e7c18367a84209e4f1f117aed2a0810d6deebc4733386f1bbeeff
+作り直した ex.pkl sha256: 79d2440a10b946a99e4076cd97fc12bb57fb103b79698971317173e718bed007
+出力のハッシュ:
+wf_bets.pkl 56f0872725f246e2154e21342f83bcc8624ef3a9f797b8bd26efdca2fe5e7f89
+wf_races.pkl 2c557aba6d51e9c792ebce329c7ae080f74d5c9e8496266c6a51ebd0b6119ec3
+tri_points_bets.pkl 2e9f30f2973a8c4cb9f31e49a3de618b4dcbc4462087e412693e6eb86089c592
+結果: 不合格（自動テスト 1、外部監査の再現テスト 0）。この実行の数字は有効としない

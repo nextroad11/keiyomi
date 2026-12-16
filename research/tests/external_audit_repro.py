@@ -20,8 +20,9 @@ def item(n, title, fn):
 
 def r1():
     s = open("/home/claude/rs/research/repro.sh").read()
-    lines = [i + 1 for i, l in enumerate(s.splitlines()) if "|| true" in l and not l.strip().startswith("#")]
-    return {"判定": "再現した" if lines else "再現しない", "テスト失敗を無視する行": lines}
+    lines = [i + 1 for i, l in enumerate(s.splitlines()) if "|| true" in l and not l.strip().startswith("#") and ("python" in l or "tests" in l)]
+    ends_fail = "exit 1" in s and "TEST_RC" in s
+    return {"判定": "再現した" if (lines or not ends_fail) else "再現しない", "テストの実行結果を無視する行": lines, "テストが落ちたら失敗として終わる": ends_fail}
 
 
 def r2():
@@ -155,7 +156,7 @@ def r7():
     r = minimize(stage._ll, np.zeros(3 * len(COLS)), args=(P, len(COLS)), jac=True, method="L-BFGS-B")
     res["着順ごとの重み（L-BFGS-B）"] = {"収束": bool(r.success), "反復": int(r.nit), "係数が有限": bool(np.isfinite(r.x).all()), "勾配の最大": float(np.abs(r.jac).max())}
     src = {f: open(f"/home/claude/rs/{f}").read() for f in ("model/pl.py", "model/stage.py", "research/walkforward.py", "research/tri_points.py")}
-    checked = {f: bool(re.search(r"\.success|isfinite|_check\(", s)) for f, s in src.items()}
+    checked = {f: bool(re.search(r"check_fit\(", s)) for f, s in src.items()}
     nm = "Nelder-Mead" in src["model/stage.py"]
     logs = {}
     for f in ("wf_fits.json", "tri_fits.json"):
@@ -204,7 +205,13 @@ def r9():
 
 def r10():
     src = open("/home/claude/rs/research/feats.py").read()
-    keyed = bool(re.search(r"sha|hash", src.split("def cached")[1]))
+    keyed = "cache_key()" in src.split("def cached")[1] and "sha256" in src.split("def cache_key")[1].split("def cached")[0]
+    if keyed:   # 実際に、コードの中身が変わると鍵が変わることを確かめる
+        k0 = feats.cache_key(); f = pathlib.Path(feats.__file__); orig = f.read_bytes()
+        try:
+            f.write_bytes(orig + b"\n# x\n"); keyed = feats.cache_key() != k0
+        finally:
+            f.write_bytes(orig)
     return {"判定": "再現した" if not keyed else "再現しない", "内容": "特徴量キャッシュの名前に、コード・データ・設定のハッシュが入っているか", "入っている": keyed}
 
 

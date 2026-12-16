@@ -52,7 +52,11 @@ def tri_from_scores(S, n):
     P, _, _ = X.perms(n); i, j, l = P[:, 0], P[:, 1], P[:, 2]
     # スコアの差が極端でも 0 で割らないよう、差を −700 で止める（exp(−700) は 0 にならない。外部監査 指摘8）
     e = [np.exp(np.maximum(s - s.max(), -700.0)) for s in S]
-    return e[0][i] / e[0].sum() * e[1][j] / (e[1].sum() - e[1][i]) * e[2][l] / (e[2].sum() - e[2][i] - e[2][j])
+    # 分母は「合計から引く」のではなく、残っている馬を直接足して作る（引き算だと、差が極端なとき桁落ちで 0 や負になる。外部監査 指摘8）
+    off = 1.0 - np.eye(n)
+    d2 = (off * e[1][None, :]).sum(1)                                   # d2[i] = i 以外の合計
+    d3 = np.einsum("h,ih,jh->ij", e[2], off, off)                       # d3[i,j] = i・j 以外の合計
+    return e[0][i] / e[0].sum() * e[1][j] / d2[i] * e[2][l] / d3[i, j]
 
 
 def tri_probs(Xg, lm, ST):
