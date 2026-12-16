@@ -15,13 +15,16 @@ def build(races, train_end: str, upto: str | None = None) -> pd.DataFrame:
     df = F.add_figures(df, train_end)
     df = F.add_history(df)
     df = F.finalize(df)
-    df = df[(df.surface != "障害") & df.pos.notna() & df.odds.notna()].copy().reset_index(drop=True)
+    # 2026-12-16 修正：着順の無い馬（競走中止・失格）も出走表に残す。以前は df.pos.notna() で外しており、
+    # 「この馬は3着以内に来ない」という結果の情報が予想に混ざっていた（独立監査で判明）。
+    # 確定単勝オッズの無い馬（出走取消・競走除外＝発走前に分かり、馬券は返還）だけを外す。
+    df = df[(df.surface != "障害") & df.odds.notna()].copy().reset_index(drop=True)
     inv = 1 / df.odds; df["p_mkt"] = inv / inv.groupby(df.rid).transform("sum"); df["logp_mkt"] = np.log(df.p_mkt)
     return df
 
 
 def cached(races, train_end, upto):
-    p = CACHE / f"feat_{train_end}_{upto}.pkl"
+    p = CACHE / f"feat2_{train_end}_{upto}.pkl"   # feat2 = 競走中止馬を残す版
     if p.exists():
         return pd.read_pickle(p)
     t = time.time(); df = build(races, train_end, upto); df.to_pickle(p)

@@ -2,7 +2,7 @@
 ある期間の終わり U より後のデータを消しても消さなくても、U までの特徴量が1つも変わらないこと。"""
 import sys, pickle, unittest
 import numpy as np
-sys.path.insert(0, "/home/claude/keiyomi/research"); sys.path.insert(0, "/home/claude/keiyomi/model")
+sys.path.insert(0, "/home/claude/rs/research"); sys.path.insert(0, "/home/claude/rs/model")
 import feats, prod  # noqa: E402
 
 

@@ -5,7 +5,7 @@
 対象：3連複の本番ルール（期待値1以上・確率1%以上・オッズ10倍以上）、100円均等、確定オッズ。"""
 import sys, pickle, base64, json, hashlib, warnings, time, numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
-sys.path.insert(0, "/home/claude/keiyomi/model"); sys.path.insert(0, "/home/claude/keiyomi/research")
+sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
 import pl, exotic as X, prod, feats  # noqa: E402
 from scipy.optimize import minimize
 
