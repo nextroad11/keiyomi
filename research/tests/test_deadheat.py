@@ -98,4 +98,9 @@ assert dl < 1e-9 and dg < 1e-9 and ds < 1e-9, (dl, dg, ds)
 assert dw < 1e-5 and dst < 1e-5 and dm < 1e-4, (dw, dst, dm)
 assert np.abs(base[2]).min() > 0.1 and np.abs(np.array(base[3]["w"])).min() > 0.1, base[2]   # 係数が0でない学習であること
 out.append(f"5 並び順を3通り入れ替え：尤度の差 {dl:.1e}、勾配の差 {dg:.1e}、係数の差 勝ち馬モデル {dw:.1e}・着順別モデル {dst:.1e}・人気だけ {dm:.1e}（学習した係数 {np.round(base[2], 3).tolist()}）")
+# 6. 1着だけの尤度（stages=1）でも、1着同着は両方を数える（独立監査 第5回で見逃しが見つかった誤り：1頭だけ数える）
+d1 = pd.DataFrame([{"rid": "x", "pos": p, "a": v, "b": 0.0, "c": 0.0} for p, v in ((1, 0.3), (1, -0.2), (3, 0.5), (4, 0.0))])
+P1 = pl.pack(d1, COLS); w1 = np.array([1.0, 0.0, 0.0]); e = np.exp(d1.a.to_numpy()); pr = e / e.sum()
+assert abs(-pl._loglik(w1, P1, 0.0, 1)[0] - np.log(pr[0] + pr[1])) < 1e-12, (pl._loglik(w1, P1, 0.0, 1)[0], np.log(pr[0] + pr[1]))
+out.append("6 1着だけの尤度でも、1着同着の2頭の確率の合計になる")
 print("\n".join("合格 " + x for x in out)); print("結果：全項目合格")
