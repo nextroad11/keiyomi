@@ -77,6 +77,9 @@ def main(argv, root=ROOT, out=print) -> int:
     out("結果: 照合できた範囲で問題なし"); return 0
 
 
+MAX_RUN = 300   # 回の始めから受け取りまでの最大の秒数（1回は50秒の目安だが、遅い通信・やり直しを見込んで広めに）
+
+
 def _norm(x):
     return json.loads(json.dumps(x, ensure_ascii=False, sort_keys=True))
 
@@ -111,25 +114,56 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     if R is None:
         cant.append("元データが無いので、保存された値と元のページの照合はできない")
         return bad, info
-    pages = [e for e in ent if e.get("type") == "page" and e.get("file")]
-    by = {}
+    allpages = [e for e in ent if e.get("type") == "page"]
+    pages = [e for e in allpages if e.get("file")]
+    by, nofile = {}, {}
     for e in pages: by.setdefault((e.get("rid"), e["kind"]), []).append(e)
+    for e in allpages:
+        if not e.get("file"): nofile.setdefault((e.get("rid"), e["kind"]), []).append(e)
     t = lambda s: dt.datetime.fromisoformat(s)
+    day0 = dt.datetime.strptime(date, "%Y%m%d").replace(tzinfo=prerace.JST)
+    sched_post = {rid: p for rid, p in (ent[0]["races"] if ent and ent[0].get("type") == "schedule" else [])}
+
+    def posts(rid, r):   # 発走予定時刻の候補（予定を読んだ時点の値と、いまの値。発走時刻の変更に備えて両方を許す）
+        return {dt.datetime.strptime(date + x, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) for x in (r.get("post"), sched_post.get(rid)) if x}
+
+    def stamp_bad(rid, r, m, v, what):
+        """時点の名前・取得時刻・残り分数の整合（第7回の監査 問題B）。食い違いの文言、または None"""
+        if not str(m).isdigit():
+            if m != "前日": return f"{rid} {what} 「{m}」：知らない時点の名前"
+            if t(v["at"]) >= day0: return f"{rid} {what} 前日：取得時刻が開催日の前ではない"
+            return None
+        mins = v.get("mins")
+        if not isinstance(mins, (int, float)) or mins > int(m) + 0.05:
+            return f"{rid} {what} {m}分前：残り分数（{mins}）が時点の名前と合わない"
+        # mins は回の始めの残り分数、at は受け取った時刻。at は回の始め〜数分後のどこか
+        d = [(pt - t(v["at"])).total_seconds() - mins * 60 for pt in posts(rid, r)]
+        if not d or not any(-MAX_RUN <= x <= 10 for x in d):
+            return f"{rid} {what} {m}分前：取得時刻・残り分数・発走予定時刻が合わない"
+        return None
     # 台帳が記録していた時間の範囲（この外の時点は、台帳に元のページが無くて当然：前日の取得、開催中に設定を切った後・入れる前など）
     lo = min((t(e["t"]) for e in pages), default=None); hi = max((t(e["done"]) for e in pages if e.get("done")), default=None)
-    n_ok = n_ng = n_none = n_out = 0
+    n_ok = n_ng = n_none = n_out = n_nolink = 0
+    late = []   # 台帳の記録が終わった後の時点（開催中に設定を切った日など）。照合できないので「判定できない」に数える
 
     def outside(at):
         return lo is None or at < lo - dt.timedelta(seconds=5) or at > hi + dt.timedelta(seconds=5)
     for rid, r in races.items():
         post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
         for m, v in (r.get("tf") or {}).items():
-            if not v or not str(m).isdigit(): continue          # 「前日」などは台帳の対象外
+            if not v: continue
+            sb = stamp_bad(rid, r, m, v, "単複")
+            if sb: bad.append(sb); continue
+            if not str(m).isdigit(): n_out += 1; continue      # 前日の取得は台帳の対象外
             at = t(v["at"])
             # その時点のページ：受け取った時刻が at の5秒前〜1秒後のもの（at は受け取った直後の時刻を秒に切り捨てた値）
             cand = [e for e in by.get((rid, "pw151ou"), []) if e.get("done") and at - dt.timedelta(seconds=5) <= t(e["done"]) <= at + dt.timedelta(seconds=1)]
             if not cand:
-                if outside(at): n_out += 1
+                if [e for e in nofile.get((rid, "pw151ou"), []) if e.get("done") and at - dt.timedelta(seconds=5) <= t(e["done"]) <= at + dt.timedelta(seconds=1)]:
+                    cant.append(f"{rid} 単複 {m}分前：台帳にはあるが、元データの書き込みに失敗したページ"); continue
+                if outside(at):
+                    n_out += 1
+                    if hi is not None and at > hi: late.append(f"{rid} 単複 {m}分前")
                 else: n_none += 1; bad.append(f"{rid} 単複 {m}分前：その時刻の元のページが台帳に無い（台帳の保存の失敗・ページの削除）")
                 continue
             e = max(cand, key=lambda x: x["done"]); raw = prerace.read_raw(R, e["file"])
@@ -142,11 +176,19 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
         r = races.get(rid) or {}
         post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
         for m, x in v.items():
-            f = (x or {}).get("fetched")
-            if not str(m).isdigit(): continue
+            if not x: continue
+            sb = stamp_bad(rid, r, m, x, "3連系")
+            if sb: bad.append(sb); continue
+            f = x.get("fetched")
+            if not str(m).isdigit(): n_out += 1; continue
+            empty = x.get("trio") == odds_codec.pack(x["nos"], {}, False) and x.get("tri") == odds_codec.pack(x["nos"], {}, True)
+            if f is not None and not f.get("first") and f.get("pages") == 0 and empty:
+                n_nolink += 1; continue                         # 3連系・2連系へのリンクが1つも無く、空で保存された（これまでの動き）
             if not f or not f.get("first"):
-                if x and not outside(t(x["at"])) and "after_post" in x: n_none += 1; bad.append(f"{rid} 3連系 {m}分前：取った時刻の記録が無い")
-                else: n_out += 1
+                if not outside(t(x["at"])): n_none += 1; bad.append(f"{rid} 3連系 {m}分前：取った時刻の記録が無い")
+                else:
+                    n_out += 1
+                    if hi is not None and t(x["at"]) > hi: late.append(f"{rid} 3連系 {m}分前")
                 continue
             for kind, key, ordered, parse in (("pw157ou", "trio", False, jra.parse_odds_trio), ("pw158ou", "tri", True, jra.parse_odds_trifecta)):
                 cand = [e for e in by.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]
@@ -159,7 +201,9 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
             grp = [t(e["done"]) for e in pages if e.get("rid") == rid and e["kind"] in ("pw153ou", "pw154ou", "pw155ou", "pw156ou", "pw157ou", "pw158ou") and f["first"] <= e["t"] <= f["last"] and e.get("done")]
             if post and grp and "after_post" in x and bool(x["after_post"]) != (max(grp) >= post):
                 bad.append(f"{rid} 3連系 {m}分前：発走後の印が元のページの受け取り時刻と合わない")
-    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
+    if late:
+        cant.append(f"台帳の記録が終わった後に保存された時点が {len(late)} ある（開催中に設定を切った日なら当然。そうでなければ改変を疑う）：{late[:5]}")
+    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、3連系へのリンクが無く空 {n_nolink}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
     return bad, info
 
 

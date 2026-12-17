@@ -143,4 +143,65 @@ while t < T("10:45:00"):
     if (tmp / "done").exists(): break
     t = (int(H.clock.t) // 60 + 1) * 60
 rc, lines = check(tmp, anc); no_false_alarm("S7", rc, lines); ok.append(f"S7 開催中に設定を切った日：食い違いなし（終了{rc}）。切った後の時点は照合の対象外")
+# ---------- 第7回の監査を受けて：誤報（FA1）と、改変を出すこと（見逃しの再発防止） ----------
+import re
+R1, R5 = f"{DATE}-06-01", f"{DATE}-05-01"
+# FA1 3連系・2連系へのリンクが単複のページに1つも無いレース
+H = load(); H.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; H.site.latency = 0.3; vary(H); pf = H.site.page
+def pagef(c):
+    H.site.results = H.clock.t >= T("10:12:00"); h = pf(c)
+    return re.sub(r"pw15[345678]ou\S+", "", h) if c[:7] == "pw151ou" and H.site.key("05", 1) in c and H.clock.t < T("10:00:00") else h
+H.site.page = pagef
+tmp = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tmp / "raw").mkdir()
+anc, _ = day(H, tmp, end="10:45:00"); rc, lines = check(tmp, anc); no_false_alarm("FA1", rc, lines)
+assert any("リンクが無く空" in l and "リンクが無く空 0" not in l for l in lines), "リンクなしの場面を通っていない"
+ok.append(f"FA1 3連系・2連系へのリンクが全部無いレース：食い違いなし（終了{rc}）")
+# 改変した日：どれも終了1（食い違い）になること
+H, tmp, anc, ends = base_day(end="10:45:00"); rc0, l0 = check(tmp, anc); assert rc0 == 0, l0[-5:]
+L = f"live/{DATE}.json"
+def ed(S, rel, f, gz=False):
+    x = S.read(rel); f(x); S.write(rel, x, gz=gz)
+def TM(name, fn, want=None):
+    t2 = clone(tmp); fn(H.Store(t2 / "data"), H.Store(t2 / "odds")); rc, lines = check(t2, anc); shutil.rmtree(t2, ignore_errors=True)
+    bad = [l for l in lines if "食い違い:" in l]
+    assert rc == 1 and (want is None or any(want in l for l in bad)), (name, rc, bad[:3], lines[-4:])
+    ok.append(f"{name}：食い違いとして検出（終了1）")
+def v_out(at):
+    def f(x):
+        v = x["races"][R1]["tf"]["10"]; v["odds"]["2"]["pmin"] = 9.9; v["at"] = at
+    return f
+TM("TM1 単複の値を書き換え、取得時刻を台帳の範囲より後に", lambda D, O: ed(D, L, v_out("2099-12-31T12:00:00+09:00")), "合わない")
+TM("TM2 単複の値を書き換え、取得時刻を前日の夜に", lambda D, O: ed(D, L, v_out("2099-12-30T21:00:00+09:00")), "合わない")
+TM("TM3 単複の値を書き換え、取得時刻を範囲内のページの無い時刻に", lambda D, O: ed(D, L, v_out("2099-12-31T09:50:30+09:00")))
+def ex_hide(x):
+    v = x["races"][R1]["10"]; v.update({k: x["races"][R1]["30"][k] for k in ("trio", "tri")}); v.pop("fetched", None); v.pop("after_post", None)
+TM("TM4 3連系の値を別の時点の値にし、取った時刻の記録を消す", lambda D, O: ed(O, L, ex_hide, True), "取った時刻の記録が無い")
+def ex_out(x):
+    v = x["races"][R1]["10"]; v.update({k: x["races"][R1]["30"][k] for k in ("trio", "tri")}); v["fetched"] = None; v["at"] = "2099-12-31T12:00:00+09:00"
+TM("TM5 3連系の値を書き換え、記録を消し取得時刻を範囲の外に", lambda D, O: ed(O, L, ex_out, True), "合わない")
+def ren(x):
+    tf = x["races"][R1]["tf"]; v = tf.pop("10"); v["odds"]["2"]["pmin"] = 9.9; tf["前日"] = v
+TM("TM6 単複10分前を「前日」の名前に付け替え", lambda D, O: ed(D, L, ren), "前日")
+def apf(x):
+    for r in x["races"].values():
+        for v in r["tf"].values():
+            if v: v["after_post"] = True
+TM("TM7 単複の発走後の印を全部付ける", lambda D, O: ed(D, L, apf), "発走後の印")
+def apx(x):
+    for v in x["races"].values():
+        for y in v.values():
+            if y and "after_post" in y: y["after_post"] = not y["after_post"]
+TM("TM8 3連系の発走後の印を反対にする", lambda D, O: ed(O, L, apx, True), "発走後の印")
+def tf_swap(x):
+    tf = x["races"][R1]["tf"]; tf["10"]["odds"] = tf["30"]["odds"]
+TM("TM9 単複10分前の値を30分前の値に（値の照合）", lambda D, O: ed(D, L, tf_swap), "元のページと合わない")
+def drop_race(x): x["races"].pop(R5)
+TM("TM10 予定のレースを live から消す", lambda D, O: ed(D, L, drop_race), "予定のレースが live に無い")
+def add_res(x): x["races"][f"{DATE}-09-01"] = x["races"][R1]
+TM("TM11 予定に無いレースの結果を足す", lambda D, O: ed(D, f"results/{DATE}.json", add_res), "予定に無いレース")
+def drop_pr(x): x["races"].pop(R1)
+TM("TM12 確定の枠連〜馬単オッズを1レース消す", lambda D, O: ed(O, f"pairs/{DATE}.json", drop_pr, True), "枠連〜馬単")
+def ren2(x):
+    tf = x["races"][R1]["tf"]; v = tf.pop("10"); v["odds"]["2"]["pmin"] = 9.9; v["at"] = "2099-12-30T21:00:00+09:00"; tf["参考"] = v
+TM("TM13 単複10分前を知らない名前に付け替え（取得時刻は前日の夜）", lambda D, O: ed(D, L, ren2), "知らない時点の名前")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
