@@ -77,6 +77,14 @@ def _b16(a) -> str:
     return base64.b64encode(np.asarray(a, dtype=np.float16).tobytes()).decode()
 
 
+LEGACY_EX = ("30", "10", "5", "3", "1")   # 3連系・2連系オッズの、これまでの時点。予想はこの時点だけを使う（追加の15分前などは保存するだけ）
+
+
+def legacy_ex(snaps: dict) -> dict:
+    """発走前データの保存（config/collect.json）で増えた時点を外す。設定なしでは何も変わらない（独立監査 第5回 条件A）"""
+    return {k: v for k, v in (snaps or {}).items() if k in LEGACY_EX}
+
+
 def latest(snaps: dict):
     best = None
     for m, v in (snaps or {}).items():
@@ -131,7 +139,7 @@ def predict_race(rid, r, rows, ex_snaps, model):
            "surface": card.get("surface"), "distance": card.get("distance"), "going": card.get("going"), "cls": card.get("cls"),
            "n": len(card.get("runners", [])), "odds_at": tf["at"] if tf else None, "odds_mins": tf["mins"] if tf else None, "horses": []}
     names = {x["no"]: x for x in card.get("runners", []) if x.get("no") is not None}
-    out["_snap"] = {"tf": tf, "ex": latest(ex_snaps), "feats": [], "probs": None}   # 予測時点の記録用（保存前に取り外す）
+    out["_snap"] = {"tf": tf, "ex": latest(legacy_ex(ex_snaps)), "feats": [], "probs": None}   # 予測時点の記録用（保存前に取り外す）
     gg = g[g["odds"].notna() & (g["odds"] > 1)]
     if len(gg) < 3:
         out["horses"] = [{"no": int(no), "name": x.get("name"), "jockey": x.get("jockey"), "odds": None} for no, x in sorted(names.items())]
@@ -179,7 +187,7 @@ def predict_race(rid, r, rows, ex_snaps, model):
     out["ver"] = _version(r, model)
     out["fav"] = fav
     out["favout"] = round(float(1 - top3[nos.index(fav)]), 4)
-    ex = latest(ex_snaps)
+    ex = latest(legacy_ex(ex_snaps))
     if ex and sorted(ex["nos"]) == sorted(ex["nos"]):
         enos = sorted(ex["nos"])
         tri = odds_codec.unpack(enos, ex["tri"], True); trio = odds_codec.unpack(enos, ex["trio"], False)

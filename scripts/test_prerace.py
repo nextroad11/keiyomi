@@ -170,7 +170,8 @@ def check(root, logtext, raw=True):
     return CK.main(["x", DATE, str(lf)] + ([str(root / "raw")] if raw else []), root=root, out=lines.append), "\n".join(lines)
 rc_ok, txt_ok = check(tmp, log + anc); assert rc_ok == 0 and "照合できた範囲で問題なし" in txt_ok, txt_ok
 rc, txt = check(t2c, log + anc); assert rc == 1 and "計算し直した" in txt
-rc, txt = check(t2c, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")
+rc, txt = check(t2c, ""); assert rc == 1 and "元のページと合わない" in txt, txt[-300:]   # 控えが無くても、保存された値と書き換えた元データの照合で分かる（2026-12-18 から）
+rc, txt = check(tmp, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")   # 改変なし・控えなし
 rc, txt = check(tmp, log + anc, raw=False); assert rc == 2 and "元データのフォルダが無い" in txt
 rc, txt = check(tmp, log); assert rc == 2          # 控えが1つも無い
 part = "\n".join(anc.splitlines()[:6]); rc, txt = check(tmp, part); assert rc == 2 and "控えより後ろの行は判定できない" in txt      # 後半の実行のログが集まらなかった

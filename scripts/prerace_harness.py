@@ -116,7 +116,10 @@ def load(src):
     class FakeSession:
         def __init__(self): self.headers = {}
         def post(self, url, data=None, timeout=None):
-            c = data["cname"]; site.requests.append((clock.t, c)); clock.t += site.latency
+            c = data["cname"]; site.requests.append((clock.t, c)); lat = site.latency(c, clock.t) if callable(site.latency) else site.latency   # latency は秒数、または (cname, 時刻) から秒数を返す関数
+            if timeout is not None and lat > timeout:   # 待ち時間を超える応答は、待ち時間で打ち切られて例外（本物の requests と同じ）
+                clock.t += timeout; raise jra.requests.Timeout("試験用の時間切れ")
+            clock.t += lat
             if site.raise_on and c[:7] == site.raise_on: raise ValueError("監査用：想定外の例外")
             if site.boom > 0:
                 site.boom -= 1; raise jra.requests.ConnectionError("試験用の通信障害")
@@ -186,11 +189,11 @@ def legacy_view(H, tmp, new_marks=(15,)):
     lv = H.Store(tmp / "data").read(f"live/{DATE}.json", None); ex = H.Store(tmp / "odds").read(f"live/{DATE}.json", {"races": {}})
     for r in (lv or {"races": {}})["races"].values():
         for v in r["tf"].values():
-            if v: v.pop("hdr", None); v.pop("status", None)
+            if v: v.pop("hdr", None); v.pop("status", None); v.pop("after_post", None)
         r["ex"] = [m for m in r["ex"] if m not in new_marks]
     for v in ex["races"].values():
         for m in new_marks: v.pop(str(m), None)
-        for m in v.values(): m.pop("fetched", None)
+        for m in v.values(): m.pop("fetched", None); m.pop("after_post", None)
     d = dump(tmp / "data"); o = dump(tmp / "odds")
     rest = {k: v for k, v in list(d.items()) + [("odds/" + k, v) for k, v in o.items()] if "live/" not in k and "ledger" not in k and "fetchlog" not in k}
     return lv, ex, rest

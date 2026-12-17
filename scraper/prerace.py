@@ -98,7 +98,7 @@ def read_raw(R, rel: str):
 
 def _chunks(S, sub: str, date: str) -> list:
     d = S.data / "enc" / sub / date
-    return sorted(p for p in d.glob("*.json") if re.fullmatch(r"\d{5}", p.stem)) if d.exists() else []   # 連番（数字5桁）のファイルだけ
+    return sorted(p for p in d.glob("*.json") if re.fullmatch(r"[0-9]{5}", p.stem)) if d.exists() else []   # 連番（半角数字5桁）のファイルだけ。\\d だと全角数字も合うので使わない
 
 
 def _next_no(files) -> int:

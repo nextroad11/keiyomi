@@ -5,7 +5,7 @@
 import os, sys, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
-import prerace, snapshot  # noqa: E402
+import prerace, snapshot, jra, odds_codec, json, datetime as dt  # noqa: E402
 from store import Store  # noqa: E402
 
 
@@ -65,7 +65,9 @@ def main(argv, root=ROOT, out=print) -> int:
     if ch and ch.get("entries") and not anch["snap"]:
         cant.append("予測時点の記録の控え（ANCHOR-SNAP の行）が無い：末尾の削除・計算し直しは判定できない")
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
-    allbad = bad + bad2
+    bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
+    for m in info3: out("  " + m)
+    allbad = bad + bad2 + bad3
     for m in allbad[:30]: out("  食い違い: " + m)
     for m in cant: out("  判定できない: " + m)
     if allbad:
@@ -73,6 +75,71 @@ def main(argv, root=ROOT, out=print) -> int:
     if cant:
         out(f"結果: 判定できない（{len(cant)}件の照合ができなかった）。問題なしとは言えない"); return 2
     out("結果: 照合できた範囲で問題なし"); return 0
+
+
+def _norm(x):
+    return json.loads(json.dumps(x, ensure_ascii=False, sort_keys=True))
+
+
+def coverage_check(D, O, R, date, live, exl, ent, cant):
+    """予定レースと保存件数の照合、読み取り結果と元データの照合、発走後に受け取ったページの数（第3回指示書 第2項の7・2・3）。
+    戻り値：(食い違い, 表示する行)。元データが無いときは照合できない項目を cant に足す"""
+    bad, info = [], []
+    sched = [rid for rid, _ in (ent[0]["races"] if ent and ent[0].get("type") == "schedule" else [])]
+    if not sched:
+        return bad, info
+    races = live.get("races", {})
+    res = D.read(f"results/{date}.json", {"races": {}})["races"]; exd = O.read(f"exotic/{date}.json", {"races": {}})["races"] if O else {}
+    prd = O.read(f"pairs/{date}.json", {"races": {}})["races"] if O else {}
+    miss_live = [r for r in sched if r not in races]
+    done = [r for r in sched if (races.get(r) or {}).get("result")]
+    no_res = [r for r in done if r not in res]; no_ex = [r for r in done if not (exd.get(r) or {}).get("n_trio")]; no_pr = [r for r in done if r not in prd]
+    not_done = [r for r in sched if r in races and not races[r].get("result")]
+    if miss_live: bad.append(f"予定のレースが live に無い：{miss_live[:5]}（{len(miss_live)}レース）")
+    if no_res: bad.append(f"結果を取ったことになっているのに、結果のファイルに無い：{no_res[:5]}")
+    if no_ex: bad.append(f"結果を取ったことになっているのに、確定の3連系オッズが無い・空：{no_ex[:5]}")
+    if no_pr: bad.append(f"結果を取ったことになっているのに、確定の枠連〜馬単オッズが無い：{no_pr[:5]}")
+    extra = [r for r in res if r not in sched]
+    if extra: bad.append(f"予定に無いレースの結果がある：{extra[:5]}")
+    info.append(f"予定 {len(sched)}レース：結果あり {len(done)}、結果がまだ {len(not_done)}")
+    if not_done: cant.append(f"結果を取っていないレースが {len(not_done)} ある（取得の途中なら当然。終わった日なら取り損ね）")
+    # 発走後に受け取ったページの数（中身はこれまでどおり保存されている。研究で使うときは外す）
+    ap_tf = sum(1 for r in races.values() for v in (r.get("tf") or {}).values() if v and v.get("after_post"))
+    ap_ex = sum(1 for v in (exl or {}).get("races", {}).values() for x in v.values() if x and x.get("after_post"))
+    info.append(f"発走予定時刻より後に受け取ったページで保存された時点（印つき）：単複 {ap_tf}、3連系 {ap_ex}")
+    # 読み取り結果と元データの照合：保存された各時点の値を、その時刻に取った元のページから読み直して比べる
+    if R is None:
+        cant.append("元データが無いので、保存された値と元のページの照合はできない")
+        return bad, info
+    pages = [e for e in ent if e.get("type") == "page" and e.get("file")]
+    by = {}
+    for e in pages: by.setdefault((e.get("rid"), e["kind"]), []).append(e)
+    t = lambda s: dt.datetime.fromisoformat(s)
+    n_ok = n_ng = n_none = 0
+    for rid, r in races.items():
+        post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
+        for m, v in (r.get("tf") or {}).items():
+            if not v: continue
+            cand = [e for e in by.get((rid, "pw151ou"), []) if e.get("done") and t(e["done"]) <= t(v["at"]) + dt.timedelta(seconds=1)]
+            if not cand: n_none += 1; bad.append(f"{rid} 単複 {m}分前：元のページが台帳に無い"); continue
+            e = max(cand, key=lambda x: x["done"]); raw = prerace.read_raw(R, e["file"])
+            got = _norm({str(k): x for k, x in jra.parse_odds_tf(raw.decode("cp932", errors="replace")).items()})
+            if got != _norm(v.get("odds")): n_ng += 1; bad.append(f"{rid} 単複 {m}分前：保存された値が元のページと合わない")
+            else: n_ok += 1
+            if post and "after_post" in v and bool(v["after_post"]) != (t(e["done"]) >= post):
+                bad.append(f"{rid} 単複 {m}分前：発走後の印が元のページの時刻と合わない")
+    for rid, v in (exl or {}).get("races", {}).items():
+        for m, x in v.items():
+            f = (x or {}).get("fetched")
+            if not f or not f.get("first"): continue
+            for kind, key, ordered, parse in (("pw157ou", "trio", False, jra.parse_odds_trio), ("pw158ou", "tri", True, jra.parse_odds_trifecta)):
+                cand = [e for e in by.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]
+                if len(cand) != 1: n_none += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：元のページが台帳に {len(cand)} 個"); continue
+                raw = prerace.read_raw(R, cand[0]["file"]); got = odds_codec.pack(x["nos"], parse(raw.decode("cp932", errors="replace")), ordered)
+                if got != x[key]: n_ng += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：保存された値が元のページと合わない")
+                else: n_ok += 1
+    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}")
+    return bad, info
 
 
 if __name__ == "__main__":

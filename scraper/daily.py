@@ -192,6 +192,8 @@ def _run(ctx):
             if due_tf:
                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
                 if CFG.get("prerace"):
+                    # 発走予定時刻を過ぎてから受け取ったページか（これまでの動きでは、回の始めに発走前なら「1分前」などとして保存される。中身は変えず、印だけ付ける）
+                    r["tf"][str(min(due_tf))]["after_post"] = now_jst() >= post
                     try:   # その時点でページから読めた発走時刻・天候・馬場状態と、取消・除外の表示（読めなければ入れない）
                         r["tf"][str(min(due_tf))].update(jra.parse_odds_tf_extra(html))
                     except Exception as e:  # noqa: BLE001
@@ -216,7 +218,8 @@ def _run(ctx):
                     "at": stamp, "mins": round(mins, 1), "nos": nos,
                     "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs}
                 if CFG.get("prerace"):   # at・mins は単複のページを取った時点の値。3連系・2連系のページを実際に取った時刻をここに残す
-                    ex_live["races"][rid][str(lab)]["fetched"] = _span(cl, i0)
+                    ex_live["races"][rid][str(lab)]["fetched"] = sp = _span(cl, i0)
+                    ex_live["races"][rid][str(lab)]["after_post"] = bool(sp["last"]) and dt.datetime.fromisoformat(sp["last"]) >= post   # 最後のページを発走予定時刻より後に取った
                 r["ex"] += due_ex
                 if len(due_ex) > 1:
                     _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due_ex) - {lab}), mins=round(mins, 1))
@@ -315,7 +318,7 @@ def _run(ctx):
                 ex_live = O.read(f"live/{date}.json", {"races": {}})
             ex_live["races"].setdefault(rid, {})[str(min(due))] = {
                 "at": n2.isoformat(timespec="seconds"), "mins": round(mins2, 1), "nos": nos,
-                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0)}
+                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0), "after_post": False}
             r["ex"] += due
             if len(due) > 1:
                 _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))
