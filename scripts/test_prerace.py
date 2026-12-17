@@ -256,8 +256,10 @@ assert o13["あり"][1] == ["ok"] * len(TL13) == o13["なし"][1], o13["あり"]
 assert o13["なし"][0] == o13["あり"][0], "結果の取得と重なった回で、これまでの保存内容が変わった"
 ex13 = o13["あり"][2].Store(o13["あり"][3] / "odds").read(f"live/{DATE}.json")["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])
 # 重なった回（10:12。結果の取得と、06-02 の15分前）そのもので15分前が取れていること。「あとで取り直せた」では合格にしない
-assert ex13[f"{DATE}-06-02"]["15"]["at"].startswith(f"2099-12-31T10:12") and "追加の時点の取得に失敗" not in "".join(o13["あり"][4]) if isinstance(o13["あり"][4], list) else ("追加の時点の取得に失敗" not in o13["あり"][4]), ex13[f"{DATE}-06-02"]["15"]["at"]
-assert "結果・確定オッズ ○" in (o13["あり"][4] if isinstance(o13["あり"][4], str) else "".join(o13["あり"][4]))
+log13 = o13["あり"][4] if isinstance(o13["あり"][4], str) else "".join(o13["あり"][4])
+assert ex13[f"{DATE}-06-02"]["15"]["at"].startswith("2099-12-31T10:12"), ex13[f"{DATE}-06-02"]["15"]["at"]
+assert "追加の時点の取得に失敗" not in log13
+assert "結果・確定オッズ ○" in log13
 TLx = [("09:00:00", {}), ("09:31:00", {}), ("09:46:00", {"raise_on": "pw157ou"}), ("09:47:00", {})]   # 09:46：15分前だけが期限。3連複のページの読み取りで想定外の例外
 ox = {}
 for name, cfg in (("なし", None), ("あり", FULL)):

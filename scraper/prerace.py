@@ -73,7 +73,11 @@ def _put(f: Path, text: str) -> None:
     """一時ファイルに書いてから名前を付け替える（途中まで書けて壊れたファイルを残さない）"""
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_name(f.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8"); os.replace(tmp, f)
+    try:
+        tmp.write_text(text, encoding="utf-8"); os.replace(tmp, f)
+    finally:
+        if tmp.exists():   # 書けなかったときに一時ファイルを残さない
+            tmp.unlink()
 
 
 def _write(S, rel: str, obj) -> None:

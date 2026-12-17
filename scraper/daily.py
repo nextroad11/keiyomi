@@ -187,7 +187,8 @@ def _run(ctx):
         try:
             html = cl.get("/JRADB/accessO.html", r["odds_cname"])
             stamp = now_jst().isoformat(timespec="seconds")
-            tf_pages[rid] = html
+            if CFG.get("prerace"):   # 設定なしでは何も持たない（メモリもこれまでと同じ）
+                tf_pages[rid] = html
             if due_tf:
                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
                 if CFG.get("prerace"):
@@ -295,8 +296,9 @@ def _run(ctx):
                     return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=EXTRA_TIMEOUT)
                 page = tf_pages.get(rid) or one(r["odds_cname"])
                 c7, c8 = _exotic_links(page, rid)
-                if not c7 or not c8:
-                    raise RuntimeError("3連複・3連単へのリンクが無い")   # 空のまま「取れた」ことにしない
+                if not c7 or not c8:   # 空のまま「取れた」ことにしない。このレースだけ飛ばし、ほかのレースは続ける
+                    _note(ctx, "failed", rid=rid, what="オッズ（追加の時点）", mins=round(mins2, 1), err="リンクなし")
+                    continue
                 trio = jra.parse_odds_trio(one(c7))
                 tri = jra.parse_odds_trifecta(one(c8))
                 nos = sorted(no for x in (r["card"] or {}).get("runners", []) if (no := x.get("no")))
