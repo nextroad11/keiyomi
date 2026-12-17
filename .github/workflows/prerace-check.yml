@@ -47,7 +47,7 @@ jobs:
       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
       - name: テスト（偽のページ・試験用の合言葉。JRA にはアクセスしない）
         env: { APP_PASS: "test-only-not-real", KEIYOMI_DEV: "0" }
-        run: python scripts/test_snapshot.py   # test_prerace.py は約10分かかるので、ここでは実行しない（反映前に手元と監査で実行）
+        run: python scripts/test_snapshot.py   # test_prerace.py は約14分かかるので、ここでは実行しない（反映前に手元と監査で実行）
       - name: 実データの確認
         env:
           APP_PASS: ${{ secrets.APP_PASS }}

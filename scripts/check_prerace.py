@@ -194,6 +194,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 cand = [e for e in by.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]
                 if not cand and x[key] == odds_codec.pack(x["nos"], {}, ordered):
                     continue                                    # リンクが無く、空で保存された（これまでの動き）
+                if not cand and [e for e in nofile.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]:
+                    cant.append(f"{rid} 3連系 {m}分前 {key}：台帳にはあるが、元データの書き込みに失敗したページ"); continue
                 if len(cand) != 1: n_none += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：元のページが台帳に {len(cand)} 個"); continue
                 raw = prerace.read_raw(R, cand[0]["file"]); got = odds_codec.pack(x["nos"], parse(raw.decode("cp932", errors="replace")), ordered)
                 if got != x[key]: n_ng += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：保存された値が元のページと合わない")
