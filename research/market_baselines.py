@@ -128,7 +128,32 @@ def race_eval(g, st, cols, mk=None):
     if win.any():
         out["nll_win"] = -np.log(max(1e-12, p1[win].sum())); out["brier_win"] = float(((p1 - win / win.sum()) ** 2).sum())
     out["brier_top3"] = float(((p3 - top) ** 2).mean())
-    return out, p1, win, p3, top
+    wt = wf_ = []
+    if full:
+        wt = [int(np.searchsorted(keyp, q[0] * 10000 + q[1] * 100 + q[2])) for q in full]
+        wf_ = [int(np.searchsorted(keyc2, c[0] * 10000 + c[1] * 100 + c[2])) for c in tr]
+    return out, p1, win, p3, top, (pt, wt, pf, wf_)
+
+
+EDGES = np.r_[-np.inf, np.arange(-5.0, 0.01, 0.5)]   # 組の確率の段階（log10）。1e-5 未満・…・0.5〜1
+
+
+class ComboCal:
+    """3連単・3連複の全部の組の校正：確率の段階ごとに、予測の合計と実際の当たりの数を足していく（組の数が多いので段階で集める）"""
+    def __init__(self):
+        self.sp = np.zeros(len(EDGES)); self.sy = np.zeros(len(EDGES)); self.n = np.zeros(len(EDGES))
+
+    def add(self, p, wins):
+        b = np.searchsorted(EDGES, np.log10(np.maximum(p, 1e-12)), side="right") - 1; y = np.zeros(len(p)); y[list(wins)] = 1
+        self.sp += np.bincount(b, weights=p, minlength=len(EDGES)); self.sy += np.bincount(b, weights=y, minlength=len(EDGES)); self.n += np.bincount(b, minlength=len(EDGES))
+
+    def table(self):
+        rows = []
+        for k in range(len(EDGES)):
+            if self.n[k]:
+                rows.append({"段階": f"10^{EDGES[k]:.1f}〜" if np.isfinite(EDGES[k]) else "〜10^-5", "組の数": int(self.n[k]), "予測の合計": round(float(self.sp[k]), 2), "実際の当たり": int(self.sy[k])})
+        tot = self.sy.sum()
+        return {"段階ごと": rows, "ずれ（予測と実際の差の絶対値の合計÷当たりの数）": round(float(np.abs(self.sp - self.sy).sum() / max(tot, 1)), 4)}
 
 
 def calib(p, y, bins=10):
@@ -163,9 +188,11 @@ def run():
     common = set(okr.index[okr.values]) & set(has3.index[has3.values]); dfc = df[df.rid.isin(common)]
     out = {"注意": "すべて確定オッズ（予測時点では手に入らない）。参考値。", "レース数": {"特徴量のある全レース": int(n_all), "全モデルのデータがそろうレース": len(common)},
            "外した理由（重なりあり）": why, "folds": {}, "seed": SEED}
-    rows = []; cal = {m: {"p1": [], "y1": [], "p3": [], "y3": []} for m in list(SETS) + ["E1"]}
+    rows = []; cal = {m: {"p1": [], "y1": [], "p3": [], "y3": [], "tri": ComboCal(), "trio": ComboCal()} for m in list(SETS) + ["E1"]}
+    cov = {}
     for name, a0, a1, b0, b1 in FOLDS:
         tr = dfc[(dfc.date >= a0) & (dfc.date <= a1)]; te = dfc[(dfc.date >= b0) & (dfc.date <= b1)]
+        assert tr.date.max() < te.date.min() and not (set(tr.rid) & set(te.rid)), (name, "学習と採点の期間が重なっている")   # 学習と採点の分離
         M = {m: fit_model(m, tr) for m in SETS}
         # A・B は、外す前の全レースでも学習・評価する（外したことで結論が変わらないかの確認）
         tr_all = df[(df.date >= a0) & (df.date <= a1)]; te_all = df[(df.date >= b0) & (df.date <= b1)]
@@ -175,15 +202,18 @@ def run():
         for rid, g in te.groupby("rid", sort=False):
             rec = {"fold": name, "rid": rid, "date": g.date.iloc[0], "set": "common"}
             for m in list(SETS) + ["E1"]:
-                ev, p1, y1, p3, y3 = race_eval(g, M.get(m), SETS.get(m), MK[rid] if m == "E1" else None)
+                ev, p1, y1, p3, y3, cb = race_eval(g, M.get(m), SETS.get(m), MK[rid] if m == "E1" else None)
                 for k, v in ev.items(): rec[f"{k}:{m}"] = v
                 cal[m]["p1"].append(p1); cal[m]["y1"].append(y1); cal[m]["p3"].append(p3); cal[m]["y3"].append(y3)
+                if cb[1]: cal[m]["tri"].add(cb[0], cb[1]); cal[m]["trio"].add(cb[2], cb[3])
             rows.append(rec)
         for rid, g in te_all.groupby("rid", sort=False):
             rec = {"fold": name, "rid": rid, "date": g.date.iloc[0], "set": "all"}
             for m in ("A", "B"):
                 for k, v in race_eval(g, Mall[m], SETS[m])[0].items(): rec[f"{k}:{m}"] = v
             rows.append(rec)
+        # 対象から外れたレースの偏り：期間ごとの割合と、外したレースを含めたときの B の値
+        cov[name] = {"採点レース（全）": int(te_all.rid.nunique()), "対象": int(te.rid.nunique()), "割合": round(te.rid.nunique() / max(1, te_all.rid.nunique()), 3)}
         print(name, f"{time.time()-t0:.0f}秒", flush=True)
     R = pd.DataFrame(rows); R.to_pickle("/tmp/research/market_baselines_races.pkl")
     Rc = R[R.set == "common"]; Ra = R[R.set == "all"]; models = list(SETS) + ["E1"]; mets = ["nll_tri", "nll_trio", "nll_win", "brier_win", "brier_top3"]
@@ -194,9 +224,27 @@ def run():
     out["B より良かった期間の数"] = {k: {m: int(sum(out["期間ごとの平均"][k][m][f] < out["期間ごとの平均"][k]["B"][f] for f in out["期間ごとの平均"][k]["B"])) for m in models if m != "B"} for k in mets}
     out["19項目の上乗せ（負なら19項目を足した方が良い）"] = {k: {f"{a}−{b}": day_ci(Rc, f"{k}:{a}", f"{k}:{b}") for a, b in (("G_B", "B"), ("G_C", "C"), ("G_D", "D"), ("G_E", "E2"))} for k in mets}
     out["校正"] = {m: {"1着": calib(np.concatenate(cal[m]["p1"]), np.concatenate(cal[m]["y1"])), "3着以内": calib(np.concatenate(cal[m]["p3"]), np.concatenate(cal[m]["y3"]))} for m in models}
+    out["校正（組）"] = {m: {"3連単": cal[m]["tri"].table(), "3連複": cal[m]["trio"].table()} for m in models}
+    out["期間ごとの対象の割合"] = cov
+    # 外したレースによる偏り：A・B を、全レースで学習・採点した値と、対象のレースだけの値で比べる（同じ期間）
+    sub = Ra[Ra.rid.isin(set(Rc.rid))]; rest = Ra[~Ra.rid.isin(set(Rc.rid))]
+    out["外したレースによる偏り（A・B、全レースで学習）"] = {f"{k}:{m}": {"対象のレース": round(float(sub[f"{k}:{m}"].mean()), 5), "外したレース": round(float(rest[f"{k}:{m}"].mean()), 5), "外したレースの数": int(rest[f"{k}:{m}"].notna().sum())}
+                                                    for k in ("nll_tri", "nll_win") for m in ("A", "B")}
+    out["外したレースによる偏り（B−A の差）"] = {"対象のレース": day_ci(sub.assign(x=0), "nll_tri:B", "nll_tri:A"), "外したレース": day_ci(rest, "nll_tri:B", "nll_tri:A") if len(rest) else None}
+    # 買い目に使う最終の3連複確率（AI と実オッズを混ぜた後。walkforward.py の wf_races.pkl）との比較。同着のレースは wf_races 側で対数損失が無いので外れる
+    try:
+        F = pd.read_pickle("/tmp/research/wf_races.pkl")[["rid", "nll_trio", "nll_trio_mkt"]]
+        J = Rc.merge(F, on="rid", how="inner").dropna(subset=["nll_trio", "nll_trio:E1"])
+        out["最終の3連複確率との比較（負なら最終の確率の方が良い）"] = {"レース数": int(len(J)),
+            "最終の確率の平均": round(float(J.nll_trio.mean()), 5), "walkforward 側の市場（3連複オッズ）": round(float(J.nll_trio_mkt.mean()), 5),
+            **{f"最終−{m}": day_ci(J, "nll_trio", f"nll_trio:{m}") for m in ("E1", "E2", "G_E", "G_B", "B")},
+            "walkforward 側の市場と E1 の差（同じもののはず）": round(float((J.nll_trio_mkt - J["nll_trio:E1"]).abs().max()), 6),
+            "最終の確率が E1 より良い期間": int(sum(J.groupby("fold").apply(lambda x: x.nll_trio.mean() < x["nll_trio:E1"].mean())))}
+    except Exception as e:  # noqa: BLE001
+        out["最終の3連複確率との比較（負なら最終の確率の方が良い）"] = {"できなかった": type(e).__name__}
     out["最適化"] = [f for f in pl.FITS if f["name"].startswith("基準")]
     json.dump(out, open("/tmp/research/market_baselines.json", "w"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: out[k] for k in ("レース数", "外した理由（重なりあり）", "全期間の平均", "全期間の平均（外す前の全レース）", "Bとの差と95%の幅（負ならBより良い）", "B より良かった期間の数", "19項目の上乗せ（負なら19項目を足した方が良い）", "校正")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: out[k] for k in ("レース数", "外した理由（重なりあり）", "全期間の平均", "全期間の平均（外す前の全レース）", "Bとの差と95%の幅（負ならBより良い）", "B より良かった期間の数", "19項目の上乗せ（負なら19項目を足した方が良い）", "校正", "期間ごとの対象の割合", "外したレースによる偏り（B−A の差）", "最終の3連複確率との比較（負なら最終の確率の方が良い）")}, ensure_ascii=False, indent=1))
     bad = [f for f in out["最適化"] if not (f["success"] and f["finite"])]
     print("最適化", len(out["最適化"]), "回、収束しなかったもの", len(bad), f"  {time.time()-t0:.0f}秒")
 
