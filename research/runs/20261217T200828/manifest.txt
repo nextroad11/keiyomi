@@ -1,0 +1,19 @@
+実行ID: 20261217T200828
+コミット: 01457f5617e2acebc97137461f1641385566044f
+ブランチ: research
+作り直す前の races.pkl sha256: 21d5b976584e7c18367a84209e4f1f117aed2a0810d6deebc4733386f1bbeeff
+作り直す前の ex.pkl sha256: 79d2440a10b946a99e4076cd97fc12bb57fb103b79698971317173e718bed007
+元データ（封）manifest sha256: 3a3db294c560c5a1616e65bddf0630c590e2c405aa6f354e0a3283c59c276630
+環境: python 3.13.18 numpy 2.5.3 pandas 3.0.5 scipy 1.18.1 Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39
+レース数 34519 20161203 20261123
+乱数の種: 20261208（walkforward.SEED）
+作り直した races.pkl sha256: 21d5b976584e7c18367a84209e4f1f117aed2a0810d6deebc4733386f1bbeeff
+作り直した ex.pkl sha256: 79d2440a10b946a99e4076cd97fc12bb57fb103b79698971317173e718bed007
+作り直した grades.json sha256: 854b5256969f2e40f92bf955e1d8dc9b632aea04fde7db16bff1b80ad98ecba8
+作り直した pairs.pkl sha256: dc00f7b263ef79f516c6a609828e942c779c4936d2365dab084e334318241e89
+設定: 重みの当てはめの抜き出し KEIYOMI_BW_SAMPLE=0（0＝全部）、格 KEIYOMI_NO_GRADES=0、種 KEIYOMI_SEED=既定
+出力のハッシュ:
+wf_bets.pkl 472cf81dc92c9968718b60176bf46c80aaffb1845efb46d74b59b4ce605b2551
+wf_races.pkl 65a875347136819cf0c48d11ab8ca40c9516facbf7b7a46803666813ef683a0e
+tri_points_bets.pkl efd0a90ec2e6f7d01f82e02a46feddfa19d093e3acff2a58ac5058758d6f1507
+結果: 自動テスト（外部監査の再現テストを含む）合格
