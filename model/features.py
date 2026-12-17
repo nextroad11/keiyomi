@@ -59,7 +59,7 @@ def class_level(cls: str | None, name: str | None) -> float:
 # JRA 公式の一覧から作った表（research/grades.py）を、検証側がここに入れる（{レースID: 格}）。空ならこれまでどおりクラス名だけで判定する。
 # クラスの段階は以前からの設計どおり：G1=6、G2・G3・格付けなしの重賞=5、リステッド・オープン特別=4。格そのものは grade 列に残す。
 GRADES: dict = {}
-GRADE_LEVEL = {"G1": 6, "G2": 5, "G3": 5, "G-": 5, "L": 4, "OP": 4}
+GRADE_LEVEL = {"G1": 6, "Jpn1": 6, "G2": 5, "G3": 5, "Jpn2": 5, "Jpn3": 5, "G-": 5, "L": 4, "OP": 4, "2歳OP不明": 4}   # 障害は特徴量の対象外
 
 
 def runners_frame(races: list[dict]) -> pd.DataFrame:
