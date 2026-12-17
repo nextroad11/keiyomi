@@ -1,0 +1,504 @@
+diff --git a/model/predict.py b/model/predict.py
+index 9f3af88d..5f4b8a31 100644
+--- a/model/predict.py
++++ b/model/predict.py
+@@ -77,6 +77,14 @@ def _b16(a) -> str:
+     return base64.b64encode(np.asarray(a, dtype=np.float16).tobytes()).decode()
+ 
+ 
++LEGACY_EX = ("30", "10", "5", "3", "1")   # 3連系・2連系オッズの、これまでの時点。予想はこの時点だけを使う（追加の15分前などは保存するだけ）
++
++
++def legacy_ex(snaps: dict) -> dict:
++    """発走前データの保存（config/collect.json）で増えた時点を外す。設定なしでは何も変わらない（独立監査 第5回 条件A）"""
++    return {k: v for k, v in (snaps or {}).items() if k in LEGACY_EX}
++
++
+ def latest(snaps: dict):
+     best = None
+     for m, v in (snaps or {}).items():
+@@ -131,7 +139,7 @@ def predict_race(rid, r, rows, ex_snaps, model):
+            "surface": card.get("surface"), "distance": card.get("distance"), "going": card.get("going"), "cls": card.get("cls"),
+            "n": len(card.get("runners", [])), "odds_at": tf["at"] if tf else None, "odds_mins": tf["mins"] if tf else None, "horses": []}
+     names = {x["no"]: x for x in card.get("runners", []) if x.get("no") is not None}
+-    out["_snap"] = {"tf": tf, "ex": latest(ex_snaps), "feats": [], "probs": None}   # 予測時点の記録用（保存前に取り外す）
++    out["_snap"] = {"tf": tf, "ex": latest(legacy_ex(ex_snaps)), "feats": [], "probs": None}   # 予測時点の記録用（保存前に取り外す）
+     gg = g[g["odds"].notna() & (g["odds"] > 1)]
+     if len(gg) < 3:
+         out["horses"] = [{"no": int(no), "name": x.get("name"), "jockey": x.get("jockey"), "odds": None} for no, x in sorted(names.items())]
+@@ -179,7 +187,7 @@ def predict_race(rid, r, rows, ex_snaps, model):
+     out["ver"] = _version(r, model)
+     out["fav"] = fav
+     out["favout"] = round(float(1 - top3[nos.index(fav)]), 4)
+-    ex = latest(ex_snaps)
++    ex = latest(legacy_ex(ex_snaps))
+     if ex and sorted(ex["nos"]) == sorted(ex["nos"]):
+         enos = sorted(ex["nos"])
+         tri = odds_codec.unpack(enos, ex["tri"], True); trio = odds_codec.unpack(enos, ex["trio"], False)
+diff --git a/ops/PRERACE.md b/ops/PRERACE.md
+index fd10722d..f4598510 100644
+--- a/ops/PRERACE.md
++++ b/ops/PRERACE.md
+@@ -1,6 +1,6 @@
+ # 発走前データの保存（第2回指示書 第4条）— 本番反映の候補（未反映・要承認）
+ 
+-2026-12-17 作成。同日の独立監査 第1回（条件つきで可）・第2回（不可：追加の時点の段に、保存が落ちる不具合）・第3回・第4回（どちらも条件つきで可）の指摘を受けて改訂。作業ブランチ `prerace`（main 795a4c94 から分岐。main には入れていない）。
++2026-12-17 作成。同日の独立監査 第1回（条件つきで可）・第2回（不可：追加の時点の段に、保存が落ちる不具合）・第3回・第4回・第5回（どれも条件つきで可）の指摘を受けて改訂。作業ブランチ `prerace`（main 795a4c94 から分岐。main には入れていない）。
+ 独立監査の原文：research ブランチ research/results/20261217_prerace_audit1.md・_audit2.md・_audit3.md
+ 
+ ## 何が変わるか
+@@ -16,6 +16,8 @@
+ | 改変の検知 | 予測時点の記録（5分前）の連鎖だけ | 取得したページのハッシュ・大きさ・時刻をつないだ台帳（enc/ledger/。1回の実行ぶんを1ファイルに追記。番号は最後の番号＋1）。最初の行は予定レースの一覧 |
+ | 外への控え | なし | data の保存が成功するたびに、公開の実行ログに予定レースの一覧（ANCHOR-SCHEDULE）と、台帳・予測時点の記録の行数と先頭ハッシュ（ANCHOR・ANCHOR-SNAP）。全レース終了時に1回、台帳の行数と先頭ハッシュをスマホへ通知 |
+ | 特徴量・予測確率・版 | 5分前に買い目を固定した時点で保存（snapshot） | 同じ |
++| 予想に使う3連系オッズ | これまでの時点のうち最も新しいもの | 同じ。**追加の15分前は予想に使わない**（model/predict.py の legacy_ex。第5回の監査の条件A。設定なしでは何も変わらない） |
++| 発走予定時刻より後に受け取ったページ | 回の始めに発走前なら「1分前」などとして保存（これまでどおり。印なし） | 中身・名前はこれまでどおり保存し、各時点に after_post（発走予定時刻より後に受け取ったか）の印を付ける。研究で使うときは印つきを外す |
+ 
+ ## 時刻の意味（どれも実行機の時計。JRA 側の時刻や第三者の時刻証明ではない）
+ | 項目 | 何の時刻か |
+@@ -75,8 +77,9 @@
+ - これまでの時点の名前の付け方は変えていない（遅れて取れた分は、これまでどおり、これまでの時点の中で期限の来たいちばん遅い名前で保存。mins には実際の分）。
+ 
+ ## 確かめ方
+-- テスト：`python scripts/test_prerace.py`（14項目。偽のページと仮想の時計。JRA にはアクセスしない。20分ほどかかる。どのワークフローも自動では実行しない）、`python scripts/test_snapshot.py`
++- テスト：`python scripts/test_prerace_extra.py`（10項目。壊し方そのものを直接見る：発走後のページの印、取れなかった時点を埋めない、追加の時点の時刻、遅いページ、リンクなし、一時ファイル、ためる・ためない、台帳の時刻、確認の道具）、`python scripts/test_prerace.py`（14項目。偽のページと仮想の時計。JRA にはアクセスしない。20分ほどかかる。どのワークフローも自動では実行しない）、`python scripts/test_snapshot.py`
+ - 開催日の後：GitHub Actions「発走前データの保存の確認（手動）」に開催日を入れて実行。件数・取れた時点・失敗の内訳・読めた項目・照合の結果だけがログに出る。終了は 問題なし／食い違い／判定できない の3通り。
++- 確認の道具が照合するもの：予定レースと live・結果・確定3連系・確定枠連〜馬単の件数（予定に無い結果も）、保存された単複・3連複・3連単の値と、その時刻に取った元のページを読み直した値（別の時点の値を写した・値を書き換えた場合に分かる）、発走後の印と元のページの受け取り時刻、発走後に受け取ったページで保存された時点の数。
+ 
+ ## 反映の手順（承認後）
+ 1. バックアップ：`git branch backup-2026-12-17b origin/main` を push。
+@@ -89,6 +92,10 @@
+ - 全部戻す：反映したコミットを `git revert`。実行中の取得は、そのときのコードが `--raw` を知っているかを毎分確かめてから渡すので、開催中に戻しても止まらない作りにしてある（GitHub 上では未確認。念のため、開催中は上の「すぐ切る」を使い、revert は取得が動いていない時間に行う）。
+ - 既に書かれた記録（enc/fetchlog/・enc/ledger/・raw-* ブランチ）は消さない。
+ 
++## 発注者が決めること（第5回の監査の条件B。未解決）
++- 予想と保存（post）に時間がかかり（通信1回5秒で約20秒以上、3秒で約30秒以上）、通信も遅い日は、設定ありだけ分が飛び、これまでの時点が1分遅れることがある。実際の予想・保存の時間は 12/19 以降のログで初めて分かる。
++- 取り消された実行（cancelled）のログが消された場合、その分の控えの欠けを判定できない（注意を1行出すだけ。注意はふつうの日にも出る）。
++
+ ## GitHub 上で未確認のこと
+ 実際の JRA のページ（見出しの有無・取消の表示・ページの大きさ・応答時間）、GitHub Actions 上での実行（ワークフローの変更・`gh run list --created`・ログの形と保存期間・ブランチの作成）。どれも 12/19 の初回で確認する。
+ 
+diff --git a/scraper/daily.py b/scraper/daily.py
+index f69125fc..1a4986f3 100644
+--- a/scraper/daily.py
++++ b/scraper/daily.py
+@@ -192,6 +192,8 @@ def _run(ctx):
+             if due_tf:
+                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
+                 if CFG.get("prerace"):
++                    # 発走予定時刻を過ぎてから受け取ったページか（これまでの動きでは、回の始めに発走前なら「1分前」などとして保存される。中身は変えず、印だけ付ける）
++                    r["tf"][str(min(due_tf))]["after_post"] = now_jst() >= post
+                     try:   # その時点でページから読めた発走時刻・天候・馬場状態と、取消・除外の表示（読めなければ入れない）
+                         r["tf"][str(min(due_tf))].update(jra.parse_odds_tf_extra(html))
+                     except Exception as e:  # noqa: BLE001
+@@ -216,7 +218,8 @@ def _run(ctx):
+                     "at": stamp, "mins": round(mins, 1), "nos": nos,
+                     "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs}
+                 if CFG.get("prerace"):   # at・mins は単複のページを取った時点の値。3連系・2連系のページを実際に取った時刻をここに残す
+-                    ex_live["races"][rid][str(lab)]["fetched"] = _span(cl, i0)
++                    ex_live["races"][rid][str(lab)]["fetched"] = sp = _span(cl, i0)
++                    ex_live["races"][rid][str(lab)]["after_post"] = bool(sp["last"]) and dt.datetime.fromisoformat(sp["last"]) >= post   # 最後のページを発走予定時刻より後に取った
+                 r["ex"] += due_ex
+                 if len(due_ex) > 1:
+                     _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due_ex) - {lab}), mins=round(mins, 1))
+@@ -315,7 +318,7 @@ def _run(ctx):
+                 ex_live = O.read(f"live/{date}.json", {"races": {}})
+             ex_live["races"].setdefault(rid, {})[str(min(due))] = {
+                 "at": n2.isoformat(timespec="seconds"), "mins": round(mins2, 1), "nos": nos,
+-                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0)}
++                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0), "after_post": False}
+             r["ex"] += due
+             if len(due) > 1:
+                 _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))
+diff --git a/scraper/prerace.py b/scraper/prerace.py
+index 9a437398..35a18687 100644
+--- a/scraper/prerace.py
++++ b/scraper/prerace.py
+@@ -98,7 +98,7 @@ def read_raw(R, rel: str):
+ 
+ def _chunks(S, sub: str, date: str) -> list:
+     d = S.data / "enc" / sub / date
+-    return sorted(p for p in d.glob("*.json") if re.fullmatch(r"\d{5}", p.stem)) if d.exists() else []   # 連番（数字5桁）のファイルだけ
++    return sorted(p for p in d.glob("*.json") if re.fullmatch(r"[0-9]{5}", p.stem)) if d.exists() else []   # 連番（半角数字5桁）のファイルだけ。\\d だと全角数字も合うので使わない
+ 
+ 
+ def _next_no(files) -> int:
+diff --git a/scripts/check_prerace.py b/scripts/check_prerace.py
+index 8d5dc10e..656b4a59 100644
+--- a/scripts/check_prerace.py
++++ b/scripts/check_prerace.py
+@@ -5,7 +5,7 @@
+ import os, sys, pathlib, collections
+ ROOT = pathlib.Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
+-import prerace, snapshot  # noqa: E402
++import prerace, snapshot, jra, odds_codec, json, datetime as dt  # noqa: E402
+ from store import Store  # noqa: E402
+ 
+ 
+@@ -65,7 +65,9 @@ def main(argv, root=ROOT, out=print) -> int:
+     if ch and ch.get("entries") and not anch["snap"]:
+         cant.append("予測時点の記録の控え（ANCHOR-SNAP の行）が無い：末尾の削除・計算し直しは判定できない")
+     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
+-    allbad = bad + bad2
++    bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
++    for m in info3: out("  " + m)
++    allbad = bad + bad2 + bad3
+     for m in allbad[:30]: out("  食い違い: " + m)
+     for m in cant: out("  判定できない: " + m)
+     if allbad:
+@@ -75,5 +77,70 @@ def main(argv, root=ROOT, out=print) -> int:
+     out("結果: 照合できた範囲で問題なし"); return 0
+ 
+ 
++def _norm(x):
++    return json.loads(json.dumps(x, ensure_ascii=False, sort_keys=True))
++
++
++def coverage_check(D, O, R, date, live, exl, ent, cant):
++    """予定レースと保存件数の照合、読み取り結果と元データの照合、発走後に受け取ったページの数（第3回指示書 第2項の7・2・3）。
++    戻り値：(食い違い, 表示する行)。元データが無いときは照合できない項目を cant に足す"""
++    bad, info = [], []
++    sched = [rid for rid, _ in (ent[0]["races"] if ent and ent[0].get("type") == "schedule" else [])]
++    if not sched:
++        return bad, info
++    races = live.get("races", {})
++    res = D.read(f"results/{date}.json", {"races": {}})["races"]; exd = O.read(f"exotic/{date}.json", {"races": {}})["races"] if O else {}
++    prd = O.read(f"pairs/{date}.json", {"races": {}})["races"] if O else {}
++    miss_live = [r for r in sched if r not in races]
++    done = [r for r in sched if (races.get(r) or {}).get("result")]
++    no_res = [r for r in done if r not in res]; no_ex = [r for r in done if not (exd.get(r) or {}).get("n_trio")]; no_pr = [r for r in done if r not in prd]
++    not_done = [r for r in sched if r in races and not races[r].get("result")]
++    if miss_live: bad.append(f"予定のレースが live に無い：{miss_live[:5]}（{len(miss_live)}レース）")
++    if no_res: bad.append(f"結果を取ったことになっているのに、結果のファイルに無い：{no_res[:5]}")
++    if no_ex: bad.append(f"結果を取ったことになっているのに、確定の3連系オッズが無い・空：{no_ex[:5]}")
++    if no_pr: bad.append(f"結果を取ったことになっているのに、確定の枠連〜馬単オッズが無い：{no_pr[:5]}")
++    extra = [r for r in res if r not in sched]
++    if extra: bad.append(f"予定に無いレースの結果がある：{extra[:5]}")
++    info.append(f"予定 {len(sched)}レース：結果あり {len(done)}、結果がまだ {len(not_done)}")
++    if not_done: cant.append(f"結果を取っていないレースが {len(not_done)} ある（取得の途中なら当然。終わった日なら取り損ね）")
++    # 発走後に受け取ったページの数（中身はこれまでどおり保存されている。研究で使うときは外す）
++    ap_tf = sum(1 for r in races.values() for v in (r.get("tf") or {}).values() if v and v.get("after_post"))
++    ap_ex = sum(1 for v in (exl or {}).get("races", {}).values() for x in v.values() if x and x.get("after_post"))
++    info.append(f"発走予定時刻より後に受け取ったページで保存された時点（印つき）：単複 {ap_tf}、3連系 {ap_ex}")
++    # 読み取り結果と元データの照合：保存された各時点の値を、その時刻に取った元のページから読み直して比べる
++    if R is None:
++        cant.append("元データが無いので、保存された値と元のページの照合はできない")
++        return bad, info
++    pages = [e for e in ent if e.get("type") == "page" and e.get("file")]
++    by = {}
++    for e in pages: by.setdefault((e.get("rid"), e["kind"]), []).append(e)
++    t = lambda s: dt.datetime.fromisoformat(s)
++    n_ok = n_ng = n_none = 0
++    for rid, r in races.items():
++        post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
++        for m, v in (r.get("tf") or {}).items():
++            if not v: continue
++            cand = [e for e in by.get((rid, "pw151ou"), []) if e.get("done") and t(e["done"]) <= t(v["at"]) + dt.timedelta(seconds=1)]
++            if not cand: n_none += 1; bad.append(f"{rid} 単複 {m}分前：元のページが台帳に無い"); continue
++            e = max(cand, key=lambda x: x["done"]); raw = prerace.read_raw(R, e["file"])
++            got = _norm({str(k): x for k, x in jra.parse_odds_tf(raw.decode("cp932", errors="replace")).items()})
++            if got != _norm(v.get("odds")): n_ng += 1; bad.append(f"{rid} 単複 {m}分前：保存された値が元のページと合わない")
++            else: n_ok += 1
++            if post and "after_post" in v and bool(v["after_post"]) != (t(e["done"]) >= post):
++                bad.append(f"{rid} 単複 {m}分前：発走後の印が元のページの時刻と合わない")
++    for rid, v in (exl or {}).get("races", {}).items():
++        for m, x in v.items():
++            f = (x or {}).get("fetched")
++            if not f or not f.get("first"): continue
++            for kind, key, ordered, parse in (("pw157ou", "trio", False, jra.parse_odds_trio), ("pw158ou", "tri", True, jra.parse_odds_trifecta)):
++                cand = [e for e in by.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]
++                if len(cand) != 1: n_none += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：元のページが台帳に {len(cand)} 個"); continue
++                raw = prerace.read_raw(R, cand[0]["file"]); got = odds_codec.pack(x["nos"], parse(raw.decode("cp932", errors="replace")), ordered)
++                if got != x[key]: n_ng += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：保存された値が元のページと合わない")
++                else: n_ok += 1
++    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}")
++    return bad, info
++
++
+ if __name__ == "__main__":
+     sys.exit(main(sys.argv))
+diff --git a/scripts/prerace_harness.py b/scripts/prerace_harness.py
+index 4adcb4c1..68a673a5 100644
+--- a/scripts/prerace_harness.py
++++ b/scripts/prerace_harness.py
+@@ -116,7 +116,10 @@ def load(src):
+     class FakeSession:
+         def __init__(self): self.headers = {}
+         def post(self, url, data=None, timeout=None):
+-            c = data["cname"]; site.requests.append((clock.t, c)); clock.t += site.latency
++            c = data["cname"]; site.requests.append((clock.t, c)); lat = site.latency(c, clock.t) if callable(site.latency) else site.latency   # latency は秒数、または (cname, 時刻) から秒数を返す関数
++            if timeout is not None and lat > timeout:   # 待ち時間を超える応答は、待ち時間で打ち切られて例外（本物の requests と同じ）
++                clock.t += timeout; raise jra.requests.Timeout("試験用の時間切れ")
++            clock.t += lat
+             if site.raise_on and c[:7] == site.raise_on: raise ValueError("監査用：想定外の例外")
+             if site.boom > 0:
+                 site.boom -= 1; raise jra.requests.ConnectionError("試験用の通信障害")
+@@ -186,11 +189,11 @@ def legacy_view(H, tmp, new_marks=(15,)):
+     lv = H.Store(tmp / "data").read(f"live/{DATE}.json", None); ex = H.Store(tmp / "odds").read(f"live/{DATE}.json", {"races": {}})
+     for r in (lv or {"races": {}})["races"].values():
+         for v in r["tf"].values():
+-            if v: v.pop("hdr", None); v.pop("status", None)
++            if v: v.pop("hdr", None); v.pop("status", None); v.pop("after_post", None)
+         r["ex"] = [m for m in r["ex"] if m not in new_marks]
+     for v in ex["races"].values():
+         for m in new_marks: v.pop(str(m), None)
+-        for m in v.values(): m.pop("fetched", None)
++        for m in v.values(): m.pop("fetched", None); m.pop("after_post", None)
+     d = dump(tmp / "data"); o = dump(tmp / "odds")
+     rest = {k: v for k, v in list(d.items()) + [("odds/" + k, v) for k, v in o.items()] if "live/" not in k and "ledger" not in k and "fetchlog" not in k}
+     return lv, ex, rest
+diff --git a/scripts/test_prerace.py b/scripts/test_prerace.py
+index b184bc00..2be387f4 100644
+--- a/scripts/test_prerace.py
++++ b/scripts/test_prerace.py
+@@ -170,7 +170,8 @@ def check(root, logtext, raw=True):
+     return CK.main(["x", DATE, str(lf)] + ([str(root / "raw")] if raw else []), root=root, out=lines.append), "\n".join(lines)
+ rc_ok, txt_ok = check(tmp, log + anc); assert rc_ok == 0 and "照合できた範囲で問題なし" in txt_ok, txt_ok
+ rc, txt = check(t2c, log + anc); assert rc == 1 and "計算し直した" in txt
+-rc, txt = check(t2c, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")
++rc, txt = check(t2c, ""); assert rc == 1 and "元のページと合わない" in txt, txt[-300:]   # 控えが無くても、保存された値と書き換えた元データの照合で分かる（2026-12-18 から）
++rc, txt = check(tmp, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")   # 改変なし・控えなし
+ rc, txt = check(tmp, log + anc, raw=False); assert rc == 2 and "元データのフォルダが無い" in txt
+ rc, txt = check(tmp, log); assert rc == 2          # 控えが1つも無い
+ part = "\n".join(anc.splitlines()[:6]); rc, txt = check(tmp, part); assert rc == 2 and "控えより後ろの行は判定できない" in txt      # 後半の実行のログが集まらなかった
+diff --git a/scripts/test_prerace_extra.py b/scripts/test_prerace_extra.py
+new file mode 100644
+index 00000000..f4b9a3ad
+--- /dev/null
++++ b/scripts/test_prerace_extra.py
+@@ -0,0 +1,234 @@
++"""発走前データの保存の追加テスト（独立監査 第5回の指摘：開発者のテストは、わざと壊した版25個のうち20個を見逃した）。
++test_prerace.py が「同じ版の設定あり と 設定なし」を比べるのに対し、こちらは壊し方そのものを直接見る（両方に効く壊し方も落とす）。
++JRA にはアクセスしない。偽のサイトと仮想の時計（scripts/prerace_harness.py）。中身は架空で、実データとして扱わない。合言葉も試験用。
++使い方：python3 scripts/test_prerace_extra.py
++ 15 予想は追加の時点（15分前）を使わない（条件A）
++ 16 発走予定時刻より後に受け取ったページには印が付く。印なしで発走後のページが保存されない。mins が0以下の時点は無い
++ 17 取れなかった時点を、後で取った値（確定オッズなど）で埋めない
++ 18 追加の時点の at・mins は、実際にページを取った時刻のもの
++ 19 追加の時点のページが遅い（待ち時間切れ）・失敗しても、これまでの時点（3連系を含む）は保存され、1回が60秒を超えない（M3・M9 相当）
++ 20 3連複・3連単へのリンクが無いレースは保存せず、同じ回のほかのレースは取る
++ 21 書き込みの途中で失敗しても、一時ファイルも壊れたファイルも残らない。連番は数字5桁のファイルだけ
++ 22 取得の記録・元データをためるのは設定ありの daily だけ（jra.Client の既定は何もためない）
++ 23 台帳のハッシュには時刻が入る（時刻だけの書き換えも検知）。追加の時点の打ち切りの秒数
++ 24 確認の道具：予定レースと保存件数の照合、保存された値と元のページの照合（15分前の値を10分前に写す・結果を1レース消す・確定オッズを消す）、最初の行が予定でない台帳
++"""
++import os, sys, json, shutil, tempfile, pathlib, io, contextlib, datetime as dt
++os.environ["APP_PASS"] = "test-only-not-real"; os.environ["KEIYOMI_DEV"] = "0"
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT / "scripts"))
++import prerace_harness as harness  # noqa: E402
++
++DATE = harness.DATE; JST = harness.JST; ok = []
++FULL = {"prerace": True, "raw": True, "notify_anchor": False, "ex_marks": [30, 15, 10, 5, 3, 1]}
++
++
++def src_with(cfg):
++    t = pathlib.Path(tempfile.mkdtemp(prefix="prerace_src_"))
++    for d in ("scraper", "model", "config", "keys", "scripts"):
++        if (ROOT / d).is_dir(): shutil.copytree(ROOT / d, t / d, ignore=shutil.ignore_patterns("__pycache__", "experiments", "nar"))
++    f = t / "config" / "collect.json"
++    if cfg is None: f.unlink(missing_ok=True)
++    else: f.write_text(json.dumps(cfg))
++    return t
++
++
++def load(cfg):
++    H = harness.load(src_with(cfg))
++    import notify
++    notify.send = lambda *a, **k: True
++    return H
++
++
++def day(H, steps, tmp=None):
++    tmp = tmp or H.newtmp(); logs = []; ends = []
++    for hms, kw in steps:
++        for k, v in kw.items(): setattr(H.site, k, v)
++        o, e = H.run(hms, tmp); logs.append(o); ends.append(e)
++        H.site.fail, H.site.boom, H.site.raise_on = set(), 0, None
++    return tmp, logs, ends
++
++
++def T(hm): return dt.datetime.strptime(DATE + hm, "%Y%m%d%H:%M").replace(tzinfo=JST)
++
++
++# ---------- 15
++sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
++import predict  # noqa: E402
++s = {"30": {"mins": 30.0, "at": "a30"}, "15": {"mins": 14.8, "at": "a15"}, "10": None}
++assert predict.latest(predict.legacy_ex(s))["at"] == "a30" and predict.legacy_ex({"30": 1, "10": 2, "5": 3, "3": 4, "1": 5}) == {"30": 1, "10": 2, "5": 3, "3": 4, "1": 5}
++src = (ROOT / "model" / "predict.py").read_text()
++assert src.count("latest(legacy_ex(ex_snaps))") == 2 and "latest(ex_snaps)" not in src
++ok.append("15 予想は3連系の追加の時点（15分前）を使わない。これまでの時点だけなら何も変わらない")
++
++# ---------- 16・17：発走10:00 のレース。通信3秒で、10:00 をまたいで取る回がある。09:59 は単複が取れない。10:12 に結果
++H = load(FULL); H.site.races = {("06", 1): "10:00", ("06", 2): "10:14", ("05", 1): "10:00", ("07", 1): "10:00"}; H.site.latency = 3.0
++_p16 = H.site.page
++def _p16f(c):   # 06場1R の単複のページだけ、09:59:00〜10:00:30 は取れない（短い応答）。ほかのレースは通信3秒で発走をまたいで取る
++    if c[:7] == "pw151ou" and H.site.key("06", 1) in c and T("09:59").timestamp() <= H.clock.t < T("10:00").timestamp() + 30: return "x"
++    return _p16(c)
++H.site.page = _p16f
++tmp, logs, ends = day(H, [("09:00:00", {}), ("09:30:00", {}), ("09:55:00", {}), ("09:57:00", {}), ("09:59:20", {}), ("09:59:40", {}), ("10:00:10", {}), ("10:00:40", {}), ("10:12:00", {"results": True}), ("10:13:00", {})])   # 10:00:10・10:00:40 は発走直後の回
++D, O, R = H.Store(tmp / "data"), H.Store(tmp / "odds"), H.Store(tmp / "raw")
++lv = D.read(f"live/{DATE}.json"); exl = O.read(f"live/{DATE}.json"); after = 0
++for rid, r in lv["races"].items():
++    post = T(r["post"])
++    for m, v in r["tf"].items():
++        if not v: continue
++        assert v["mins"] > 0, (rid, m, v["mins"])
++        a = dt.datetime.fromisoformat(v["at"])
++        assert v.get("after_post") == (a >= post), (rid, m, v["at"], v.get("after_post"))
++        after += bool(v["after_post"])
++    for m, x in exl["races"].get(rid, {}).items():
++        last = dt.datetime.fromisoformat(x["fetched"]["last"])
++        assert x["mins"] > 0 and x.get("after_post") == (last >= post), (rid, m, x["fetched"], x.get("after_post"))
++assert after > 0, "発走をまたいで取る場面を通っていない"
++ok.append(f"16 発走予定時刻より後に受け取ったページは全部印つき（この場面で {after}時点）。印と受け取った時刻が全部合う。mins が0以下の時点は無い")
++r1 = lv["races"][f"{DATE}-06-01"]
++assert r1["result"] and all(r1["tf"].get(m) is None for m in [m for m, v in r1["tf"].items() if v is None]) and any(v is None for v in r1["tf"].values())
++res = D.read(f"results/{DATE}.json")["races"][f"{DATE}-06-01"]
++for m, v in r1["tf"].items():
++    if v: assert v["odds"] != {str(k): x for k, x in (res.get("odds_final") or {}).items()} or v["at"] < res.get("date", "z"), m
++ok.append("17 取れなかった時点は、結果・確定オッズを取った後も空のまま")
++
++# ---------- 18：追加の時点の時刻
++H = load(FULL); H.site.races = {("06", 2): "10:14", ("05", 1): "10:30"}; H.site.latency = 1.0
++tmp, _, _ = day(H, [("09:00:00", {}), ("09:44:00", {}), ("09:59:10", {})])
++e2 = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"].get(f"{DATE}-06-02", {}).get("15")
++assert e2, "15分前が取れていない"
++a = dt.datetime.fromisoformat(e2["at"]); first = dt.datetime.fromisoformat(e2["fetched"]["first"])
++assert abs((T("10:14") - a).total_seconds() / 60 - e2["mins"]) < 0.06 and 0 <= (first - a).total_seconds() < 5, (e2["at"], e2["mins"], e2["fetched"])
++ok.append(f"18 追加の時点の at は取り始めの時刻（{e2['at'][11:19]}、最初のページ {e2['fetched']['first'][11:19]}）、mins はその時刻から発走までの分（{e2['mins']}）")
++
++# ---------- 19：A（05-1 10:10）の10分前と、B（06-1 10:15）の15分前が 10:00 の同じ回。B の3連単だけ遅い
++def slow(sec):
++    def f(c, t): return sec if (c[:7] == "pw158ou" and c[9:11] == "06" and T("09:59").timestamp() <= t < T("10:04").timestamp()) else 0.3
++    return f
++def boom(Hx):   # B の3連単のページで、想定外の例外（通信の例外ではない）
++    p0 = Hx.site.page
++    def page(c):
++        if c[:7] == "pw158ou" and c[9:11] == "06" and T("09:59").timestamp() <= Hx.clock.t < T("10:04").timestamp(): raise ValueError("試験用の想定外の例外")
++        return p0(c)
++    Hx.site.page = page
++for sec in (9.0, 40.0, "例外"):
++    out = {}
++    for name, cfg in (("なし", None), ("あり", FULL)):
++        Hx = load(cfg); Hx.site.races = {("05", 1): "10:10", ("06", 1): "10:15"}; tx = Hx.newtmp()
++        if sec == "例外": Hx.site.latency = 0.3; boom(Hx)
++        else: Hx.site.latency = slow(sec)
++        recs = harness.simulate(Hx, "09:20:00", "10:30:00", tx)
++        out[name] = (harness.legacy_view(Hx, tx), recs, Hx, tx)
++    (va, ra, _, _), (vb, rb, Hb, tb) = out["なし"], out["あり"]
++    assert [r["start"] for r in ra] == [r["start"] for r in rb] and [r["end"] for r in ra] == [r["end"] for r in rb], (sec, "実行の時刻・終わり方が変わった")
++    assert va == vb, (sec, "これまでの保存内容が変わった")
++    assert max(r["dur"] for r in rb) <= 60, (sec, max(r["dur"] for r in rb))
++    exA = Hb.Store(tb / "odds").read(f"live/{DATE}.json")["races"][f"{DATE}-05-01"]; assert "10" in exA, sorted(exA)
++    fl = Hb.prerace.read_fetchlog(Hb.Store(tb / "data"), DATE)
++    if sec == "例外": assert any(n.get("what") == "追加の時点（想定外）" for n in fl["notes"]), "想定外の例外の道を通っていない"
++    else: assert any(e["err"] == "Timeout" for e in fl["events"]), (sec, "遅いページで時間切れになる道を通っていない")
++ok.append("19 追加の時点のページが遅い（9秒・40秒）・想定外の例外の場面で、これまでの保存内容・実行の時刻・終わり方は設定なしと同じ。別のレースの10分前の3連系は保存され、1回は60秒以内")
++
++# ---------- 20：リンクの無いレース
++import re as _re
++H = load(FULL); H.site.races = {("05", 1): "10:00", ("06", 1): "10:00", ("07", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {})])
++p0 = H.site.page
++def nolink(c):
++    h = p0(c)
++    return _re.sub(r"pw15[3-8]ou\S+", "", h) if c[:7] == "pw151ou" and H.site.key("05", 1) in c else h
++H.site.page = nolink; _, l2, e2_ = day(H, [("09:45:00", {}), ("09:46:00", {})], tmp); H.site.page = p0
++exn = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"]
++assert "15" not in exn.get(f"{DATE}-05-01", {}) and "15" in exn[f"{DATE}-06-01"] and "15" in exn[f"{DATE}-07-01"] and e2_ == ["ok", "ok"], ({k: sorted(v) for k, v in exn.items()}, e2_)
++fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
++assert any(n.get("err") == "リンクなし" and n.get("rid") == f"{DATE}-05-01" for n in fl["notes"])
++ok.append("20 リンクの無いレースの15分前は保存せず「リンクなし」と記録。同じ回のほかの2レースは取れる")
++
++# ---------- 21：書き込みの途中の失敗、連番
++H = load(FULL); P = H.prerace; d = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); (d / "raw").mkdir(); S, Rw = H.Store(d / "data"), H.Store(d / "raw")
++orig = pathlib.Path.write_text
++def half(self, text, *a, **k):
++    orig(self, text[: len(text) // 2], *a, **k); raise OSError("試験：途中で書けない")
++pathlib.Path.write_text = half
++for fn, args in ((P._write, (S, f"ledger/{DATE}/00000.json", [{"x": 1}])), (P.write_raw, (Rw, f"raw/{DATE}/abc_pw151ou.json", b"x" * 5000))):
++    try: fn(*args); raise AssertionError("例外が出ない")
++    except OSError: pass
++pathlib.Path.write_text = orig
++o_rep = P.os.replace; P.os.replace = lambda a, b: (_ for _ in ()).throw(OSError("試験：付け替えできない"))
++try: P._write(S, f"ledger/{DATE}/00001.json", [{"x": 1}]); raise AssertionError("例外が出ない")
++except OSError: pass
++P.os.replace = o_rep
++assert not [p for p in d.rglob("*") if p.is_file()], [str(p) for p in d.rglob("*") if p.is_file()]
++dd = d / "data" / "enc" / "ledger" / DATE; dd.mkdir(parents=True, exist_ok=True)
++for n in ("00000", "００００１", "100000", "0001", "00002.json"): (dd / f"{n}.json").write_text("{}")
++assert [p.name for p in P._chunks(S, "ledger", DATE)] == ["00000.json"] and P._next_no(P._chunks(S, "ledger", DATE)) == 1
++ok.append("21 書き込みの途中・名前の付け替えで失敗しても、一時ファイルも壊れたファイルも残らない。連番は数字5桁のファイルだけ")
++
++# ---------- 22：ためる・ためない
++H0 = load(None); c = H0.jra.Client(); assert c.record is False
++c.get("/x", "pw01dli00/F3"); assert c.events == [] and c.pages == []
++made = []
++
++
++def spy(Hx, tag):
++    base = Hx.jra.Client
++    class Spy(base):
++        def __init__(self, *a, **k):
++            super().__init__(*a, **k); made.append((tag, self))
++    Hx.daily.jra.Client = Spy
++for tag, cfg in (("なし", None), ("あり", FULL)):
++    Hx = load(cfg); spy(Hx, tag); Hx.site.races = {("06", 1): "10:00"}; day(Hx, [("09:00:00", {}), ("09:31:00", {})])
++Hp = load(FULL); spy(Hp, "前日"); Hp.run("20:00:00", Hp.newtmp(), ["--preview"])
++rec = {t: [x.record for tt, x in made if tt == t] for t in ("なし", "あり", "前日")}
++assert rec == {"なし": [False, False], "あり": [True, True], "前日": [False]}, rec
++assert all(not x.events and not x.pages for t, x in made if t != "あり")
++dsrc = (ROOT / "scraper" / "daily.py").read_text()
++assert 'if CFG.get("prerace"):   # 設定なしでは何も持たない' in dsrc and "tf_pages[rid] = html" in dsrc.split('if CFG.get("prerace"):   # 設定なしでは何も持たない')[1][:80]
++ok.append("22 jra.Client の既定は何もためない。設定なしと前日の取得（--preview）の daily は record=False、設定ありの開催日だけ record=True")
++
++# ---------- 23：台帳のハッシュと時刻、打ち切りの秒数
++H = load(FULL); H.site.races = {("06", 1): "10:05"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:36:00", {})])
++D2 = H.Store(tmp / "data"); f = H.prerace._chunks(D2, "ledger", DATE)[1]; cc = D2.read(f"ledger/{DATE}/{f.name}"); cc[0]["t"] = cc[0]["t"].replace(":", ";", 1)
++H.prerace._write(D2, f"ledger/{DATE}/{f.name}", cc); assert any("連鎖が切れている" in b for b in H.prerace.verify(D2, None, DATE, check_raw=False))
++assert (H.daily.EXTRA_START, H.daily.EXTRA_PAGE, H.daily.EXTRA_TIMEOUT) == (20, 35, 8)
++ok.append("23 台帳の時刻だけの書き換えも連鎖の切れとして検知。追加の時点の打ち切りは 20秒・35秒・待ち時間8秒")
++
++# ---------- 24：確認の道具
++import importlib.util
++spec = importlib.util.spec_from_file_location("check_prerace", ROOT / "scripts" / "check_prerace.py"); CK = importlib.util.module_from_spec(spec); spec.loader.exec_module(CK)
++H = load(FULL); H.site.races = {("06", 1): "10:05", ("06", 2): "10:20"}; tmp = H.newtmp(); anc = ""
++_p0 = H.site.page
++def _vary(c):   # オッズの値が時刻で変わるようにする（変わらないと、別の時点の値を写しても見分けられない）
++    h = _p0(c)
++    return h.replace("45.6", f"{45.6 + int(H.clock.t // 60) % 50 / 10:.1f}") if c[:7] == "pw157ou" else h
++H.site.page = _vary
++for hms, kw in [("09:00:00", {}), ("09:36:00", {}), ("09:51:00", {}), ("09:56:00", {}), ("10:01:00", {}), ("10:04:00", {}), ("10:06:00", {}), ("10:11:00", {}), ("10:16:00", {}), ("10:18:00", {}), ("10:19:00", {}), ("10:32:00", {"results": True}), ("10:33:00", {})]:
++    for k, v in kw.items(): setattr(H.site, k, v)
++    H.run(hms, tmp); buf = io.StringIO()
++    with contextlib.redirect_stdout(buf): H.prerace.print_anchors(str(tmp / "data"), DATE)
++    anc += buf.getvalue()
++
++
++def check(root, text=None):
++    lf = root / "log.txt"; lf.write_text(anc if text is None else text); lines = []
++    return CK.main(["x", DATE, str(lf), str(root / "raw")], root=root, out=lines.append), "\n".join(lines)
++
++
++rc, txt = check(tmp); assert rc == 0 and "不一致 0、元のページが見つからない 0" in txt, txt[-600:]
++
++
++def clone():
++    t2 = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); [shutil.copytree(tmp / d, t2 / d) for d in ("data", "odds", "raw")]; return t2
++t2 = clone(); Ox = H.Store(t2 / "odds"); ex = Ox.read(f"live/{DATE}.json"); r2 = ex["races"][f"{DATE}-06-02"]; assert "15" in r2 and "10" in r2
++r2["10"] = {**r2["15"], "at": r2["10"]["at"], "mins": r2["10"]["mins"], "fetched": r2["10"]["fetched"]}; Ox.write(f"live/{DATE}.json", ex, gz=True)
++rc, txt = check(t2); assert rc == 1 and "保存された値が元のページと合わない" in txt, txt[-400:]
++t2 = clone(); Dx = H.Store(t2 / "data"); res = Dx.read(f"results/{DATE}.json"); res["races"].pop(f"{DATE}-06-01"); Dx.write(f"results/{DATE}.json", res)
++rc, txt = check(t2); assert rc == 1 and "結果のファイルに無い" in txt
++t2 = clone(); Ox = H.Store(t2 / "odds"); e = Ox.read(f"exotic/{DATE}.json"); e["races"].pop(f"{DATE}-06-02"); Ox.write(f"exotic/{DATE}.json", e, gz=True)
++rc, txt = check(t2); assert rc == 1 and "確定の3連系オッズ" in txt
++t2 = clone(); Dx = H.Store(t2 / "data"); lv = Dx.read(f"live/{DATE}.json"); m = next(k for k, v in lv["races"][f"{DATE}-06-01"]["tf"].items() if v)
++lv["races"][f"{DATE}-06-01"]["tf"][m]["odds"]["1"]["win"] = 99.9; Dx.write(f"live/{DATE}.json", lv)
++rc, txt = check(t2); assert rc == 1 and "単複" in txt and "合わない" in txt
++t2 = clone(); Dx = H.Store(t2 / "data"); f0 = H.prerace._chunks(Dx, "ledger", DATE)[0]; c0 = Dx.read(f"ledger/{DATE}/{f0.name}"); c0[0]["type"] = "page"; H.prerace._write(Dx, f"ledger/{DATE}/{f0.name}", c0)
++rc, txt = check(t2); assert rc in (1, 2) and rc != 0
++ok.append("24 確認の道具：15分前の値を10分前に写す・単複の値を変える・結果を1レース消す・確定オッズを1レース消す、はどれも食い違い（終了1）。最初の行が予定でない台帳は問題なしにならない")
++
++print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
