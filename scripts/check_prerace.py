@@ -115,30 +115,51 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     by = {}
     for e in pages: by.setdefault((e.get("rid"), e["kind"]), []).append(e)
     t = lambda s: dt.datetime.fromisoformat(s)
-    n_ok = n_ng = n_none = 0
+    # 台帳が記録していた時間の範囲（この外の時点は、台帳に元のページが無くて当然：前日の取得、開催中に設定を切った後・入れる前など）
+    lo = min((t(e["t"]) for e in pages), default=None); hi = max((t(e["done"]) for e in pages if e.get("done")), default=None)
+    n_ok = n_ng = n_none = n_out = 0
+
+    def outside(at):
+        return lo is None or at < lo - dt.timedelta(seconds=5) or at > hi + dt.timedelta(seconds=5)
     for rid, r in races.items():
         post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
         for m, v in (r.get("tf") or {}).items():
-            if not v: continue
-            cand = [e for e in by.get((rid, "pw151ou"), []) if e.get("done") and t(e["done"]) <= t(v["at"]) + dt.timedelta(seconds=1)]
-            if not cand: n_none += 1; bad.append(f"{rid} 単複 {m}分前：元のページが台帳に無い"); continue
+            if not v or not str(m).isdigit(): continue          # 「前日」などは台帳の対象外
+            at = t(v["at"])
+            # その時点のページ：受け取った時刻が at の5秒前〜1秒後のもの（at は受け取った直後の時刻を秒に切り捨てた値）
+            cand = [e for e in by.get((rid, "pw151ou"), []) if e.get("done") and at - dt.timedelta(seconds=5) <= t(e["done"]) <= at + dt.timedelta(seconds=1)]
+            if not cand:
+                if outside(at): n_out += 1
+                else: n_none += 1; bad.append(f"{rid} 単複 {m}分前：その時刻の元のページが台帳に無い（台帳の保存の失敗・ページの削除）")
+                continue
             e = max(cand, key=lambda x: x["done"]); raw = prerace.read_raw(R, e["file"])
             got = _norm({str(k): x for k, x in jra.parse_odds_tf(raw.decode("cp932", errors="replace")).items()})
             if got != _norm(v.get("odds")): n_ng += 1; bad.append(f"{rid} 単複 {m}分前：保存された値が元のページと合わない")
             else: n_ok += 1
             if post and "after_post" in v and bool(v["after_post"]) != (t(e["done"]) >= post):
-                bad.append(f"{rid} 単複 {m}分前：発走後の印が元のページの時刻と合わない")
+                bad.append(f"{rid} 単複 {m}分前：発走後の印が元のページの受け取り時刻と合わない")
     for rid, v in (exl or {}).get("races", {}).items():
+        r = races.get(rid) or {}
+        post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
         for m, x in v.items():
             f = (x or {}).get("fetched")
-            if not f or not f.get("first"): continue
+            if not str(m).isdigit(): continue
+            if not f or not f.get("first"):
+                if x and not outside(t(x["at"])) and "after_post" in x: n_none += 1; bad.append(f"{rid} 3連系 {m}分前：取った時刻の記録が無い")
+                else: n_out += 1
+                continue
             for kind, key, ordered, parse in (("pw157ou", "trio", False, jra.parse_odds_trio), ("pw158ou", "tri", True, jra.parse_odds_trifecta)):
                 cand = [e for e in by.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]
+                if not cand and x[key] == odds_codec.pack(x["nos"], {}, ordered):
+                    continue                                    # リンクが無く、空で保存された（これまでの動き）
                 if len(cand) != 1: n_none += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：元のページが台帳に {len(cand)} 個"); continue
                 raw = prerace.read_raw(R, cand[0]["file"]); got = odds_codec.pack(x["nos"], parse(raw.decode("cp932", errors="replace")), ordered)
                 if got != x[key]: n_ng += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：保存された値が元のページと合わない")
                 else: n_ok += 1
-    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}")
+            grp = [t(e["done"]) for e in pages if e.get("rid") == rid and e["kind"] in ("pw153ou", "pw154ou", "pw155ou", "pw156ou", "pw157ou", "pw158ou") and f["first"] <= e["t"] <= f["last"] and e.get("done")]
+            if post and grp and "after_post" in x and bool(x["after_post"]) != (max(grp) >= post):
+                bad.append(f"{rid} 3連系 {m}分前：発走後の印が元のページの受け取り時刻と合わない")
+    info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
     return bad, info
 
 

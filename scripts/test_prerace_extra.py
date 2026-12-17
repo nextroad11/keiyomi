@@ -56,7 +56,7 @@ def T(hm): return dt.datetime.strptime(DATE + hm, "%Y%m%d%H:%M").replace(tzinfo=
 sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
 import predict  # noqa: E402
 s = {"30": {"mins": 30.0, "at": "a30"}, "15": {"mins": 14.8, "at": "a15"}, "10": None}
-assert predict.latest(predict.legacy_ex(s))["at"] == "a30" and predict.legacy_ex({"30": 1, "10": 2, "5": 3, "3": 4, "1": 5}) == {"30": 1, "10": 2, "5": 3, "3": 4, "1": 5}
+assert predict.latest(predict.legacy_ex(s))["at"] == "a30" and predict.legacy_ex({"前日": 0, "30": 1, "10": 2, "5": 3, "3": 4, "1": 5, "確定": 6, "15": 7, "20": 8}) == {"前日": 0, "30": 1, "10": 2, "5": 3, "3": 4, "1": 5, "確定": 6}
 src = (ROOT / "model" / "predict.py").read_text()
 assert src.count("latest(legacy_ex(ex_snaps))") == 2 and "latest(ex_snaps)" not in src
 ok.append("15 予想は3連系の追加の時点（15分前）を使わない。これまでの時点だけなら何も変わらない")

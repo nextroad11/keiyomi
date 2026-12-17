@@ -97,10 +97,10 @@ def main():
                     print("記録の控えを通知できず", type(e).__name__)
 
 
-def _span(cl, i0) -> dict:
-    """cl.events の i0 番目以降（＝3連系・2連系のページ）を実際に取った時刻の範囲と、取れたページ数"""
-    ev = cl.events[i0:]
-    return {"first": ev[0]["t"] if ev else None, "last": ev[-1]["t"] if ev else None, "pages": sum(1 for e in ev if e["ok"])}
+def _span(cl, i0, p0=None) -> dict:
+    """cl.events の i0 番目以降（＝3連系・2連系のページ）を取った時刻の範囲（first・last は要求を出した時刻、done は最後に受け取った時刻）と、取れたページ数"""
+    ev = cl.events[i0:]; pg = cl.pages[p0:] if p0 is not None else []
+    return {"first": ev[0]["t"] if ev else None, "last": ev[-1]["t"] if ev else None, "done": max((x["done"] for x in pg), default=None), "pages": sum(1 for e in ev if e["ok"])}
 
 
 def _note(ctx, typ, **kw):
@@ -186,14 +186,14 @@ def _run(ctx):
             continue
         try:
             html = cl.get("/JRADB/accessO.html", r["odds_cname"])
-            stamp = now_jst().isoformat(timespec="seconds")
+            got = now_jst(); stamp = got.isoformat(timespec="seconds")   # got：単複のページを受け取った直後の時刻
             if CFG.get("prerace"):   # 設定なしでは何も持たない（メモリもこれまでと同じ）
                 tf_pages[rid] = html
             if due_tf:
                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
                 if CFG.get("prerace"):
                     # 発走予定時刻を過ぎてから受け取ったページか（これまでの動きでは、回の始めに発走前なら「1分前」などとして保存される。中身は変えず、印だけ付ける）
-                    r["tf"][str(min(due_tf))]["after_post"] = now_jst() >= post
+                    r["tf"][str(min(due_tf))]["after_post"] = got >= post   # 受け取った直後の時刻で判定（読み取りの後の時刻ではない）
                     try:   # その時点でページから読めた発走時刻・天候・馬場状態と、取消・除外の表示（読めなければ入れない）
                         r["tf"][str(min(due_tf))].update(jra.parse_odds_tf_extra(html))
                     except Exception as e:  # noqa: BLE001
@@ -206,7 +206,7 @@ def _run(ctx):
                 c7, c8 = _exotic_links(html, rid)
                 if not c7 or not c8:
                     print("  3連複・3連単へのリンクが見つかりません（この時点は取得不可）", rid)
-                i0 = len(cl.events)
+                i0 = len(cl.events); p0 = len(cl.pages)
                 trio = jra.parse_odds_trio(cl.get("/JRADB/accessO.html", c7)) if c7 else {}
                 tri = jra.parse_odds_trifecta(cl.get("/JRADB/accessO.html", c8)) if c8 else {}
                 nos = sorted(no for x in (r["card"] or {}).get("runners", []) if (no := x.get("no")))
@@ -218,8 +218,9 @@ def _run(ctx):
                     "at": stamp, "mins": round(mins, 1), "nos": nos,
                     "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs}
                 if CFG.get("prerace"):   # at・mins は単複のページを取った時点の値。3連系・2連系のページを実際に取った時刻をここに残す
-                    ex_live["races"][rid][str(lab)]["fetched"] = sp = _span(cl, i0)
-                    ex_live["races"][rid][str(lab)]["after_post"] = bool(sp["last"]) and dt.datetime.fromisoformat(sp["last"]) >= post   # 最後のページを発走予定時刻より後に取った
+                    ex_live["races"][rid][str(lab)]["fetched"] = _span(cl, i0, p0)
+                    done = [pg["done"] for pg in cl.pages[p0:]]   # 3連系・2連系のページを受け取った時刻
+                    ex_live["races"][rid][str(lab)]["after_post"] = bool(done) and dt.datetime.fromisoformat(max(done)) >= post   # どれかを発走予定時刻より後に受け取った
                 r["ex"] += due_ex
                 if len(due_ex) > 1:
                     _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due_ex) - {lab}), mins=round(mins, 1))
@@ -291,7 +292,7 @@ def _run(ctx):
             due = [m for m in EX_MARKS if mins2 <= m and m not in r["ex"]]
             if not due or set(due) & set(LEGACY_EX) or mins2 <= 0:
                 continue
-            i0 = len(cl.events)
+            i0 = len(cl.events); p0 = len(cl.pages)
             try:
                 def one(cname):
                     if time.time() - t0 > EXTRA_PAGE:
@@ -318,7 +319,8 @@ def _run(ctx):
                 ex_live = O.read(f"live/{date}.json", {"races": {}})
             ex_live["races"].setdefault(rid, {})[str(min(due))] = {
                 "at": n2.isoformat(timespec="seconds"), "mins": round(mins2, 1), "nos": nos,
-                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0), "after_post": False}
+                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0, p0),
+                "after_post": any(dt.datetime.fromisoformat(pg["done"]) >= dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST) for pg in cl.pages[p0:])}
             r["ex"] += due
             if len(due) > 1:
                 _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))

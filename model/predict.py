@@ -77,12 +77,13 @@ def _b16(a) -> str:
     return base64.b64encode(np.asarray(a, dtype=np.float16).tobytes()).decode()
 
 
-LEGACY_EX = ("30", "10", "5", "3", "1")   # 3連系・2連系オッズの、これまでの時点。予想はこの時点だけを使う（追加の15分前などは保存するだけ）
+EXTRA_EX = ("15", "20")   # 発走前データの保存（config/collect.json）で増やせる3連系・2連系オッズの時点。予想には使わない（保存するだけ）
 
 
 def legacy_ex(snaps: dict) -> dict:
-    """発走前データの保存（config/collect.json）で増えた時点を外す。設定なしでは何も変わらない（独立監査 第5回 条件A）"""
-    return {k: v for k, v in (snaps or {}).items() if k in LEGACY_EX}
+    """追加の時点（15分前など）だけを外す。それ以外（30・10・5・3・1分前、「前日」など）はそのまま。
+    設定なしでは追加の時点が無いので何も変わらない（独立監査 第5回 条件A、第6回 問題1：以前の版は「前日」なども捨てていた）"""
+    return {k: v for k, v in (snaps or {}).items() if k not in EXTRA_EX}
 
 
 def latest(snaps: dict):
