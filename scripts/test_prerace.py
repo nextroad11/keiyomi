@@ -76,7 +76,7 @@ for hms in ("10:51:00", "10:52:00", "10:53:00"):   # 全レース終了後に取
 # 09:56 の回は単複のページが全部取れず「JRAに届かない」の終了コード3（従来どおり）。ほかの回は正常終了
 assert ends1 == ["ok"] * 3 + ["SystemExit(3)"] + ["ok"] * (len(ends1) - 4), ends1
 P = H.prerace; D, O, R = H.Store(tmp / "data"), H.Store(tmp / "odds"), H.Store(tmp / "raw")
-live = D.read(f"live/{DATE}.json"); exl = O.read(f"live/{DATE}.json"); fl = P.read_fetchlog(D, DATE); ent = P.read_ledger(D, DATE)
+live = D.read(f"live/{DATE}.json"); exl = harness.with_extra(O, DATE); fl = P.read_fetchlog(D, DATE); ent = P.read_ledger(D, DATE)
 assert all(r["result"] for r in live["races"].values()), "全レースの結果まで進んでいない"
 ev = fl["events"]; b503 = [e for e in ev if e["status"] == 503]; exc = [e for e in ev if e["err"] == "ConnectionError"]
 assert len(b503) == 6 and [e["try"] for e in b503] == [1, 2, 3, 1, 2, 3] and len(exc) == 1 and ev[ev.index(exc[0]) + 1]["ok"] and ev[ev.index(exc[0]) + 1]["try"] == 2, (len(b503), len(exc))
@@ -89,7 +89,11 @@ assert [m for m in ("30", "15", "5", "3", "1") if r1["tf"].get(m)] == ["30", "15
 assert set(e1) == {"30", "15", "5", "3", "1"}, sorted(e1)
 t30 = r1["tf"]["30"]; assert t30["hdr"] == {"post": "10:05", "weather": "晴", "surface": "芝", "going": "良"} and t30["status"] == {"5": "取消"} and t30["odds"]["5"]["win"] is None
 for m, v in e1.items():
-    f = v["fetched"]; assert f["pages"] == 6 and f["first"] <= f["last"] and f["first"][:19] >= v["at"][:19], (m, v["at"], f)
+    f = v["fetched"]
+    if m == "15":   # 追加の時点は別の起動で単複のページから取り直す（7ページ。at は単複のページを受け取った直後＝最初の要求の後）
+        assert f["pages"] == 7 and f["first"][:19] <= v["at"][:19] <= f["last"][:19], (m, v["at"], f)
+    else:
+        assert f["pages"] == 6 and f["first"] <= f["last"] and f["first"][:19] >= v["at"][:19], (m, v["at"], f)
 notes = fl["notes"]
 assert any(n["type"] == "failed" and n["what"] == "オッズ" and 10 in n["due_tf"] for n in notes) and any(n["type"] == "missed" and n["what"] == "単複" for n in notes)
 ok.append("2 時点：30・15・5・3・1分前を取得。20分前（遅れ）・10分前（通信障害）は空のままで理由が残る。各時点に発走時刻・天候・馬場・取消の表示、3連系には実際に取った時刻の範囲")
@@ -238,7 +242,7 @@ for label, latency, inject, post in SCEN:
     assert [r["start"] for r in rb] == [r["start"] for r in ra], (label, "実行の時刻がずれた（1分をはみ出した）")
     assert lva == lvb, (label, "これまでの時点（単複・予定・出馬表）が変わった"); assert exa == exb, (label, "これまでの時点（3連系）が変わった"); assert resta == restb, (label, "結果・確定オッズが変わった")
     assert max(r["dur"] for r in rb) <= max(60.0, max(r["dur"] for r in ra)), (label, max(r["dur"] for r in rb), max(r["dur"] for r in ra))
-    exn = Hb.Store(tb / "odds").read(f"live/{DATE}.json"); n15 = sum("15" in v for v in exn["races"].values())
+    exn = harness.with_extra(Hb.Store(tb / "odds"), DATE); n15 = sum("15" in v for v in exn["races"].values())
     Db, Rb = Hb.Store(tb / "data"), Hb.Store(tb / "raw"); vb = Hb.prerace.verify(Db, Rb, DATE); assert vb == [], (label, vb[:3])
     assert len(Hb.sent) <= 1
     nfail = sum(1 for n in Hb.prerace.read_fetchlog(Db, DATE)["notes"] if "追加の時点" in str(n.get("what")))
@@ -258,7 +262,7 @@ for name, cfg in (("なし", None), ("あり", FULL)):
     tx, lx, ex_ = day(Hx, TL13); o13[name] = (harness.legacy_view(Hx, tx), ex_, Hx, tx, lx)
 assert o13["あり"][1] == ["ok"] * len(TL13) == o13["なし"][1], o13["あり"][1]
 assert o13["なし"][0] == o13["あり"][0], "結果の取得と重なった回で、これまでの保存内容が変わった"
-ex13 = o13["あり"][2].Store(o13["あり"][3] / "odds").read(f"live/{DATE}.json")["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])
+ex13 = harness.with_extra(o13["あり"][2].Store(o13["あり"][3] / "odds"), DATE)["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])
 # 重なった回（10:12。結果の取得と、06-02 の15分前）そのもので15分前が取れていること。「あとで取り直せた」では合格にしない
 log13 = o13["あり"][4] if isinstance(o13["あり"][4], str) else "".join(o13["あり"][4])
 assert ex13[f"{DATE}-06-02"]["15"]["at"].startswith("2099-12-31T10:12"), ex13[f"{DATE}-06-02"]["15"]["at"]
@@ -269,15 +273,16 @@ ox = {}
 for name, cfg in (("なし", None), ("あり", FULL)):
     Hx = load(cfg); Hx.site.races = {("06", 1): "10:00"}; tx, lx, ex_ = day(Hx, TLx); ox[name] = (harness.legacy_view(Hx, tx), ex_, lx, Hx, tx)
 assert ox["あり"][1] == ["ok"] * 4 == ox["なし"][1], ox["あり"][1]
-assert ox["なし"][0] == ox["あり"][0] and "追加の時点の取得に失敗（本体は続ける） ValueError" in ox["あり"][2]
-exx = ox["あり"][3].Store(ox["あり"][4] / "odds").read(f"live/{DATE}.json", {"races": {}})["races"]; assert "15" in exx.get(f"{DATE}-06-01", {}), "次の分に取り直せていない"
+assert ox["なし"][0] == ox["あり"][0] and "追加の時点の取得に失敗 ValueError" in ox["あり"][2]
+exx = harness.with_extra(ox["あり"][3].Store(ox["あり"][4] / "odds"), DATE)["races"]; assert "15" in exx.get(f"{DATE}-06-01", {}), "次の分に取り直せていない"
 ok.append("13 結果の取得と15分前が同じ回に重なっても異常終了せず、これまでの保存内容は設定なしと同じ。追加の時点で想定外の例外が出ても本体は保存され、次の分に取り直す")
 
 # ---------- 14：台帳の連番
 Hl = load(FULL); Hl.site.races = {("06", 1): "10:05"}; tl = Hl.newtmp(); day(Hl, TL[:3], tl); Dl, Rl = Hl.Store(tl / "data"), Hl.Store(tl / "raw"); Pl = Hl.prerace
-ch = Pl._chunks(Dl, "ledger", DATE); assert len(ch) == 3; keep = ch[2].read_text(); ch[1].unlink()
+ch = Pl._chunks(Dl, "ledger", DATE); n0 = len(ch); assert n0 >= 3; keep = ch[-1].read_text(); ch[1].unlink()   # 追加の時点の起動も1つずつ足すので、数は場面による
 _, _, e14 = day(Hl, TL[4:7], tl); ch2 = Pl._chunks(Dl, "ledger", DATE)
-assert e14 == ["ok"] * 3 and ch[2].read_text() == keep and [f.name for f in ch2][:2] == ["00000.json", "00002.json"] and len(ch2) == 5, [f.name for f in ch2]
+nm = [f.name for f in ch2]
+assert e14 == ["ok"] * 3 and ch[-1].read_text() == keep and nm[:2] == ["00000.json", "00002.json"] and "00001.json" not in nm and len(ch2) > n0 - 1 and nm[-1] > ch[-1].name, nm
 b14 = Pl.verify(Dl, Rl, DATE); assert has(b14, "連番のファイルに抜け") and has(b14, "連鎖が切れている")
 ok.append("14 台帳の連番：途中のファイルが抜けても、既にあるファイルは上書きされず続きの番号に書く。抜けは検査で食い違いとして出る")
 
@@ -305,7 +310,7 @@ def w_fail(S, rel, obj):
     return w0(S, rel, obj)
 Hg.prerace._write = w_fail; _, lg, endg = day(Hg, [TL[2]], tg); Hg.prerace._write = w0; day(Hg, TL[4:7], tg)
 Dg, Rg = Hg.Store(tg / "data"), Hg.Store(tg / "raw"); bg = Hg.prerace.verify(Dg, Rg, DATE)
-assert endg == ["ok"] and "発走前データの保存に失敗" in lg and Hg.Store(tg / "odds").read(f"live/{DATE}.json")["races"][rid1].get("15"), (endg, lg[-200:])
+assert endg == ["ok"] and "発走前データの保存に失敗" in lg and harness.with_extra(Hg.Store(tg / "odds"), DATE)["races"][rid1].get("15"), (endg, lg[-200:])
 assert has(bg, "取得の記録の成功"), bg
 td, _, _ = day(load(FULL), TL[:3], raw=False); Hd = harness.load(src_with(FULL))
 ed = Hd.prerace.read_ledger(Hd.Store(td / "data"), DATE); assert all(e["file"] is None and e["sha256"] for e in ed if e["type"] == "page")

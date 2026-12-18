@@ -174,7 +174,7 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
             except Exception as e:  # noqa: BLE001  元データが書けなくても、ハッシュは台帳に残す
                 notes.append({"t": now.isoformat(timespec="seconds"), "type": "raw_write_failed", "err": type(e).__name__}); rel = None
         add({"type": "page", "t": pg["t"], "done": pg.get("done"), "path": pg["path"], "cname": pg["cname"], "kind": k, "rid": rid_of(pg["cname"]),
-             "bytes": len(raw), "sha256": sha, "file": rel, "saved": now.isoformat(timespec="seconds")})   # t：要求を出した時刻、done：受け取った時刻、saved：台帳に書いた時刻
+             "bytes": len(raw), "sha256": sha, "file": rel, "saved": now.isoformat(timespec="milliseconds")})   # t：要求を出した時刻、done：受け取った時刻、saved：台帳に書いた時刻
     # 取得の記録を先に書く。片方が書けなくても、もう片方は書く（どちらかに残れば、成功回数と台帳の行数の食い違いとして後で分かる）
     err = None
     try:
@@ -303,7 +303,7 @@ if __name__ == "__main__":
             print("控えを出せず", type(e).__name__)
 
 
-def prerace_points(live: dict, ex_live: dict | None, date: str) -> dict:
+def prerace_points(live: dict, ex_live: dict | None, date: str, ex_extra: dict | None = None) -> dict:
     """研究に使う「発走前の時点」だけを取り出す（第4回指示書 第2項：発走後に受信したデータは発走前の研究データに使わない）。
     外すもの：発走後の印（after_post）が付いた時点、印が無く受け取った時刻（at）が発走予定時刻以後の時点、残り分数が0以下の時点、
     前日の取得以外で名前が数字でない時点。確定オッズ（results・exotic・pairs）はここには入らない（別のファイル）。
@@ -328,7 +328,11 @@ def prerace_points(live: dict, ex_live: dict | None, date: str) -> dict:
         post = post_of(r)
         for m, v in (r.get("tf") or {}).items():
             if keep(rid, "単複", m, v, post): out["tf"].setdefault(rid, {})[m] = v
-    for rid, v in ((ex_live or {}).get("races") or {}).items():
+    merged = {}
+    for src in (ex_live, ex_extra):   # 追加の時点（odds/extra）も合わせて調べる
+        for rid, v in ((src or {}).get("races") or {}).items():
+            merged.setdefault(rid, {}).update(v)
+    for rid, v in merged.items():
         post = post_of(((live or {}).get("races") or {}).get(rid) or {})
         for m, x in v.items():
             if keep(rid, "3連系", m, x, post): out["ex"].setdefault(rid, {})[m] = x

@@ -23,6 +23,8 @@ echo 10 > sec; r b; rawdef=0; save >/dev/null 2>&1
 if [ "$rawdef" = 0 ] && [ "$(git -C o.git show raw:f)" = b ]; then echo "合格 残り50秒：raw も保存（後回しの分も入る）"; else echo "不合格 残り50秒"; fail=1; fi
 echo 55 > sec; r c; rawdef=0; save final >/dev/null 2>&1
 if [ "$rawdef" = 0 ] && [ "$(git -C o.git show raw:f)" = c ]; then echo "合格 最後の保存（final）：残り5秒でも raw を保存"; else echo "不合格 最後の保存"; fail=1; fi
+echo 50 > sec; echo d > data/f; rawdef=0; out=$(save 2>&1)
+if [ "$rawdef" = 0 ] && ! echo "$out" | grep -q "後回し"; then echo "合格 raw に保存するものが無ければ、残り10秒でも「後回し」と出さない（設定なしの日と同じ出力）"; else echo "不合格 raw が空のときの出力"; fail=1; fi
 # ループ全体：分の残りが少ない回ばかりでも、ループの後の最後の保存で raw が必ず保存される（python は偽物にして、ループの本文をそのまま動かす）
 W2=$(mktemp -d); cd "$W2" || exit 1
 git init -q --bare o.git

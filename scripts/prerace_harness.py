@@ -129,9 +129,7 @@ def load(src):
             return Resp(200, site.page(c).encode("cp932"))
     jra.requests.Session = FakeSession
 
-    def run(hms, tmp, extra=(), raw=True, date=True):
-        """daily.main を1回。戻り値 (標準出力, 終了の種類)"""
-        clock.set(hms)
+    def once(tmp, extra, raw, date):
         sys.argv = (["daily.py", "--data", str(tmp / "data"), "--odds", str(tmp / "odds"), "--done-flag", str(tmp / "done")]
                     + (["--date", DATE] if date else []) + (["--raw", str(tmp / "raw")] if raw and prerace else []) + list(extra))
         buf = io.StringIO(); end = "ok"
@@ -140,7 +138,29 @@ def load(src):
             except SystemExit as e: end = f"SystemExit({e.code})"
             except BaseException as e: end = f"{type(e).__name__}: {e}"
         return buf.getvalue(), end
-    H.run = run
+
+    def run(hms, tmp, extra=(), raw=True, date=True):
+        """daily.main を1回。戻り値 (標準出力, 終了の種類)。
+        ワークフローと同じく、設定ありなら、予想と保存（H.post 秒）の後の分の残り時間（20秒以上）に追加の時点の起動（--extra-only）も行う。
+        H.auto_extra=False のときは行わない（simulate が自分で行う）。追加の起動が境目の2秒前を過ぎたら H.overrun に記録（ワークフローでは打ち切られる）"""
+        clock.set(hms)
+        out, end = once(tmp, extra, raw, date)
+        if H.auto_extra and "--preview" not in extra and "--extra-only" not in extra:
+            o2 = extra_stage(tmp, H.post, raw, date); out += o2
+        return out, end
+
+    def extra_stage(tmp, post, raw=True, date=True):
+        """ワークフローの「予想と保存の後」の段をまねる：post 秒進め、分の残りが20秒以上なら --extra-only を締め切り（境目の8秒前）つきで呼ぶ"""
+        clock.t += post
+        if not (getattr(daily, "CFG", {}).get("prerace") and hasattr(daily, "_extra_only")):
+            return ""
+        left = 60 - int(clock.t) % 60; bnd = (int(clock.t) // 60 + 1) * 60
+        if left < 20:
+            return ""
+        o, e = once(tmp, ["--extra-only", "--until", str(int(clock.t) + left - 8)], raw, date)
+        if clock.t > bnd - 2: H.overrun.append((clock.t, bnd))
+        return o + ("" if e == "ok" else f"[追加の起動 {e}]")
+    H.run = run; H.extra_stage = extra_stage; H.auto_extra = True; H.post = 0.0; H.overrun = []
 
     def newtmp():
         t = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); (t / "raw").mkdir(); return t
@@ -178,16 +198,13 @@ def simulate(H, start, end, tmp, inject=None, raw=True, post=0.0):
         s = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M:%S")
         for k, v in inject.get(s[:5], {}).items(): setattr(H.site, k, v)
         n0 = len(H.site.requests)
-        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t
+        ae = H.auto_extra; H.auto_extra = False
+        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t; H.auto_extra = ae
         pv = post(t) if callable(post) else post   # post は秒数、または回の開始時刻から秒数を返す関数
-        H.clock.t += pv
-        # ワークフローと同じく、1回ごとの所要時間を書く（追加の時点の締め切りと遅れの記録が読む）
-        xf = pathlib.Path(str(H.timing) + ".extra"); ex = 0
-        if xf.exists():
-            try: ex = json.loads(xf.read_text()).get("extra", 0)
-            except Exception: ex = 0
-            xf.unlink()
-        with open(H.timing, "a") as f: f.write(json.dumps({"start": t, "daily": round(dur, 2), "extra": ex, "predict": pv, "save": 0, "raw_deferred": 0}) + "\n")
+        t4 = H.clock.t + pv
+        o += H.extra_stage(tmp, pv, raw)   # 予想と保存の後、分の残り時間に追加の時点（ワークフローと同じ）
+        # ワークフローと同じく、1回ごとの所要時間を書く（遅れの記録が読む）
+        with open(H.timing, "a") as f: f.write(json.dumps({"start": t, "daily": round(dur, 2), "predict": pv, "save": 0, "extra": round(H.clock.t - t4, 2), "raw_deferred": 0}) + "\n")
         H.site.fail, H.site.boom, H.site.raise_on = set(), 0, None
         recs.append({"start": s, "dur": round(dur, 1), "end": e, "out": o, "req": len(H.site.requests) - n0})
         if (tmp / "done").exists(): break
@@ -206,5 +223,12 @@ def legacy_view(H, tmp, new_marks=(15,)):
         for m in new_marks: v.pop(str(m), None)
         for m in v.values(): m.pop("fetched", None); m.pop("after_post", None)
     d = dump(tmp / "data"); o = dump(tmp / "odds")
-    rest = {k: v for k, v in list(d.items()) + [("odds/" + k, v) for k, v in o.items()] if "live/" not in k and "ledger" not in k and "fetchlog" not in k}
+    rest = {k: v for k, v in list(d.items()) + [("odds/" + k, v) for k, v in o.items()] if "live/" not in k and "ledger" not in k and "fetchlog" not in k and "extra/" not in k}
     return lv, ex, rest
+
+
+def with_extra(S, date):
+    """3連系のこれまでの時点（odds/live）と追加の時点（odds/extra）を合わせたもの（試験で見るため）"""
+    a = S.read(f"live/{date}.json", {"races": {}}); b = S.read(f"extra/{date}.json", {"races": {}})
+    for rid, v in b.get("races", {}).items(): a["races"].setdefault(rid, {}).update(v)
+    return a

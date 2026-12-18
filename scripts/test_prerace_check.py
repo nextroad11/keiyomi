@@ -33,6 +33,8 @@ def run_at(H, ts, tmp, extra=()):
         try: H.daily.main()
         except SystemExit as e: end = f"SystemExit({e.code})"
         except BaseException as e: end = f"{type(e).__name__}: {e}"
+    if not extra:   # ワークフローと同じく、予想と保存の後の分の残り時間に追加の時点（15分前）の起動も行う
+        H.extra_stage(tmp, 0.0)
     a = io.StringIO()
     with contextlib.redirect_stdout(a): H.prerace.print_anchors(str(tmp / "data"), DATE)
     return buf.getvalue(), end, a.getvalue()
@@ -331,4 +333,37 @@ def r17(x): tf = x["races"][R1]["tf"]; tf["10"] = tf.pop("3")
 TM("TM17 単複3分前を「10分前」の名前に付け替え（中身はそのまま）", lambda D, O: ed(D, L, r17), "残り分数")
 def r18(x): tf = x["races"][R1]["tf"]; tf["3"] = tf.pop("10")
 TM("TM18 単複10分前を「3分前」の名前に付け替え（中身はそのまま）", lambda D, O: ed(D, L, r18), "残り分数")
+# ---------- 第9回の監査を受けて：レース名・場の付け替え（D3c）、結果の書き換え、時点の削除（V2〜V5）
+RES = f"results/{DATE}.json"
+def v19(x): x["races"][R1]["venue"] = "架空の場"
+TM("TM19 結果の場名を別の場に付け替え", lambda D, O: ed(D, RES, v19), "venue")
+def v19b(x):
+    x["races"][R1]["jcd"] = "05"
+TM("TM19b 結果の場コードを付け替え", lambda D, O: ed(D, RES, v19b))
+def v20(x):
+    rs = x["races"][R1]["runners"]; a0 = next(k for k in ("pos", "rank", "order", "chaku") if k in rs[0]) if rs and isinstance(rs[0], dict) else None
+    if a0: rs[0][a0], rs[1][a0] = rs[1][a0], rs[0][a0]
+    else: rs[0], rs[1] = rs[1], rs[0]
+TM("TM20 結果の着順を入れ替え（元の結果のページと照合）", lambda D, O: ed(D, RES, v20), "結果：保存された値が元のページと合わない")
+def v3(x): x["races"][R1]["tf"].pop("5")
+TM("V3 単複5分前を消す", lambda D, O: ed(D, L, v3), "時点の削除")
+def v4(x): x["races"][R1]["tf"]["5"] = None
+TM("V4 単複5分前を「取れなかった」（None）に書き換える", lambda D, O: ed(D, L, v4), "時点の削除")
+def v5(x): x["races"][R1].pop("10")
+TM("V5 3連系10分前を消す", lambda D, O: ed(O, L, v5, True), "時点の削除")
+def v2(x):
+    v = x["races"][R1]; v["10"].update({k: v["1"][k] for k in ("trio", "tri", "fetched", "after_post")}); v.pop("1")
+TM("V2 3連系1分前の値と取った時刻の記録を10分前に移し、1分前を消す", lambda D, O: ed(O, L, v2, True))
+# 追加の時点（odds/extra）の改変
+XF = f"extra/{DATE}.json"
+assert H.Store(tmp / "odds").read(XF, {"races": {}})["races"], "追加の時点が1つも無い（場面を通っていない）"
+def x21(D, O):
+    xx = O.read(XF); lv_ = O.read(L)
+    for rid, v in xx["races"].items(): lv_["races"].setdefault(rid, {}).update(v)
+    O.write(L, lv_, gz=True)
+TM("TM21 追加の時点をこれまでの3連系のファイルにも書く（予想が使うファイルへの混入）", x21, "同じ時点がある")
+def x22(D, O):
+    xx = O.read(XF); rid = next(iter(xx["races"])); v = xx["races"][rid]["15"]; lv_ = O.read(L)
+    v.update({k: lv_["races"][rid]["10"][k] for k in ("trio", "tri")}); H.prerace._write(O, XF, xx)
+TM("TM22 追加の時点（15分前）の値を10分前の値に書き換え", x22, "合わない")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

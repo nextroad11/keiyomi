@@ -65,15 +65,9 @@ CFG = _cfg()
 EX_MARKS = list(CFG.get("ex_marks") or LEGACY_EX)
 RESULT_AFTER = 12  # 発走から何分後に結果を見にいくか
 BUDGET = 50  # 1回で使う秒数の目安（次の分にはみ出さない）
-EXTRA_START = 20    # 追加の時点：この秒数を過ぎていたら、そのレースの分は始めない
-EXTRA_PAGE = 35     # 追加の時点：この秒数を過ぎていたら、次のページは取らない（その時点は保存しない）。この後に予想と保存の時間が要るので、早めに切り上げる
 EXTRA_TIMEOUT = 8   # 追加の時点：1ページの通信の待ち時間（秒）。やり直しはしない
-# 第4回指示書 第3項（条件Bの解消）：追加の時点は、これまでの取得（次の分の回）を遅らせない範囲でだけ取る。
-# 次の分の境目から、直近の予想と保存にかかった時間（いちばん長いもの）と余裕を引いた時刻を締め切りにする。
-TIMING = os.environ.get("KEIYOMI_TIMING", "/tmp/keiyomi_timing.jsonl")   # ワークフローが1回ごとの所要時間を書く（設定ありのときだけ読む）
-POST_DEFAULT = 30   # 予想と保存の時間がまだ分からないときの見込み（秒）
-POST_RECENT = 10    # 直近何回ぶんの最長を見込みにするか
-EXTRA_MARGIN = 5    # 締め切りの余裕（秒）
+# 第4回指示書 第3項：1回ごとの所要時間（ワークフローが書く）。分が飛んだときの遅れの記録に使う（設定ありのときだけ読む）
+TIMING = os.environ.get("KEIYOMI_TIMING", "/tmp/keiyomi_timing.jsonl")
 
 
 def _timing(path=None) -> list:
@@ -82,16 +76,6 @@ def _timing(path=None) -> list:
         return [json.loads(x) for x in Path(path or TIMING).read_text().splitlines() if x.strip()][-50:]
     except Exception:  # noqa: BLE001
         return []
-
-
-def _post_est(tm) -> float:
-    xs = [float(x.get("predict", 0)) + float(x.get("save", 0)) for x in tm[-POST_RECENT:] if "predict" in x]
-    return max(xs) if xs else POST_DEFAULT
-
-
-def _extra_deadline(t0, tm) -> float:
-    """追加の時点の締め切り（エポック秒）。この後に予想と保存が入っても、次の分の回が遅れない時刻"""
-    return (int(t0) // 60 + 1) * 60 - _post_est(tm) - EXTRA_MARGIN
 
 
 def _delay_note(ctx, t0, races, date, tm):
@@ -113,6 +97,71 @@ def _delay_note(ctx, t0, races, date, tm):
           start=dt.datetime.fromtimestamp(t0, JST).isoformat(timespec="seconds"), skipped_minutes=gap - 1,
           cause={k: last.get(k) for k in ("daily", "extra", "predict", "save", "raw_push") if k in last}, races=hit)
 
+
+
+EXTRA_FILE = "extra/{date}.json"   # odds ブランチ。追加の時点（15分前など）だけを置く。これまでのファイル（odds/live）には書かない
+
+
+def _extra_only(ctx, cl, D, O, live, date, until):
+    """追加の時点を、締め切り until（エポック秒）までに取れる分だけ取る。ワークフローが、予想と保存の後の分の残り時間にだけ呼ぶ。
+    これまでのファイル（data/live・odds/live・results など）は読むだけで書かない。取れた時点は odds の extra/{date}.json に置く。
+    取れなかった時点は保存せず（後から別の時点で埋めない）、取得の記録に残す。やり直しはしない。"""
+    races = live["races"]; rel = EXTRA_FILE.format(date=date)
+    ex = O.read(rel, {"races": {}}); changed = False
+    legacy = O.read(f"live/{date}.json", {"races": {}})["races"]
+    for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
+        if not r.get("post") or not r.get("odds_cname") or r.get("result"):
+            continue
+        n2 = now_jst(); post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST)
+        mins2 = (post - n2).total_seconds() / 60
+        if mins2 <= 0:
+            continue
+        got = set(ex["races"].get(rid, {})) | set(ex.get("missed", {}).get(rid, [])) | {str(m) for m in r.get("ex", [])} | set(legacy.get(rid, {}))
+        due = [m for m in EX_MARKS if m not in LEGACY_EX and mins2 <= m and str(m) not in got]
+        nxt = [m for m in LEGACY_EX if m < (min(due) if due else 0)]
+        if not due:
+            continue
+        if nxt and mins2 <= max(nxt):   # これまでの時点の期限に入った：追加の時点は取らず（後から埋めない）、取れなかったことを記録
+            _note(ctx, "missed", rid=rid, what="3連系・2連系（追加の時点）", marks=due, mins=round(mins2, 1))
+            ex.setdefault("missed", {}).setdefault(rid, []).extend(str(m) for m in due); changed = True
+            continue
+        if until - time.time() < EXTRA_TIMEOUT:
+            _note(ctx, "extra_skipped", rid=rid, reason="分の残り時間なし", marks=due, mins=round(mins2, 1)); break
+        if not cl.count:   # 別の起動なので、直前の起動の最後のアクセスから1秒以上あける（JRA へのアクセスは1秒に1回まで）
+            time.sleep(1.1)
+        i0 = len(cl.events); p0 = len(cl.pages)
+        try:
+            def one(cname):
+                left = until - time.time()
+                if left < 2:
+                    raise TimeoutError("持ち時間切れ")
+                return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=min(EXTRA_TIMEOUT, left))
+            page = one(r["odds_cname"])
+            got = now_jst()   # at：単複のページ（3連系へのリンクを読むページ）を受け取った直後の時刻（これまでの時点と同じ意味）
+            c7, c8 = _exotic_links(page, rid)
+            if not c7 or not c8:   # 空のまま「取れた」ことにしない
+                _note(ctx, "failed", rid=rid, what="オッズ（追加の時点）", mins=round(mins2, 1), err="リンクなし"); continue
+            trio = jra.parse_odds_trio(one(c7)); tri = jra.parse_odds_trifecta(one(c8))
+            nos = sorted(no for x in (r["card"] or {}).get("runners", []) if (no := x.get("no")))
+            pairs = {}
+            for kind, pre in PAIR_PAGES.items():
+                c = [x for x in jra.links(page, pre) if (jra.race_key(x) or {}).get("id") == rid]
+                if c:
+                    pairs[kind] = odds_codec.pack_pairs(nos, jra.parse_odds_pairs(one(c[0])), kind)
+        except (RuntimeError, TimeoutError) as e:
+            _note(ctx, "failed", rid=rid, what="オッズ（追加の時点）", mins=round(mins2, 1), err=type(e).__name__)
+            break
+        fx = _span(cl, i0, p0)
+        ex["races"].setdefault(rid, {})[str(min(due))] = {
+            "at": got.isoformat(timespec="seconds"), "mins": round(mins2, 1), "nos": nos,
+            "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": fx,
+            "after_post": any(dt.datetime.fromisoformat(pg["done"]) >= post for pg in cl.pages[p0:])}
+        changed = True
+        if len(due) > 1:
+            _note(ctx, "missed", rid=rid, what="3連系・2連系（追加の時点）", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))
+        print(f"{rid} 発走{mins2:.0f}分前 追加の時点 3連○")
+    if changed:
+        prerace._write(O, rel, ex)
 
 def now_jst() -> dt.datetime:
     return dt.datetime.now(JST)
@@ -160,6 +209,8 @@ def _run(ctx):
     ap.add_argument("--done-flag", default="/tmp/daily_done")
     ap.add_argument("--date", default=None, help="テスト用 YYYYMMDD")
     ap.add_argument("--preview", action="store_true", help="前日の夜：翌日の出馬表と前日発売のオッズだけ取る")
+    ap.add_argument("--extra-only", action="store_true", help="追加の時点だけを取る（設定ありのとき、予想と保存の後の分の残り時間に）")
+    ap.add_argument("--until", type=float, default=0, help="--extra-only の締め切り（エポック秒）")
     a = ap.parse_args()
     t0 = time.time()
     now = now_jst()
@@ -168,6 +219,15 @@ def _run(ctx):
     cl = jra.Client(record=True) if CFG.get("prerace") and not a.preview else jra.Client()
     ctx.update(cl=cl, D=D, date=date, raw=a.raw, preview=a.preview)
     live = D.read(f"live/{date}.json", None)
+    if a.extra_only:   # 設定なし・予定が無い日は何もしない
+        if CFG.get("prerace") and live and live.get("races") and set(EX_MARKS) - set(LEGACY_EX):
+            ctx["live"] = live
+            try:
+                _extra_only(ctx, cl, D, O, live, date, a.until)
+            except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す
+                print("追加の時点の取得に失敗", type(e).__name__)
+                _note(ctx, "failed", what="追加の時点（想定外）", err=type(e).__name__)
+        return
 
     # 1. 予定（朝に1回。読めていなければ読み直す）
     if live is None or not live.get("races"):
@@ -235,8 +295,6 @@ def _run(ctx):
         try:
             html = cl.get("/JRADB/accessO.html", r["odds_cname"])
             got = now_jst(); stamp = got.isoformat(timespec="seconds")   # got：単複のページを受け取った直後の時刻
-            if CFG.get("prerace"):   # 設定なしでは何も持たない（メモリもこれまでと同じ）
-                tf_pages[rid] = html
             if due_tf:
                 r["tf"][str(min(due_tf))] = {"at": stamp, "mins": round(mins, 1), "odds": {str(k): v for k, v in jra.parse_odds_tf(html).items()}}
                 if CFG.get("prerace"):
@@ -329,67 +387,8 @@ def _run(ctx):
             print("結果を取得できず", rid, e)
             _note(ctx, "failed", rid=rid, what="結果")
 
-    # 2b. 追加の時点（15分前など）。これまでの取得（時点・結果）が全部済んだ後で、時間が残っているときだけ取る。
-    #     ここで何が起きても本体の保存（この下）は必ず行う。やり直しはしない。1分をはみ出さないよう、始める条件とページごとの条件を置く。
-    t2b = time.time(); dl = min(t0 + EXTRA_PAGE, _extra_deadline(t0, tm)) if deferred else 0
-    if deferred and time.time() > min(t0 + EXTRA_START, dl - EXTRA_TIMEOUT):
-        _note(ctx, "extra_skipped", races=deferred, reason="持ち時間なし", post_est=round(_post_est(tm), 1),
-              deadline=dt.datetime.fromtimestamp(dl, JST).isoformat(timespec="seconds"))
-        deferred = []
-    try:
-        for rid in deferred:
-            r = races[rid]
-            if time.time() > min(t0 + EXTRA_START, dl - EXTRA_TIMEOUT):
-                _note(ctx, "extra_skipped", rid=rid, reason="持ち時間なし", post_est=round(_post_est(tm), 1)); continue
-            if not r["odds_cname"] or not r["post"]:
-                continue
-            n2 = now_jst(); mins2 = (dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST) - n2).total_seconds() / 60
-            due = [m for m in EX_MARKS if mins2 <= m and m not in r["ex"]]
-            if not due or set(due) & set(LEGACY_EX) or mins2 <= 0:
-                continue
-            i0 = len(cl.events); p0 = len(cl.pages)
-            try:
-                def one(cname):
-                    left = dl - time.time()
-                    if left < 2:
-                        raise TimeoutError("持ち時間切れ")
-                    return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=min(EXTRA_TIMEOUT, left))
-                page = tf_pages.get(rid) or one(r["odds_cname"])
-                c7, c8 = _exotic_links(page, rid)
-                if not c7 or not c8:   # 空のまま「取れた」ことにしない。このレースだけ飛ばし、ほかのレースは続ける
-                    _note(ctx, "failed", rid=rid, what="オッズ（追加の時点）", mins=round(mins2, 1), err="リンクなし")
-                    continue
-                trio = jra.parse_odds_trio(one(c7))
-                tri = jra.parse_odds_trifecta(one(c8))
-                nos = sorted(no for x in (r["card"] or {}).get("runners", []) if (no := x.get("no")))
-                pairs = {}
-                for kind, pre in PAIR_PAGES.items():
-                    c = [x for x in jra.links(page, pre) if (jra.race_key(x) or {}).get("id") == rid]
-                    if c:
-                        pairs[kind] = odds_codec.pack_pairs(nos, jra.parse_odds_pairs(one(c[0])), kind)
-            except (RuntimeError, TimeoutError) as e:
-                # 取れなかった：この時点は保存しない（途中までの分も捨てる）。次の分にまだ期限内なら取り直す。この回はここで打ち切る
-                _note(ctx, "failed", rid=rid, what="オッズ（追加の時点）", mins=round(mins2, 1), err=type(e).__name__)
-                break
-            if ex_live is None:
-                ex_live = O.read(f"live/{date}.json", {"races": {}})
-            ex_live["races"].setdefault(rid, {})[str(min(due))] = {
-                "at": n2.isoformat(timespec="seconds"), "mins": round(mins2, 1), "nos": nos,
-                "trio": odds_codec.pack(nos, trio, False), "tri": odds_codec.pack(nos, tri, True), "pairs": pairs, "fetched": _span(cl, i0, p0),
-                "after_post": any(dt.datetime.fromisoformat(pg["done"]) >= dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST) for pg in cl.pages[p0:])}
-            r["ex"] += due
-            if len(due) > 1:
-                _note(ctx, "missed", rid=rid, what="3連系・2連系", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))
-            print(f"{rid} 発走{mins2:.0f}分前 追加の時点 3連○")
-    except Exception as e:  # noqa: BLE001  追加の時点で何が起きても、これまでの保存は止めない
-        print("追加の時点の取得に失敗（本体は続ける）", type(e).__name__)
-        _note(ctx, "failed", what="追加の時点（想定外）", err=type(e).__name__)
-
-    if CFG.get("prerace"):
-        try:   # この回で追加の時点にかかった秒数（次の回の遅れの原因の記録に使う）
-            Path(TIMING + ".extra").write_text(json.dumps({"start": t0, "extra": round(time.time() - t2b, 2) if deferred else 0}))
-        except Exception:  # noqa: BLE001
-            pass
+    # 2b. 追加の時点（15分前など）はこの回では取らない。予想と保存が済んだ後の、分の残り時間に別の起動（--extra-only）で取る
+    #     （第4回指示書 第3項：既存の取得処理を優先し、遅らせる可能性を無くす。第9回の監査 問題1）
     D.write(f"live/{date}.json", live)
     if ex_live is not None:
         O.write(f"live/{date}.json", ex_live, gz=True)

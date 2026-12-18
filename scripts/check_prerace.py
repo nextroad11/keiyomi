@@ -17,6 +17,11 @@ def main(argv, root=ROOT, out=print) -> int:
     anch = prerace.parse_anchors(text, date)
     live = D.read(f"live/{date}.json", None); ent = prerace.read_ledger(D, date, []); fl = prerace.read_fetchlog(D, date, [])
     exl = O.read(f"live/{date}.json", {"races": {}}) if O else {"races": {}}
+    # 追加の時点（15分前など）は別のファイル odds/extra/{date}.json にある。照合のために合わせる（同じ時点の名前が両方にあれば食い違い）
+    exx = O.read(f"extra/{date}.json", {"races": {}}) if O else {"races": {}}
+    dupx = [(rid, m) for rid, v in exx.get("races", {}).items() for m in v if m in (exl["races"].get(rid) or {})]
+    for rid, v in exx.get("races", {}).items():
+        exl["races"].setdefault(rid, {}).update({m: x for m, x in v.items() if m not in (exl["races"].get(rid) or {})})
     if not live:
         out(f"{date}: 予定のデータがありません"); return 2
     cant = []   # 判定できない理由
@@ -69,6 +74,7 @@ def main(argv, root=ROOT, out=print) -> int:
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
     for m in info3: out("  " + m)
+    if dupx: bad0.append(f"追加の時点のファイルと、これまでの3連系のファイルに同じ時点がある：{dupx[:5]}")
     allbad = bad0 + bad + bad2 + bad3
     for m in allbad[:30]: out("  食い違い: " + m)
     for m in cant: out("  判定できない: " + m)
@@ -109,6 +115,14 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     extra = [r for r in res if r not in sched]
     if extra: bad.append(f"予定に無いレースの結果がある：{extra[:5]}")
     info.append(f"予定 {len(sched)}レース：結果あり {len(done)}、結果がまだ {len(not_done)}")
+    # 結果のレースの名前・場・レースID（付け替えの検出。第9回の監査 D3c）
+    for rid, x in res.items():
+        r = races.get(rid) or {}
+        for k in ("id", "jcd", "venue", "kai", "day", "rno"):
+            if k in r and k in x and x[k] != r[k]:
+                bad.append(f"{rid} 結果の {k} が予定のレース（live）と違う：{r[k]} → {x[k]}")
+        if x.get("id") not in (None, rid) or (x.get("jcd") and rid.split("-")[1] != x["jcd"]):
+            bad.append(f"{rid} 結果のレースIDが合わない：{x.get('id')}・{x.get('jcd')}")
     if not_done: cant.append(f"結果を取っていないレースが {len(not_done)} ある（取得の途中なら当然。終わった日なら取り損ね）")
     # 発走後に受け取ったページの数（中身はこれまでどおり保存されている。研究で使うときは外す）
     ap_tf = sum(1 for r in races.values() for v in (r.get("tf") or {}).values() if v and v.get("after_post"))
@@ -230,6 +244,45 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 bad.append(f"{rid} 3連系 {m}分前：発走後の印が元のページの受け取り時刻と合わない")
     if late:
         cant.append(f"台帳の記録が終わった後に保存された時点が {len(late)} ある（開催中に設定を切った日なら当然。そうでなければ改変を疑う）：{late[:5]}")
+    # 時点の削除（第9回の監査 V3〜V5）：台帳にある発走前の単複・3連複のページが、どの時点にも使われていなければ食い違い。
+    # 使われ方：単複のページは、その回の単複の時点（at が受信の直後）か追加の時点（別の起動）。3連系だけが期限の回は、前の回の取得の失敗の後にしか無いので記録がある。
+    #   3連複のページは、3連系の時点の fetched の範囲内。
+    # 取れなかった記録（failed がそのレースに90秒以内）、発走予定以後のページ（結果の段・発走をまたぐ取得）は除く
+    fl_notes = prerace.read_fetchlog(D, date)["notes"]
+    def noted(rid, when):
+        return any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
+    tf_at = {}; ex_at = {}; ex_span = {}
+    for rid, r in races.items():
+        tf_at[rid] = [t(v["at"]) for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]
+    for rid, v in (exl or {}).get("races", {}).items():
+        ex_at[rid] = [t(x["at"]) for m, x in v.items() if x and str(m).isdigit() and int(m) not in EX_LOWER]   # 追加の時点（別の起動で単複のページを取り直す）だけ
+        ex_span[rid] = [(x["fetched"]["first"], x["fetched"]["last"]) for m, x in v.items() if x and str(m).isdigit() and (x.get("fetched") or {}).get("first")]
+    n_unused = 0
+    for (rid, kind), es in by.items():
+        if kind not in ("pw151ou", "pw157ou") or rid not in races: continue
+        pp = sched_post.get(rid) or races[rid].get("post")
+        if not pp: continue
+        post_ = dt.datetime.strptime(date + pp, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST)
+        for e in es:
+            dn = t(e["done"]) if e.get("done") else None
+            if dn is None or dn >= post_: continue
+            if kind == "pw151ou":
+                used = any(dn - dt.timedelta(seconds=1) <= a <= dn + dt.timedelta(seconds=1) for a in tf_at.get(rid, []) + ex_at.get(rid, []))
+            else:
+                used = any(f <= e["t"] <= l for f, l in ex_span.get(rid, []))
+            if not used and not noted(rid, dn):
+                n_unused += 1; bad.append(f"{rid} {'単複' if kind == 'pw151ou' else '3連複'}：台帳にある発走前のページ（{e['t'][11:19]}）が、どの時点にも使われていない（時点の削除）")
+    # 結果の中身（着順・馬・払戻など）を、結果のページ（元データ）から読み直して照合する
+    for rid, x in res.items():
+        sd = [e for e in by.get((rid, "pw01sde"), []) if e.get("done")]
+        if not sd:
+            if [e for e in nofile.get((rid, "pw01sde"), [])]: cant.append(f"{rid} 結果：元データの書き込みに失敗したページ")
+            else: cant.append(f"{rid} 結果：元のページが台帳に無い（設定を切った後に取った結果なら当然。そうでなければ削除を疑う）")
+            continue
+        e = max(sd, key=lambda y: y["done"]); got = jra.parse_result(prerace.read_raw(R, e["file"]).decode("cp932", errors="replace"))
+        diff = [k for k, v in got.items() if k not in ("id", "jcd", "venue", "kai", "day", "date", "rno") and _norm(x.get(k)) != _norm(v)]
+        if diff: n_ng += 1; bad.append(f"{rid} 結果：保存された値が元のページと合わない（{', '.join(diff[:4])}）")
+        else: n_ok += 1
     info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、3連系へのリンクが無く空 {n_nolink}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
     return bad, info
 

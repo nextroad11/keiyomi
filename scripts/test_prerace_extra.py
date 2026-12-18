@@ -70,7 +70,7 @@ def _p16f(c):   # 06場1R の単複のページだけ、09:59:00〜10:00:30 は�
 H.site.page = _p16f
 tmp, logs, ends = day(H, [("09:00:00", {}), ("09:30:00", {}), ("09:55:00", {}), ("09:57:00", {}), ("09:59:20", {}), ("09:59:40", {}), ("10:00:10", {}), ("10:00:40", {}), ("10:12:00", {"results": True}), ("10:13:00", {})])   # 10:00:10・10:00:40 は発走直後の回
 D, O, R = H.Store(tmp / "data"), H.Store(tmp / "odds"), H.Store(tmp / "raw")
-lv = D.read(f"live/{DATE}.json"); exl = O.read(f"live/{DATE}.json"); after = 0
+lv = D.read(f"live/{DATE}.json"); exl = harness.with_extra(O, DATE); after = 0
 for rid, r in lv["races"].items():
     post = T(r["post"])
     for m, v in r["tf"].items():
@@ -94,11 +94,11 @@ ok.append("17 取れなかった時点は、結果・確定オッズを取った
 # ---------- 18：追加の時点の時刻
 H = load(FULL); H.site.races = {("06", 2): "10:14", ("05", 1): "10:30"}; H.site.latency = 1.0
 tmp, _, _ = day(H, [("09:00:00", {}), ("09:44:00", {}), ("09:59:00", {})])
-e2 = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"].get(f"{DATE}-06-02", {}).get("15")
+e2 = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-02", {}).get("15")
 assert e2, "15分前が取れていない"
 a = dt.datetime.fromisoformat(e2["at"]); first = dt.datetime.fromisoformat(e2["fetched"]["first"])
-assert abs((T("10:14") - a).total_seconds() / 60 - e2["mins"]) < 0.06 and 0 <= (first - a).total_seconds() < 1.0, (e2["at"], e2["mins"], e2["fetched"])
-ok.append(f"18 追加の時点の at は取り始めの時刻（{e2['at'][11:19]}、最初のページ {e2['fetched']['first'][11:19]}）、mins はその時刻から発走までの分（{e2['mins']}）")
+assert abs((T("10:14") - a).total_seconds() / 60 - e2["mins"]) < 0.06 and 0 <= (a - first).total_seconds() < 2.0, (e2["at"], e2["mins"], e2["fetched"])
+ok.append(f"18 追加の時点の at は単複のページを受け取った直後の時刻（{e2['at'][11:19]}、最初の要求 {e2['fetched']['first'][11:19]}）、mins は取り始めの時刻から発走までの分（{e2['mins']}）。予想と保存の後の別の起動で取る")
 
 # ---------- 19：A（05-1 10:10）の10分前と、B（06-1 10:15）の15分前が 10:00 の同じ回。B の3連単だけ遅い
 def slow(sec):
@@ -136,7 +136,7 @@ def nolink(c):
     h = p0(c)
     return _re.sub(r"pw15[3-8]ou\S+", "", h) if c[:7] == "pw151ou" and H.site.key("05", 1) in c else h
 H.site.page = nolink; _, l2, e2_ = day(H, [("09:45:00", {}), ("09:46:00", {})], tmp); H.site.page = p0
-exn = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"]
+exn = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"]
 assert "15" not in exn.get(f"{DATE}-05-01", {}) and "15" in exn[f"{DATE}-06-01"] and "15" in exn[f"{DATE}-07-01"] and e2_ == ["ok", "ok"], ({k: sorted(v) for k, v in exn.items()}, e2_)
 fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
 assert any(n.get("err") == "リンクなし" and n.get("rid") == f"{DATE}-05-01" for n in fl["notes"])
@@ -178,18 +178,20 @@ for tag, cfg in (("なし", None), ("あり", FULL)):
     Hx = load(cfg); spy(Hx, tag); Hx.site.races = {("06", 1): "10:00"}; day(Hx, [("09:00:00", {}), ("09:31:00", {})])
 Hp = load(FULL); spy(Hp, "前日"); Hp.run("20:00:00", Hp.newtmp(), ["--preview"])
 rec = {t: [x.record for tt, x in made if tt == t] for t in ("なし", "あり", "前日")}
-assert rec == {"なし": [False, False], "あり": [True, True], "前日": [False]}, rec
+assert rec == {"なし": [False, False], "あり": [True] * 4, "前日": [False]}, rec   # 設定ありは1回ごとに本体と追加の時点の2つの起動
 assert all(not x.events and not x.pages for t, x in made if t != "あり")
-dsrc = (ROOT / "scraper" / "daily.py").read_text()
-assert 'if CFG.get("prerace"):   # 設定なしでは何も持たない' in dsrc and "tf_pages[rid] = html" in dsrc.split('if CFG.get("prerace"):   # 設定なしでは何も持たない')[1][:80]
 ok.append("22 jra.Client の既定は何もためない。設定なしと前日の取得（--preview）の daily は record=False、設定ありの開催日だけ record=True")
 
 # ---------- 23：台帳のハッシュと時刻、打ち切りの秒数
 H = load(FULL); H.site.races = {("06", 1): "10:05"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:36:00", {})])
 D2 = H.Store(tmp / "data"); f = H.prerace._chunks(D2, "ledger", DATE)[1]; cc = D2.read(f"ledger/{DATE}/{f.name}"); cc[0]["t"] = cc[0]["t"].replace(":", ";", 1)
 H.prerace._write(D2, f"ledger/{DATE}/{f.name}", cc); assert any("連鎖が切れている" in b for b in H.prerace.verify(D2, None, DATE, check_raw=False))
-assert (H.daily.EXTRA_START, H.daily.EXTRA_PAGE, H.daily.EXTRA_TIMEOUT) == (20, 35, 8)
-ok.append("23 台帳の時刻だけの書き換えも連鎖の切れとして検知。追加の時点の打ち切りは 20秒・35秒・待ち時間8秒")
+# 保存時刻（saved）：台帳の全ページにあり、要求 ≤ 受信 ≤ 保存 の順（第4回指示書 第2項：時刻の区別。第9回の監査 D2d）
+H = load(FULL); H.site.races = {("06", 1): "10:05"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:36:00", {}), ("09:49:00", {})])   # 改変していない1日（15分前の起動も含む）
+pg = [e for e in H.prerace.read_ledger(H.Store(tmp / "data"), DATE) if e["type"] == "page"]
+P_ = dt.datetime.fromisoformat
+assert pg and all(e.get("saved") and P_(e["t"]) <= P_(e["done"]) <= P_(e["saved"]) for e in pg), [(e["t"], e.get("done"), e.get("saved")) for e in pg if not (e.get("saved") and P_(e["t"]) <= P_(e["done"]) <= P_(e["saved"]))][:3]
+ok.append("23 台帳の時刻だけの書き換えも連鎖の切れとして検知。台帳の全ページに要求・受信・保存の時刻があり、その順")
 
 # ---------- 24：確認の道具
 import importlib.util
@@ -197,6 +199,7 @@ spec = importlib.util.spec_from_file_location("check_prerace", ROOT / "scripts" 
 H = load(FULL); H.site.races = {("06", 1): "10:05", ("06", 2): "10:20"}; tmp = H.newtmp(); anc = ""
 _p0 = H.site.page
 def _vary(c):   # オッズの値が時刻で変わるようにする（変わらないと、別の時点の値を写しても見分けられない）
+    if c[:7] in ("pw01sli", "pw01srl") and not H.site.results: return harness.PAD   # 結果の一覧がまだ無い（偽のサイトの不足で例外にしない）
     h = _p0(c)
     return h.replace("45.6", f"{45.6 + int(H.clock.t // 60) % 50 / 10:.1f}") if c[:7] == "pw157ou" else h
 H.site.page = _vary
@@ -217,8 +220,8 @@ rc, txt = check(tmp); assert rc == 0 and "不一致 0、元のページが見つ
 
 def clone():
     t2 = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); [shutil.copytree(tmp / d, t2 / d) for d in ("data", "odds", "raw")]; return t2
-t2 = clone(); Ox = H.Store(t2 / "odds"); ex = Ox.read(f"live/{DATE}.json"); r2 = ex["races"][f"{DATE}-06-02"]; assert "15" in r2 and "10" in r2
-r2["10"] = {**r2["15"], "at": r2["10"]["at"], "mins": r2["10"]["mins"], "fetched": r2["10"]["fetched"]}; Ox.write(f"live/{DATE}.json", ex, gz=True)
+t2 = clone(); Ox = H.Store(t2 / "odds"); ex = Ox.read(f"live/{DATE}.json"); r2 = ex["races"][f"{DATE}-06-02"]; r15 = Ox.read(f"extra/{DATE}.json")["races"][f"{DATE}-06-02"]; assert "15" in r15 and "10" in r2
+r2["10"] = {**r15["15"], "at": r2["10"]["at"], "mins": r2["10"]["mins"], "fetched": r2["10"]["fetched"]}; Ox.write(f"live/{DATE}.json", ex, gz=True)
 rc, txt = check(t2); assert rc == 1 and "保存された値が元のページと合わない" in txt, txt[-400:]
 t2 = clone(); Dx = H.Store(t2 / "data"); res = Dx.read(f"results/{DATE}.json"); res["races"].pop(f"{DATE}-06-01"); Dx.write(f"results/{DATE}.json", res)
 rc, txt = check(t2); assert rc == 1 and "結果のファイルに無い" in txt
@@ -231,4 +234,15 @@ t2 = clone(); Dx = H.Store(t2 / "data"); f0 = H.prerace._chunks(Dx, "ledger", DA
 rc, txt = check(t2); assert rc in (1, 2) and rc != 0
 ok.append("24 確認の道具：15分前の値を10分前に写す・単複の値を変える・結果を1レース消す・確定オッズを1レース消す、はどれも食い違い（終了1）。最初の行が予定でない台帳は問題なしにならない")
 
+# ---------- 25：追加の時点が途中で失敗したら、その時点は保存しない（取れた分だけで埋めない。第9回の監査 D8d）
+for bad_kind in ("pw158ou", "pw157ou", "pw155ou"):
+    H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {})])
+    _, lg, en = day(H, [("09:45:00", {"fail": {bad_kind}})], tmp)
+    xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {})
+    fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
+    assert "15" not in xx and any(n.get("what") == "オッズ（追加の時点）" and n.get("type") == "failed" for n in fl["notes"]), (bad_kind, sorted(xx), [n for n in fl["notes"] if n.get("type") == "failed"][:3])
+    _, lg, en = day(H, [("09:46:00", {})], tmp)   # 次の分に、まだ期限内なら取り直す
+    xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {})
+    assert "15" in xx and xx["15"]["at"].startswith("2099-12-31T09:46"), (bad_kind, sorted(xx))
+ok.append("25 追加の時点で3連単・3連複・枠連〜馬単のどれかのページが取れなければ、その時点は保存せず失敗を記録し、次の分に取り直す")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

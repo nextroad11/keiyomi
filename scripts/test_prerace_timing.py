@@ -64,14 +64,18 @@ def run(cfg, latency, post):
 
 
 for lname, lat in (("0.3秒", 0.3), ("1〜4秒（ばらつき）", rl(1.0, 4.0)), ("2〜6秒（ばらつき）", rl(2.0, 6.0))):
-    for pname, post in (("10秒", 10.0), ("25秒", 25.0), ("35秒", 35.0), ("10〜40秒（回ごとに変わる）", lambda t: 10 + zlib.crc32(str(int(t // 60)).encode()) % 31)):
+    SPIKE = {ts(x) for x in ("09:35", "09:40", "09:50", "10:05", "10:10", "10:20", "10:25", "10:40", "10:50", "11:10")}   # 15分前の回が多い分
+    for pname, post in (("10秒", 10.0), ("25秒", 25.0), ("35秒", 35.0), ("10〜40秒（回ごとに変わる）", lambda t: 10 + zlib.crc32(str(int(t // 60)).encode()) % 31),
+                        ("ふだん10秒・急に25秒", lambda t: 25.0 if int(t // 60) * 60 in SPIKE else 10.0), ("ふだん10秒・急に45秒", lambda t: 45.0 if int(t // 60) * 60 in SPIKE else 10.0),
+                        ("ふだん5秒・急に55秒", lambda t: 55.0 if int(t // 60) * 60 in SPIKE else 5.0)):
         Ha, ta, ra = run(None, lat, post); Hb, tb, rb = run(FULL, lat, post)
         sa, sb = [r["start"] for r in ra], [r["start"] for r in rb]
         assert sa == sb, (lname, pname, "実行の時刻が違う", sorted(set(sa) - set(sb))[:5], sorted(set(sb) - set(sa))[:5])
+        assert not Hb.overrun, (lname, pname, "追加の時点の起動が次の分の境目の2秒前を過ぎた", Hb.overrun[:3])
         assert [r["end"] for r in ra] == [r["end"] for r in rb], (lname, pname, "終わり方が違う")
         va, vb = harness.legacy_view(Ha, ta), harness.legacy_view(Hb, tb)
         assert va == vb, (lname, pname, "これまでの保存内容が違う")
-        ex = Hb.Store(tb / "odds").read(f"live/{DATE}.json", {"races": {}}); n15 = sum("15" in v for v in ex["races"].values())
+        ex = harness.with_extra(Hb.Store(tb / "odds"), DATE); n15 = sum("15" in v for v in ex["races"].values())
         fl = Hb.prerace.read_fetchlog(Hb.Store(tb / "data"), DATE)
         sk = sum(1 for n in fl["notes"] if n.get("type") == "extra_skipped")
         # 15分前を取れなかったレースは、後から別の時点で埋めていないこと（15 の時点の mins が 15 以下・発走前）
