@@ -1,4 +1,4 @@
-"""自動テスト15項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
+"""自動テスト17項目（研究計画書12章の7項目＋本番との一致＋履歴＋外部監査の指摘の再現＋最適化の収束）。1つでも落ちたら、その検証結果は有効としない。
 使い方：python3 research/tests/run_all.py  （先に research/walkforward.py を実行して買い目ファイルを作っておく）"""
 import sys, pickle, copy, base64, subprocess, traceback, pathlib, numpy as np, pandas as pd
 sys.path.insert(0, "/home/claude/rs/model"); sys.path.insert(0, "/home/claude/rs/research")
@@ -245,12 +245,28 @@ def t15_known_data_issues():
     return out.stdout.strip().splitlines()[-1][3:]
 
 
+def t16_e2e():
+    """学習から予測・採点までの一貫テスト（架空のデータ。第5回指示書 第6項）"""
+    out = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "test_e2e.py")], capture_output=True, text=True)
+    assert out.returncode == 0, (out.stdout[-300:], out.stderr[-400:])
+    return " ／ ".join(l[3:60] for l in out.stdout.strip().splitlines() if l.startswith("合格"))
+
+
+def t17_jump():
+    """障害レースの判定：レース名（surface_of）と、出走条件の欄（age に「障害」）が全レースで一致する（研究側の独立監査 #17）"""
+    import features as F
+    both = sum(1 for r in R if (F.surface_of(r) == "障害") and ("障害" in str(r.get("age", ""))))
+    diff = [r["id"] for r in R if (F.surface_of(r) == "障害") != ("障害" in str(r.get("age", "")))]
+    assert not diff and both > 1000, (both, diff[:5])
+    return f"{len(R)}レース中、障害 {both}レースで2つの判定が一致（食い違い0）"
+
+
 if __name__ == "__main__":
     ok = True
     for name, fn in (("1 結果の混入", t1_outcome_leak), ("2 未来データの混入", t2_future_leak), ("3 確率の正規化", t3_normalization), ("4 着順の排他性", t4_exclusivity),
                      ("5 同着", t5_deadheat), ("6 取消・返還", t6_refund), ("7 採点", t7_scoring),
                      ("8 本番と研究の一致", t8_prod_match), ("9 取消・除外を過去走に入れない", t9_history_scratch),
-                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits), ("12 同着馬の並び順", t12_deadheat_order), ("13 最適化の安定性", t13_fit_stability), ("14 レースの格", t14_grades), ("15 データの既知の食い違い", t15_known_data_issues)):
+                     ("10 外部監査の指摘の再現テスト", t10_external_audit), ("11 最適化の収束", t11_fits), ("12 同着馬の並び順", t12_deadheat_order), ("13 最適化の安定性", t13_fit_stability), ("14 レースの格", t14_grades), ("15 データの既知の食い違い", t15_known_data_issues), ("16 学習から採点までの一貫テスト", t16_e2e), ("17 障害レースの判定", t17_jump)):
         try:
             print(f"合格 {name}：{fn()}", flush=True)
         except Exception as e:  # noqa: BLE001
