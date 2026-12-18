@@ -27,7 +27,7 @@ jobs:
       - name: 試験
         run: |
           git config --global user.name t; git config --global user.email t@invalid
-          if [ "${{ matrix.cand }}" = new ]; then CAND=$(git rev-parse HEAD~1); else CAND=$(git rev-parse 1c90b97e); fi   # このブランチの最後のコミットは試験の道具だけ
+          if [ "${{ matrix.cand }}" = new ]; then CAND=$(git rev-parse 7a3d4852); else CAND=$(git rev-parse 1c90b97e); fi   # 候補のコミットを名指しする
           bash scripts/trial/run_trial.sh . 795a4c94 "$CAND" out
       - uses: actions/upload-artifact@v4
         if: always()
