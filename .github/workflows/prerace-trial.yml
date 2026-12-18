@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cand: [new, approved]   # new＝このブランチの1つ前（最新の候補）、approved＝1c90b97e（第5回指示書で承認された候補）
+        cand: [new, approved]   # new＝4f0ebbe0（最新の候補）、approved＝1c90b97e（第5回指示書で承認された候補）
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: 試験
         run: |
           git config --global user.name t; git config --global user.email t@invalid
-          if [ "${{ matrix.cand }}" = new ]; then CAND=$(git rev-parse 7a3d4852); else CAND=$(git rev-parse 1c90b97e); fi   # 候補のコミットを名指しする
+          if [ "${{ matrix.cand }}" = new ]; then CAND=$(git rev-parse 4f0ebbe0); else CAND=$(git rev-parse 1c90b97e); fi   # 候補のコミットを名指しする
           bash scripts/trial/run_trial.sh . 795a4c94 "$CAND" out
       - uses: actions/upload-artifact@v4
         if: always()

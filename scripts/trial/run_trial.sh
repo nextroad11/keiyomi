@@ -89,6 +89,8 @@ rc = ck.main(["x", date, str(lf), str(root / "raw")], root=root, out=lines.appen
 print("確認の道具 終了", rc); print("\n".join("  " + l for l in lines[-25:]))
 PY
 cat "$OUT/summary.txt" | tee -a "$OUT/steps.log" | tail -40
+echo "== 回ごとの所要時間（timing.jsonl そのまま）"; cat "$OUT/timing.jsonl" 2>/dev/null
+echo "== ループのログ（強制終了・遅れ・取れなかった時点の行）"; grep -n -E "Killed|killed|強制|遅れ|missed|取れ|TIMING|Traceback|Error" "$OUT/loop.log" | cut -c1-240 | head -120
 # 4. バックアップから戻す（手順書どおり）と確かめ
 cd "$W/ctl" && for b in main data odds; do git push -q -f origin "backup-$b:$b" 2>/dev/null || git push -q -f origin "refs/remotes/origin/backup-$b:refs/heads/$b" 2>/dev/null; done
 for b in main data odds; do [ "$(git -C "$W/origin.git" rev-parse $b)" = "$(git -C "$W/origin.git" rev-parse backup-$b)" ] && log "バックアップから戻した $b：一致" || log "バックアップから戻した $b：一致しない"; done
