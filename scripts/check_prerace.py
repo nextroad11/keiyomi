@@ -29,7 +29,7 @@ def main(argv, root=ROOT, out=print) -> int:
     cant = []   # 判定できない理由
     bad0 = []   # 食い違い（台帳の形）
     ev, notes = fl["events"], fl["notes"]; pages = [e for e in (ent or []) if e["type"] == "page"]
-    out(f"{date}: 予定 {len(live['races'])}レース、台帳 {len(ent or [])}行、アクセス {len(ev)}回（成功 {sum(e['ok'] for e in ev)}、失敗 {sum(not e['ok'] for e in ev)}、やり直し {sum(e['try'] > 1 for e in ev)}）")
+    out(f"{date}: 予定 {len(live['races'])}レース、台帳 {len(ent or [])}行、アクセス {len(ev)}回（成功 {sum(bool(e.get('ok')) for e in ev)}、失敗 {sum(not e.get('ok') for e in ev)}、やり直し {sum((e.get('try') or 1) > 1 for e in ev)}）")
     if ent:
         out(f"台帳の先頭ハッシュ: {ent[-1].get('h')}（通知で届いた値と見比べる）")
     out("ページの種類ごとの件数: " + str(dict(collections.Counter(prerace.KINDS.get(e.get("kind"), e.get("kind")) for e in pages))))
@@ -46,7 +46,7 @@ def main(argv, root=ROOT, out=print) -> int:
                 for txt in (v.get("status") or {}).values(): st["取消・除外" if ("取消" in txt or "除外" in txt) else "そのほかの文字"] += 1
     out(f"その時点のページから読めた項目（時点の数）: {dict(hd)}  単勝の欄が数字でなかった数: {dict(st)}")
     out("取れなかった時点・失敗の記録: " + str(dict(collections.Counter(n["type"] + ":" + str(n.get("what")) for n in notes))))
-    out("失敗の内訳: " + str(dict(collections.Counter(str(e["status"]) + "/" + str(e["err"]) for e in ev if not e["ok"]))))
+    out("失敗の内訳: " + str(dict(collections.Counter(str(e.get("status")) + "/" + str(e.get("err")) for e in ev if not e.get("ok")))))
     if not ent:
         cant.append("台帳が無い・0行（保存を入れる前の開催日か、全部の削除。外の控えがあれば下に食い違いとして出る）")
     elif ent[0].get("type") != "schedule":
@@ -85,6 +85,10 @@ def main(argv, root=ROOT, out=print) -> int:
                 import re as _re
                 k = int((_re.search(r"台帳に無い元データが (\d+) 個", m) or [0, 0])[1])
                 if 0 < k <= n_ok: moved.append(m)
+            elif "取得の記録の成功" in m and "台帳のページ" in m:   # 書きかけの記録ファイルの成功の分だけ多い場合に限る
+                import re as _re
+                g = _re.search(r"取得の記録の成功 (\d+) 回と、台帳のページ (\d+) 行", m)
+                if g and 0 < int(g[1]) - int(g[2]) <= n_ok: moved.append(m)
         bad = [m for m in bad if m not in moved]
         for m in moved: cant.append(m + "（強制終了された追加の起動の書きかけ。改変かどうか判定できない）")
         info3.append(f"強制終了された追加の起動の書きかけ：取得の記録 {len(kc)}ファイル（成功 {n_ok}回）")
@@ -354,4 +358,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        rc = main(sys.argv)
+    except Exception as e:  # noqa: BLE001  形の崩れた記録などで途中で止まった：正常とは言わない（判定不能）
+        print(f"結果: 判定不能（確認の道具が途中で止まった：{type(e).__name__}: {e}。記録の形が崩れている可能性。改変を疑って調べる）"); rc = 2
+    sys.exit(rc)

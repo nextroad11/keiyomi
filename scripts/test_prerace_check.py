@@ -550,6 +550,47 @@ ok.append(f"KIL1 追加の起動が書き込みの途中で止まった日（実
 k0 = dt.datetime.fromisoformat(nk[0]["start"]).timestamp()
 w = del_between(Hx, tx, a, "KIL2", k0 + 75, k0 + 7200)
 ok.append(f"KIL2 強制終了のあった日でも、その起動の70秒より後の時点（{w}）を消すと異常（終了1）")
+# KIL3 強制終了のあった日でも、書きかけとみなすのは「中の時刻がすべてその起動の70秒に入る記録ファイル」と「その成功の数までの台帳に無い元データ」だけ（第13回の監査 A の修正の幅）
+def forge_chunk(t2, secs, n_ok):
+    D2_ = Hx.Store(t2 / "data"); n = len(Hx.prerace._chunks(D2_, "fetchlog", DATE))
+    e0 = next(e for f in Hx.prerace._chunks(D2_, "fetchlog", DATE) for e in (D2_.read(f"fetchlog/{DATE}/{f.name}") or {}).get("events", []) if e.get("ok"))   # 本物の行の形を写す
+    ev = [{**e0, "t": dt.datetime.fromtimestamp(k0 + s_, JST).isoformat(timespec="seconds")} for s_ in secs[:n_ok]]
+    Hx.prerace._write(D2_, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": ev, "notes": []}); return f"{n:05d}.json"
+def orphan_raw(t2, k):
+    rd = next(p_ for p_ in (t2 / "raw").rglob(DATE) if p_.is_dir() and list(p_.glob("*.json")))
+    src = sorted(rd.glob("*.json"))[0]
+    for i in range(k): shutil.copy(src, rd / f"zz{i:03d}.json")
+t2 = clone(tx); nm = forge_chunk(t2, [300], 1); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("記録の追加" in l and nm in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+t2 = clone(tx); nm = forge_chunk(t2, [10], 1); rc0, lines0 = check(t2, a); orphan_raw(t2, 3); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc0 == 2 and not [l for l in lines0 if "食い違い:" in l], (rc0, [l for l in lines0 if "食い違い" in l][:4])   # 70秒の中・1回成功の書きかけだけ：判定不能（異常にしない）
+assert rc == 1 and any("台帳に無い元データ" in l for l in lines if "食い違い:" in l), (rc0, rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+ok.append(f"KIL3 強制終了のあった日でも、その起動の70秒の外の時刻を含む記録ファイルの追加、成功の数を超える台帳に無い元データは異常（終了1）（70秒の中・1回成功のファイルだけなら終了{rc0}）")
+# KIL4 その日の最後の追加の起動が強制終了された（後に追加の起動が無いので extra_killed は書かれず、「実行中」の印だけが残る）：判定不能（終了2）。異常にしない（第13回の監査 S19）
+Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+def pgk4(c, Hx=Hx, px=px):
+    Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+Hx.site.page = pgk4
+tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00"); w0 = Hx.prerace._write; hit = []
+def wk4(S, rel, obj):
+    if rel.startswith("extra/") and not hit: hit.append(rel); raise Kill()
+    return w0(S, rel, obj)
+while t < T("10:45:00"):
+    o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_
+    if not hit:   # 止めた後は追加の起動をしない（その日の最後の追加の起動だった場合）
+        Hx.daily.prerace._write = wk4
+        try:
+            Hx.extra_stage(tx, 0.0)
+        except Kill:
+            pass
+        Hx.daily.prerace._write = w0
+    if (tx / "done").exists(): break
+    t = (int(Hx.clock.t) // 60 + 1) * 60
+mk4 = Hx.Store(tx / "data").read(f"extra_running/{DATE}.json", None)
+assert hit and mk4 and mk4.get("start") and not [n for n in notes_of(Hx, tx) if n["type"] == "extra_killed"], (hit, mk4)
+rc, lines = check(tx, a)
+assert rc == 2 and any("強制終了" in l for l in lines) and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:5])
+ok.append(f"KIL4 その日の最後の追加の起動が書き込みの途中で止まった（実際に止めた：{hit[0]}、印だけが残る）：判定不能（終了2）。異常にしない")
 # PRE1 予定が読めない朝（09:00 に一覧のページが 503）に書かれた、台帳ができる前の取得の記録も守る：行を足すと異常
 Hx, tx, a, ends = ab_day({"09:00": (("fail", {"pw01dli", "ALL"}),)})
 fl0 = Hx.prerace._chunks(Hx.Store(tx / "data"), "fetchlog", DATE)
