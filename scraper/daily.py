@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -67,6 +68,50 @@ BUDGET = 50  # 1回で使う秒数の目安（次の分にはみ出さない）
 EXTRA_START = 20    # 追加の時点：この秒数を過ぎていたら、そのレースの分は始めない
 EXTRA_PAGE = 35     # 追加の時点：この秒数を過ぎていたら、次のページは取らない（その時点は保存しない）。この後に予想と保存の時間が要るので、早めに切り上げる
 EXTRA_TIMEOUT = 8   # 追加の時点：1ページの通信の待ち時間（秒）。やり直しはしない
+# 第4回指示書 第3項（条件Bの解消）：追加の時点は、これまでの取得（次の分の回）を遅らせない範囲でだけ取る。
+# 次の分の境目から、直近の予想と保存にかかった時間（いちばん長いもの）と余裕を引いた時刻を締め切りにする。
+TIMING = os.environ.get("KEIYOMI_TIMING", "/tmp/keiyomi_timing.jsonl")   # ワークフローが1回ごとの所要時間を書く（設定ありのときだけ読む）
+POST_DEFAULT = 30   # 予想と保存の時間がまだ分からないときの見込み（秒）
+POST_RECENT = 10    # 直近何回ぶんの最長を見込みにするか
+EXTRA_MARGIN = 5    # 締め切りの余裕（秒）
+
+
+def _timing(path=None) -> list:
+    """ワークフローが書いた1回ごとの所要時間（新しい順ではなく書いた順）。読めなければ空"""
+    try:
+        return [json.loads(x) for x in Path(path or TIMING).read_text().splitlines() if x.strip()][-50:]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _post_est(tm) -> float:
+    xs = [float(x.get("predict", 0)) + float(x.get("save", 0)) for x in tm[-POST_RECENT:] if "predict" in x]
+    return max(xs) if xs else POST_DEFAULT
+
+
+def _extra_deadline(t0, tm) -> float:
+    """追加の時点の締め切り（エポック秒）。この後に予想と保存が入っても、次の分の回が遅れない時刻"""
+    return (int(t0) // 60 + 1) * 60 - _post_est(tm) - EXTRA_MARGIN
+
+
+def _delay_note(ctx, t0, races, date, tm):
+    """前の回から1分を超えて空いた（分が飛んだ）とき、発生時刻・原因の内訳・対象レース・影響範囲を取得の記録に残す"""
+    if not tm or "start" not in tm[-1]:
+        return
+    last = tm[-1]; prev = float(last["start"])
+    gap = int(t0) // 60 - int(prev) // 60
+    if gap < 2 or t0 - prev > 600:   # 1分ごとの回なら gap は1。10分以上空いたのは別の実行（再起動など）として扱わない
+        return
+    lo, hi = (int(prev) // 60 + 1) * 60, (int(t0) // 60) * 60   # 回が無かった分（lo 以上 hi 未満）
+    hit = []
+    for rid, r in races.items():
+        if not r.get("post"): continue
+        pt = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST).timestamp()
+        ms = [m for m in sorted(set(TF_MARKS) | set(LEGACY_EX)) if lo <= pt - m * 60 < hi]
+        if ms or lo <= pt + RESULT_AFTER * 60 < hi: hit.append({"rid": rid, "marks": ms})
+    _note(ctx, "delay", prev_start=dt.datetime.fromtimestamp(prev, JST).isoformat(timespec="seconds"),
+          start=dt.datetime.fromtimestamp(t0, JST).isoformat(timespec="seconds"), skipped_minutes=gap - 1,
+          cause={k: last.get(k) for k in ("daily", "extra", "predict", "save", "raw_push") if k in last}, races=hit)
 
 
 def now_jst() -> dt.datetime:
@@ -83,7 +128,7 @@ def main():
         if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
             try:
                 R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
-                st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)))
+                st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)), now=now_jst())
             except Exception as e:  # noqa: BLE001  例外の中身（アドレスなど）は公開ログに出さない
                 st = None; print("発走前データの保存に失敗（本体は続ける）", type(e).__name__)
             if st and st["n"] and ctx.get("all_done") and CFG.get("notify_anchor"):
@@ -146,6 +191,9 @@ def _run(ctx):
 
     races = live["races"]
     ctx["live"] = live
+    tm = _timing() if CFG.get("prerace") else []   # 設定なしでは読まない（これまでと同じ動き）
+    if CFG.get("prerace"):
+        _delay_note(ctx, t0, races, date, tm)
     # 出馬表（未取得のものを、発走の早い順に）
     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
         if time.time() - t0 > BUDGET:
@@ -283,10 +331,17 @@ def _run(ctx):
 
     # 2b. 追加の時点（15分前など）。これまでの取得（時点・結果）が全部済んだ後で、時間が残っているときだけ取る。
     #     ここで何が起きても本体の保存（この下）は必ず行う。やり直しはしない。1分をはみ出さないよう、始める条件とページごとの条件を置く。
+    t2b = time.time(); dl = min(t0 + EXTRA_PAGE, _extra_deadline(t0, tm)) if deferred else 0
+    if deferred and time.time() > min(t0 + EXTRA_START, dl - EXTRA_TIMEOUT):
+        _note(ctx, "extra_skipped", races=deferred, reason="持ち時間なし", post_est=round(_post_est(tm), 1),
+              deadline=dt.datetime.fromtimestamp(dl, JST).isoformat(timespec="seconds"))
+        deferred = []
     try:
         for rid in deferred:
             r = races[rid]
-            if time.time() - t0 > EXTRA_START or not r["odds_cname"] or not r["post"]:
+            if time.time() > min(t0 + EXTRA_START, dl - EXTRA_TIMEOUT):
+                _note(ctx, "extra_skipped", rid=rid, reason="持ち時間なし", post_est=round(_post_est(tm), 1)); continue
+            if not r["odds_cname"] or not r["post"]:
                 continue
             n2 = now_jst(); mins2 = (dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST) - n2).total_seconds() / 60
             due = [m for m in EX_MARKS if mins2 <= m and m not in r["ex"]]
@@ -295,9 +350,10 @@ def _run(ctx):
             i0 = len(cl.events); p0 = len(cl.pages)
             try:
                 def one(cname):
-                    if time.time() - t0 > EXTRA_PAGE:
+                    left = dl - time.time()
+                    if left < 2:
                         raise TimeoutError("持ち時間切れ")
-                    return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=EXTRA_TIMEOUT)
+                    return cl.get("/JRADB/accessO.html", cname, tries=1, timeout=min(EXTRA_TIMEOUT, left))
                 page = tf_pages.get(rid) or one(r["odds_cname"])
                 c7, c8 = _exotic_links(page, rid)
                 if not c7 or not c8:   # 空のまま「取れた」ことにしない。このレースだけ飛ばし、ほかのレースは続ける
@@ -329,6 +385,11 @@ def _run(ctx):
         print("追加の時点の取得に失敗（本体は続ける）", type(e).__name__)
         _note(ctx, "failed", what="追加の時点（想定外）", err=type(e).__name__)
 
+    if CFG.get("prerace"):
+        try:   # この回で追加の時点にかかった秒数（次の回の遅れの原因の記録に使う）
+            Path(TIMING + ".extra").write_text(json.dumps({"start": t0, "extra": round(time.time() - t2b, 2) if deferred else 0}))
+        except Exception:  # noqa: BLE001
+            pass
     D.write(f"live/{date}.json", live)
     if ex_live is not None:
         O.write(f"live/{date}.json", ex_live, gz=True)

@@ -93,7 +93,7 @@ ok.append("17 取れなかった時点は、結果・確定オッズを取った
 
 # ---------- 18：追加の時点の時刻
 H = load(FULL); H.site.races = {("06", 2): "10:14", ("05", 1): "10:30"}; H.site.latency = 1.0
-tmp, _, _ = day(H, [("09:00:00", {}), ("09:44:00", {}), ("09:59:10", {})])
+tmp, _, _ = day(H, [("09:00:00", {}), ("09:44:00", {}), ("09:59:00", {})])
 e2 = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"].get(f"{DATE}-06-02", {}).get("15")
 assert e2, "15分前が取れていない"
 a = dt.datetime.fromisoformat(e2["at"]); first = dt.datetime.fromisoformat(e2["fetched"]["first"])

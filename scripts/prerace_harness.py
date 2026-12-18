@@ -94,6 +94,7 @@ def load(src):
     sys.path[:] = [p for p in sys.path if "/scraper" not in p and "/model" not in p]
     sys.path.insert(0, str(src / "scraper"))
     import time as _time
+    os.environ["KEIYOMI_TIMING"] = str(pathlib.Path(tempfile.mkdtemp(prefix="timing_")) / "timing.jsonl")   # 1回ごとの所要時間（ワークフローが書くもの）。試験ごとに別にする
     clock = Clock(); site = Site(clock)
     real = (_time.time, _time.sleep)
     import jra, daily
@@ -103,6 +104,7 @@ def load(src):
     except ImportError:
         prerace = None
     H = types.SimpleNamespace(src=src, clock=clock, site=site, jra=jra, daily=daily, Store=Store, prerace=prerace, real=real, DATE=DATE)
+    H.timing = pathlib.Path(os.environ["KEIYOMI_TIMING"])
     # 時計の差し替え（jra と daily が使う time モジュールだけ。実時間の計測は H.real を使う）
     vt = types.SimpleNamespace(time=clock.time, sleep=clock.sleep)
     jra.time = vt; daily.time = vt
@@ -176,7 +178,16 @@ def simulate(H, start, end, tmp, inject=None, raw=True, post=0.0):
         s = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M:%S")
         for k, v in inject.get(s[:5], {}).items(): setattr(H.site, k, v)
         n0 = len(H.site.requests)
-        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t; H.clock.t += post
+        o, e = H.run(s, tmp, raw=raw); dur = H.clock.t - t
+        pv = post(t) if callable(post) else post   # post は秒数、または回の開始時刻から秒数を返す関数
+        H.clock.t += pv
+        # ワークフローと同じく、1回ごとの所要時間を書く（追加の時点の締め切りと遅れの記録が読む）
+        xf = pathlib.Path(str(H.timing) + ".extra"); ex = 0
+        if xf.exists():
+            try: ex = json.loads(xf.read_text()).get("extra", 0)
+            except Exception: ex = 0
+            xf.unlink()
+        with open(H.timing, "a") as f: f.write(json.dumps({"start": t, "daily": round(dur, 2), "extra": ex, "predict": pv, "save": 0, "raw_deferred": 0}) + "\n")
         H.site.fail, H.site.boom, H.site.raise_on = set(), 0, None
         recs.append({"start": s, "dur": round(dur, 1), "end": e, "out": o, "req": len(H.site.requests) - n0})
         if (tmp / "done").exists(): break
