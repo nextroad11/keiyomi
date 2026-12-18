@@ -30,7 +30,7 @@ research/feats.py の build が作る。列：レース・馬の基本項目、`
 
 | 場所 | 中身 | 時刻の項目 |
 |---|---|---|
-| data: `enc/ledger/{日付}/00000.json…` | 台帳（追記だけの連番ファイル）。1行目は予定レースの一覧（type=schedule：[レースID, 発走予定時刻] と sha256）。以後は取得したページ1つごとに1行（type=page：path・cname・kind・rid・bytes・sha256・file＝元データの場所）。各行は前の行のハッシュ prev と自分のハッシュ h でつながる | t＝要求、done＝受信、saved＝台帳に書いた時刻 |
+| data: `enc/ledger/{日付}/00000.json…` | 台帳（追記だけの連番ファイル）。1行目は予定レースの一覧（type=schedule：[レースID, 発走予定時刻] と sha256）。以後は取得したページ1つごとに1行（type=page：path・cname・kind・rid・bytes・sha256・file＝元データの場所）。各行は前の行のハッシュ prev と自分のハッシュ h でつながる。取得の記録のファイルを書いたら、そのファイル名とハッシュの行（type=fetchlog：file・sha256・saved）も足す | t＝要求、done＝受信、saved＝台帳に書いた時刻 |
 | data: `enc/fetchlog/{日付}/00000.json…` | 取得の記録：events（1回のアクセスごとの t・path・cname・try・status・bytes・ok・err・ms）と notes（failed・missed・extra_skipped・delay・raw_write_failed） | t |
 | raw-{日付} ブランチ: `enc/raw/{日付}/{sha256の先16桁}_{kind}.json` | 取得したページのバイト列そのもの（gzip） | 台帳の行を参照 |
 | data: `enc/live/{日付}.json` の各時点（tf） | これまでの項目に、hdr（見出しの発走時刻・天候・馬場）、status（取消・除外の文字）、after_post（発走予定時刻以後に受信した印）を追加 | at＝単複のページの受信直後（秒）、mins＝回の始めの残り分数 |
