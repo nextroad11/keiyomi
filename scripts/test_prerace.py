@@ -172,7 +172,7 @@ spec = importlib.util.spec_from_file_location("check_prerace", ROOT / "scripts" 
 def check(root, logtext, raw=True):
     lf = root / "log.txt"; lf.write_text(logtext); lines = []
     return CK.main(["x", DATE, str(lf)] + ([str(root / "raw")] if raw else []), root=root, out=lines.append), "\n".join(lines)
-rc_ok, txt_ok = check(tmp, log + anc); assert rc_ok == 0 and "照合できた範囲で問題なし" in txt_ok, txt_ok
+rc_ok, txt_ok = check(tmp, log + anc); assert rc_ok == 0 and "正常（照合できた範囲で食い違いなし" in txt_ok, txt_ok
 rc, txt = check(t2c, log + anc); assert rc == 1 and "計算し直した" in txt
 rc, txt = check(t2c, ""); assert rc == 1 and "元のページと合わない" in txt, txt[-300:]   # 控えが無くても、保存された値と書き換えた元データの照合で分かる（2026-12-18 から）
 rc, txt = check(tmp, ""); assert rc == 2 and "判定できない" in txt and "問題なし" not in txt.replace("問題なしとは言えない", "")   # 改変なし・控えなし

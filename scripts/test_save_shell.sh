@@ -64,7 +64,7 @@ run_loop() {   # $1=秒（date +%S の偽物）、$2=設定ファイルを置く
 case "\$1" in
   scraper/daily.py) echo "daily \$*" >> $W3/calls; n=\$(cat $W3/n 2>/dev/null || echo 0); case "\$*" in *--extra-only*) ;; *) n=\$((n+1)); echo \$n > $W3/n; [ \$n -ge 2 ] && echo done > /tmp/daily_done;; esac; exit 0;;
   model/predict.py) echo "predict" >> $W3/calls; exit 0;;
-  scraper/prerace.py) exit 0;;
+  scraper/prerace.py) echo "ANCHOR 試験" ; exit 0;;
   *) exec /usr/bin/python3 "\$@";;
 esac
 PYX
@@ -79,4 +79,15 @@ c=$(run_loop 45 1)
 if ! echo "$c" | grep -q "extra-only"; then echo "合格 設定あり・残り15秒：追加の段を呼ばない"; else echo "不合格 残り15秒で呼んだ"; fail=1; fi
 c=$(run_loop 10 0)
 if ! echo "$c" | grep -q "extra-only" && ! echo "$c" | grep -q "^timeout"; then echo "合格 設定なし：追加の段を呼ばない（これまでと同じ）"; else echo "不合格 設定なしで呼んだ"; fail=1; fi
+# 実行ログの ANCHOR の行：設定ありのときだけ（設定なしの日のログを本番と同じに。変異 P9）。保存（push）が成功したときに出す
+anc() { W4=$(mktemp -d); cd "$W4"; git init -q --bare o.git; for d in data odds raw; do mkdir $d; git -C $d init -q -b $d; git -C $d remote add origin "$W4/o.git"; git -C $d config user.name t; git -C $d config user.email t@invalid; done
+  mkdir -p scraper config bin; touch scraper/prerace.py; [ "$1" = 1 ] && echo '{}' > config/collect.json
+  printf '#!/bin/bash\nif [ "$2" = anchor ]; then echo ANCHOR 試験; fi\nexit 0\n' > bin/python; chmod +x bin/python
+  python3 - > save.sh <<'PY'
+import os, yaml
+st = [s for s in yaml.safe_load(open(os.environ["ROOT"] + "/.github/workflows/daily.yml"))["jobs"]["daily"]["steps"] if s.get("name") == "1分ごとに取得"][0]["run"]
+a = st.index("save() {"); b = st.index("\n}\n", a) + 3; print(st[a:b])
+PY
+  echo x > data/f; ( PATH="$W4/bin:$PATH"; source ./save.sh; save final ) 2>&1; }
+if anc 1 | grep -q "ANCHOR" && ! anc 0 | grep -q "ANCHOR"; then echo "合格 実行ログの ANCHOR の行は設定ありのときだけ（data の保存の成功の後）"; else echo "不合格 ANCHOR の行"; fail=1; fi
 [ $fail = 0 ] && echo "結果：全項目合格" || { echo "結果：不合格あり"; exit 1; }

@@ -75,17 +75,25 @@ def main(argv, root=ROOT, out=print) -> int:
         cant.append("予測時点の記録の控え（ANCHOR-SNAP の行）が無い：末尾の削除・計算し直しは判定できない")
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
+    kills = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
+    if kills:   # 強制終了された追加の起動がある日：書き込みの途中で止まると、元データ・取得の記録が台帳に入らないまま残る。改変とは区別できないので「判定できない」に
+        moved = [m for m in bad if "台帳に無い元データ" in m or "記録の追加" in m]
+        bad = [m for m in bad if m not in moved]
+        for m in moved: cant.append(m + "（強制終了された追加の起動がある日のため、改変かどうか判定できない）")
+        info3.append(f"強制終了された追加の起動：{len(kills)}回（{', '.join(sorted({k.isoformat()[11:19] for k in kills}))}）")
     for m in info3: out("  " + m)
     if dupx: bad0.append(f"追加の時点のファイルと、これまでの3連系のファイルに同じ時点がある：{dupx[:5]}")
     if misplaced: bad0.append(f"追加の時点が、予想の読むこれまでの3連系のファイル（odds/live）にある：{misplaced[:5]}")
     allbad = bad0 + bad + bad2 + bad3
     for m in allbad[:30]: out("  食い違い: " + m)
     for m in cant: out("  判定できない: " + m)
+    # 判定は3つ：異常（食い違いあり、終了1）／判定不能（照合できない項目あり、終了2）／正常（照合できた範囲で食い違いなし、終了0）。
+    # どれもデータの真正性の断定ではない（第5回指示書 第3項）
     if allbad:
-        out(f"結果: 食い違い {len(allbad)}件"); return 1
+        out(f"結果: 異常（食い違い {len(allbad)}件。改変と決める前に、取得の記録の run_error・extra_killed と実行ログを確かめる）"); return 1
     if cant:
-        out(f"結果: 判定できない（{len(cant)}件の照合ができなかった）。問題なしとは言えない"); return 2
-    out("結果: 照合できた範囲で問題なし"); return 0
+        out(f"結果: 判定不能（{len(cant)}件の照合ができなかった）。問題なしとは言えない"); return 2
+    out("結果: 正常（照合できた範囲で食い違いなし。改変が無いことの証明ではない）"); return 0
 
 
 TF_LOWER = (30, 20, 15, 10, 5, 3, 1)   # 単複の時点（daily.TF_MARKS と同じ）
@@ -253,10 +261,29 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     # 取れなかった記録（failed がそのレースに90秒以内）、発走予定以後のページ（結果の段・発走をまたぐ取得）は除く
     fl_notes = prerace.read_fetchlog(D, date)["notes"]
     # 想定外の例外で終わった回：記録（run_error・「追加の時点（想定外）」の failed）にあるレースの、その記録の前120秒のページだけを除く（第11回の監査：レースを問わず除くと削除を隠せる）
-    errs = [(n.get("rid"), t(n["t"])) for n in fl_notes if n.get("t") and n.get("rid") and (n.get("type") == "run_error" or (n.get("type") == "failed" and "想定外" in str(n.get("what"))))]
+    # 想定外の例外・中断で終わった回（run_error）：その回でページを取ったレース（rids）の、その回の始め〜記録の時刻のページだけを除く（第12回の監査 問題1）。
+    # 「追加の時点（想定外）」の failed は、そのレースの前120秒。
+    errs = []
+    for n in fl_notes:
+        if not n.get("t"): continue
+        if n.get("type") == "run_error":
+            rs = set(n.get("rids") or ([n["rid"]] if n.get("rid") else []))
+            lo_ = t(n["start"]) if n.get("start") else t(n["t"]) - dt.timedelta(seconds=120)
+            errs.append((rs, lo_, t(n["t"])))
+        elif n.get("type") == "failed" and "想定外" in str(n.get("what")) and n.get("rid"):
+            errs.append(({n["rid"]}, t(n["t"]) - dt.timedelta(seconds=120), t(n["t"])))
     def noted(rid, when):
         return (any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
-                or any(er == rid and 0 <= (x - when).total_seconds() <= 120 for er, x in errs))
+                or any(rid in rs and lo_ - dt.timedelta(seconds=1) <= when <= hi_ for rs, lo_, hi_ in errs))
+    # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めから70秒のページは「判定できない」
+    kills = [t(n["start"]) for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
+    try:
+        mk = D.read(f"extra_running/{date}.json", None)
+        if mk and mk.get("start"): kills.append(t(mk["start"]))
+    except Exception:  # noqa: BLE001
+        pass
+    def killed(when):
+        return any(k <= when <= k + dt.timedelta(seconds=70) for k in kills)
     tf_at = {}; ex_at = {}; ex_span = {}
     for rid, r in races.items():
         tf_at[rid] = [t(v["at"]) for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]
@@ -276,7 +303,9 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 used = any(dn - dt.timedelta(seconds=1) <= a <= dn + dt.timedelta(seconds=1) for a in tf_at.get(rid, []) + ex_at.get(rid, []))
             else:
                 used = any(f <= e["t"] <= l for f, l in ex_span.get(rid, []))
-            if not used and not noted(rid, dn):
+            if not used and not noted(rid, dn) and killed(dn):
+                cant.append(f"{rid} {'単複' if kind == 'pw151ou' else '3連複'}：強制終了された追加の起動のページ（{e['t'][11:19]}）が時点に使われていない（書き込みの途中で止まったため。改変かどうか判定できない）")
+            elif not used and not noted(rid, dn):
                 n_unused += 1; bad.append(f"{rid} {'単複' if kind == 'pw151ou' else '3連複'}：台帳にある発走前のページ（{e['t'][11:19]}）が、どの時点にも使われていない（時点の削除。ただし、その分の実行ログに「追加の時点を打ち切り」があれば、書き込みの途中で打ち切られた可能性が先）")
     # 結果の中身（着順・馬・払戻など）を、結果のページ（元データ）から読み直して照合する
     for rid, x in res.items():
@@ -296,6 +325,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
             if fin != _norm(x.get("odds_final")): n_ng += 1; bad.append(f"{rid} 確定の単複オッズ：保存された値が元のページと合わない")
             else: n_ok += 1
     info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、3連系へのリンクが無く空 {n_nolink}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
+    bad.append(("__kills__", kills))   # main で、台帳との照合の食い違いを「判定できない」に回すかどうかに使う
     return bad, info
 
 

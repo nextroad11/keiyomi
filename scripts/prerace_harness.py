@@ -122,7 +122,8 @@ def load(src):
             if timeout is not None and lat > timeout:   # 待ち時間を超える応答は、待ち時間で打ち切られて例外（本物の requests と同じ）
                 clock.t += timeout; raise jra.requests.Timeout("試験用の時間切れ")
             clock.t += lat
-            if site.raise_on and c[:7] == site.raise_on: raise ValueError("監査用：想定外の例外")
+            if callable(getattr(site, "raise_when", None)) and site.raise_when(c): raise (getattr(site, "raise_exc", None) or ValueError)("監査用：想定外の例外")
+            if site.raise_on and c[:7] == site.raise_on: raise (getattr(site, "raise_exc", None) or ValueError)("監査用：想定外の例外")   # raise_exc で例外の種類を選べる（中断など）
             if site.boom > 0:
                 site.boom -= 1; raise jra.requests.ConnectionError("試験用の通信障害")
             if c[:7] in site.fail or "ALL" in site.fail: return Resp(503, b"busy")

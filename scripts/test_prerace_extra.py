@@ -250,4 +250,15 @@ H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00
 xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"][f"{DATE}-06-01"]; fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
 assert "15" in xx and not [n for n in fl["notes"] if n["type"] == "missed" and 15 in (n.get("marks") or [])], [n for n in fl["notes"] if n["type"] == "missed"]
 ok.append("26 15分前を取れた日は、取得の記録に「15分前を取れなかった（missed）」を書かない")
+# ---------- 27：追加の時点を取れずに、これまでの時点（10分前）の期限に入ったら、取れなかったこと（missed）を記録する（変異 D8f）
+H = load(FULL); H.site.races = {("06", 1): "10:00"}
+tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {}), ("09:45:00", {"fail": {"pw157ou"}}), ("09:50:00", {})])   # 09:45 は取れず、次は 09:50（10分前の期限）
+xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {}); fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
+mx = [n for n in fl["notes"] if n["type"] == "missed" and "追加の時点" in str(n.get("what"))]
+assert "15" not in xx and mx and 15 in mx[0]["marks"], (sorted(xx), mx)
+ok.append("27 追加の時点を取れないまま、これまでの時点の期限に入ったら、取れなかったこと（missed、15分前）を記録し、後から埋めない")
+# ---------- 28：台帳の取得の記録の行にも保存時刻がある（変異 P13）
+ent = H.prerace.read_ledger(H.Store(tmp / "data"), DATE); fe = [e for e in ent if e.get("type") == "fetchlog"]
+assert fe and all(e.get("saved") and e.get("sha256") for e in fe), fe[:2]
+ok.append("28 台帳の取得の記録の行（ハッシュ）にも保存時刻がある")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

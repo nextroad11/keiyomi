@@ -172,13 +172,18 @@ def main():
     """本体（_run）を動かし、終わったら（途中で止まっても）この回の取得の記録・元データ・台帳を保存する。
     保存に失敗しても本体の結果は変えない。"""
     ctx = {"notes": []}
+    if CFG.get("prerace"):
+        _on_sigterm()
     try:
         _run(ctx)
-    except Exception as e:
-        # 想定外の例外：その回のそのレースで取ったページが時点に使われていないのは改変ではないと分かるよう、レースIDつきで記録に残す（第10回の監査 問題1）。
+    except BaseException as e:
+        # 想定外の例外・中断（Ctrl-C・取り消し＝SIGTERM）：その回で取ったのに時点として保存されなかったページは改変ではないと分かるよう、
+        # その回でページを取ったすべてのレースID と回の始めの時刻を記録に残す（第12回の監査 問題1・キャンセルの記録）。
         # JRA に届かない回（sys.exit(3)）は SystemExit なので記録しない（ページを1つも取れていない。第11回の監査）
-        if CFG.get("prerace"):
-            _note(ctx, "run_error", rid=ctx.get("cur_rid"), err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
+        if CFG.get("prerace") and not isinstance(e, SystemExit):
+            cl = ctx.get("cl")
+            rids = sorted({x for x in [prerace.rid_of(pg.get("cname")) for pg in getattr(cl, "pages", [])] + [ctx.get("cur_rid")] if x})
+            _note(ctx, "run_error", rid=ctx.get("cur_rid"), rids=rids, start=ctx.get("start"), err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
         raise
     finally:
         if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
@@ -199,6 +204,22 @@ def main():
         if ctx.get("pending_extra"):   # 追加の時点のファイルは、台帳・取得の記録・元データを書いた後に書く（第10回の監査 問題3）
             O_, rel_, ex_ = ctx["pending_extra"]
             prerace._write(O_, rel_, ex_)
+        if ctx.get("running_mark"):   # 追加の起動が最後まで終わった：「実行中」の印を消す（強制終了されると印が残り、次の起動が記録する）
+            Path(ctx["running_mark"]).unlink(missing_ok=True)
+
+
+class Cancelled(KeyboardInterrupt):
+    """取り消し（SIGTERM）。KeyboardInterrupt と同じく、後始末（保存と記録）を行ってから終わる"""
+
+
+def _on_sigterm():
+    import signal
+    def h(signum, frame):
+        raise Cancelled("SIGTERM")
+    try:
+        signal.signal(signal.SIGTERM, h)
+    except (ValueError, OSError):   # メインのスレッド以外など
+        pass
 
 
 def _span(cl, i0, p0=None) -> dict:
@@ -224,6 +245,7 @@ def _run(ctx):
     a = ap.parse_args()
     t0 = time.time()
     now = now_jst()
+    ctx["start"] = now.isoformat(timespec="seconds")
     date = a.date or (now + dt.timedelta(days=1 if a.preview else 0)).strftime("%Y%m%d")
     D, O = Store(Path(a.data)), Store(Path(a.odds))
     cl = jra.Client(record=True) if CFG.get("prerace") and not a.preview else jra.Client()
@@ -234,6 +256,15 @@ def _run(ctx):
             ctx["live"] = live; ctx["extra_only"] = True
             for f in list(Path(a.odds).rglob("*.tmp")) + list(Path(a.data).rglob("*.tmp")) + (list(Path(a.raw).rglob("*.tmp")) if a.raw else []):
                 f.unlink(missing_ok=True)   # 前の起動が書き込みの途中で打ち切られて残った一時ファイル
+            # 「実行中」の印：前の追加の起動が強制終了されていれば印が残っている。その起動の始めの時刻を記録に残す（台帳で守られる）
+            rel_m = f"extra_running/{date}.json"; mark = D.data / "enc" / rel_m   # 中身（時刻だけ）も暗号化して置く
+            if mark.exists():
+                try:
+                    old = (D.read(rel_m, None) or {}).get("start")
+                except Exception:  # noqa: BLE001
+                    old = None
+                _note(ctx, "extra_killed", start=old)
+            prerace._write(D, rel_m, {"start": ctx["start"]}); ctx["running_mark"] = str(mark)
             try:
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す

@@ -161,6 +161,14 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
     if n0 == 0 and sched:   # 台帳の最初の1行は予定レースの一覧
         add({"type": "schedule", "t": now.isoformat(timespec="seconds"), "loaded_at": (live or {}).get("loaded_at"), "races": sched,
              "sha256": hashlib.sha256(_canon(sched)).hexdigest()})
+        # 台帳ができる前に書かれた取得の記録（予定が読めない朝の失敗など）も、ここでハッシュを台帳に入れて守る（第12回の監査 問題2）
+        for f in _chunks(D, "fetchlog", date):
+            try:
+                old = D.read(f"fetchlog/{date}/{f.name}", None)
+            except Exception:  # noqa: BLE001
+                old = None
+            add({"type": "fetchlog", "file": f.name, "sha256": hashlib.sha256(_canon(old)).hexdigest() if old is not None else None,
+                 "saved": now.isoformat(timespec="milliseconds"), "before_ledger": True})
     if n0 == 0 and not new:
         # 予定が読めていない（開催なし・取得失敗）。台帳は作らない。開催の無い日に毎回書き込まないよう、失敗があったときだけ記録を残す
         events[:] = [e for e in events if not e.get("ok")]   # 成功したアクセスは台帳に載らないので、記録にも入れない（件数の照合を狂わせない）
@@ -247,10 +255,9 @@ def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list
         extra = [x for x in (sorted(f"raw/{date}/{f.name}" for f in d.glob("*.json")) if d.exists() else []) if x not in listed]
         if extra:
             bad.append(f"台帳に無い元データが {len(extra)} 個ある")
-    # 取得の記録のファイルと、台帳にあるそのハッシュの照合（台帳ができる前の記録＝最初の行より前の番号のファイルは対象外）
+    # 取得の記録のファイルと、台帳にあるそのハッシュの照合（台帳ができる前の記録も、台帳を作ったときにハッシュを入れてある）
     fls = {e["file"]: e["sha256"] for e in ent if e.get("type") == "fetchlog"}
-    if fls:
-        first = min(fls)
+    if ent:
         for f in _chunks(D, "fetchlog", date):
             if f.name in fls:
                 try:
@@ -259,8 +266,8 @@ def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list
                     obj = None
                 if obj is None or hashlib.sha256(_canon(obj)).hexdigest() != fls[f.name]:
                     bad.append(f"取得の記録 {f.name} が台帳のハッシュと合わない（記録の書き換え）")
-            elif f.name > first:
-                bad.append(f"取得の記録 {f.name} が台帳に無い（記録の追加）")
+            else:
+                bad.append(f"取得の記録 {f.name} が台帳に無い（記録の追加。または書き込みの途中で強制終了された回）")
         have = {f.name for f in _chunks(D, "fetchlog", date)}
         for nm in fls:
             if nm not in have: bad.append(f"台帳にある取得の記録 {nm} が無い（記録の削除）")
