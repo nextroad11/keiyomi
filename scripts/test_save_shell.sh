@@ -1,0 +1,26 @@
+#!/bin/bash
+# ワークフローの save()（.github/workflows/daily.yml の本文からそのまま取り出す）の動作テスト：元データ（raw）の保存の後回し。
+# 第4回指示書 第3項：この分の残りが20秒未満なら raw の push を後回しにし、data・odds は保存する。最後の保存（final）は必ず raw も保存する。
+# date の「秒」だけを偽物にする。手元の git だけを使い、外部にはつながない。
+# 使い方：bash scripts/test_save_shell.sh
+ROOT=$(cd "$(dirname "$0")/.." && pwd); export ROOT
+W=$(mktemp -d); cd "$W" || exit 1
+git init -q --bare o.git
+for d in data odds raw; do mkdir $d; git -C $d init -q -b $d; git -C $d remote add origin "$W/o.git"; git -C $d config user.name t; git -C $d config user.email t@invalid; done
+python3 - > save.sh <<'PY'
+import os, yaml
+st = [s for s in yaml.safe_load(open(os.environ["ROOT"] + "/.github/workflows/daily.yml"))["jobs"]["daily"]["steps"] if s.get("name") == "1分ごとに取得"][0]["run"]
+a = st.index("save() {"); b = st.index("\n}\n", a) + 3; print(st[a:b])
+PY
+source save.sh || exit 1
+mkdir bin; printf '#!/bin/bash\nif [ "$1" = "+%%S" ]; then cat %s/sec; else /bin/date "$@"; fi\n' "$W" > bin/date; chmod +x bin/date; export PATH="$W/bin:$PATH"
+r() { for d in data odds raw; do echo $1 > $d/f; done; }
+has() { git -C o.git rev-parse -q --verify "$1" >/dev/null; }
+fail=0
+echo 50 > sec; r a; rawdef=0; save >/dev/null 2>&1
+if [ "$rawdef" = 1 ] && ! has raw && has data && has odds; then echo "合格 残り10秒：raw は後回し（記録あり）、data・odds は保存"; else echo "不合格 残り10秒 rawdef=$rawdef"; fail=1; fi
+echo 10 > sec; r b; rawdef=0; save >/dev/null 2>&1
+if [ "$rawdef" = 0 ] && [ "$(git -C o.git show raw:f)" = b ]; then echo "合格 残り50秒：raw も保存（後回しの分も入る）"; else echo "不合格 残り50秒"; fail=1; fi
+echo 55 > sec; r c; rawdef=0; save final >/dev/null 2>&1
+if [ "$rawdef" = 0 ] && [ "$(git -C o.git show raw:f)" = c ]; then echo "合格 最後の保存（final）：残り5秒でも raw を保存"; else echo "不合格 最後の保存"; fail=1; fi
+[ $fail = 0 ] && echo "結果：全項目合格" || { echo "結果：不合格あり"; exit 1; }

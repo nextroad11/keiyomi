@@ -97,7 +97,7 @@ tmp, _, _ = day(H, [("09:00:00", {}), ("09:44:00", {}), ("09:59:00", {})])
 e2 = H.Store(tmp / "odds").read(f"live/{DATE}.json")["races"].get(f"{DATE}-06-02", {}).get("15")
 assert e2, "15分前が取れていない"
 a = dt.datetime.fromisoformat(e2["at"]); first = dt.datetime.fromisoformat(e2["fetched"]["first"])
-assert abs((T("10:14") - a).total_seconds() / 60 - e2["mins"]) < 0.06 and 0 <= (first - a).total_seconds() < 5, (e2["at"], e2["mins"], e2["fetched"])
+assert abs((T("10:14") - a).total_seconds() / 60 - e2["mins"]) < 0.06 and 0 <= (first - a).total_seconds() < 1.0, (e2["at"], e2["mins"], e2["fetched"])
 ok.append(f"18 追加の時点の at は取り始めの時刻（{e2['at'][11:19]}、最初のページ {e2['fetched']['first'][11:19]}）、mins はその時刻から発走までの分（{e2['mins']}）")
 
 # ---------- 19：A（05-1 10:10）の10分前と、B（06-1 10:15）の15分前が 10:00 の同じ回。B の3連単だけ遅い

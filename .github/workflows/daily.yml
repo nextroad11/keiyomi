@@ -59,7 +59,7 @@ jobs:
           save() {
             for d in data odds raw; do
               # 第4回指示書 第3項：元データ（raw）の保存は、この分の残りが少なければ後回しにする（次の分の取得を遅らせない）。最後の保存（引数 final）は必ず行う
-              if [ "$d" = raw ] && [ "$1" != final ] && [ $((60 - 10#$(date +%S))) -lt 20 ]; then echo "元データの保存を後回し（この分の残り $((60 - 10#$(date +%S)))秒）"; rawdef=1; continue; fi
+              if [ "$d" = raw ] && [ "${1:-}" != final ] && [ $((60 - 10#$(date +%S))) -lt 20 ]; then echo "元データの保存を後回し（この分の残り $((60 - 10#$(date +%S)))秒）"; rawdef=1; continue; fi
               git -C $d add -A
               git -C $d diff --cached --quiet && continue
               git -C $d commit -q -m "開催日の取得 $(TZ=Asia/Tokyo date '+%m/%d %H:%M')"

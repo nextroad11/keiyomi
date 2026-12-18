@@ -20,6 +20,7 @@ def main(argv, root=ROOT, out=print) -> int:
     if not live:
         out(f"{date}: 予定のデータがありません"); return 2
     cant = []   # 判定できない理由
+    bad0 = []   # 食い違い（台帳の形）
     ev, notes = fl["events"], fl["notes"]; pages = [e for e in (ent or []) if e["type"] == "page"]
     out(f"{date}: 予定 {len(live['races'])}レース、台帳 {len(ent or [])}行、アクセス {len(ev)}回（成功 {sum(e['ok'] for e in ev)}、失敗 {sum(not e['ok'] for e in ev)}、やり直し {sum(e['try'] > 1 for e in ev)}）")
     if ent:
@@ -42,7 +43,8 @@ def main(argv, root=ROOT, out=print) -> int:
     if not ent:
         cant.append("台帳が無い・0行（保存を入れる前の開催日か、全部の削除。外の控えがあれば下に食い違いとして出る）")
     elif ent[0].get("type") != "schedule":
-        cant.append("台帳の最初の行が予定レースの一覧でない")
+        # 取得のコードは、台帳を作るとき必ず最初の行に予定レースの一覧を書く（prerace.flush）。そうでなければ改変（第8回の監査 C13）
+        bad0.append("台帳の最初の行が予定レースの一覧でない（予定の行を消して計算し直した改変）")
     runs = os.environ.get("RUNS")
     if runs is not None and int(runs or 0) == 0:
         cant.append("その開催日の取得の実行が1つも見つからない：控えを集められない")
@@ -67,7 +69,7 @@ def main(argv, root=ROOT, out=print) -> int:
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
     for m in info3: out("  " + m)
-    allbad = bad + bad2 + bad3
+    allbad = bad0 + bad + bad2 + bad3
     for m in allbad[:30]: out("  食い違い: " + m)
     for m in cant: out("  判定できない: " + m)
     if allbad:
@@ -77,6 +79,8 @@ def main(argv, root=ROOT, out=print) -> int:
     out("結果: 照合できた範囲で問題なし"); return 0
 
 
+TF_LOWER = (30, 20, 15, 10, 5, 3, 1)   # 単複の時点（daily.TF_MARKS と同じ）
+EX_LOWER = (30, 10, 5, 3, 1)           # 3連系のこれまでの時点（追加の時点 15 などは、その下の時点で下限を決める）
 MAX_RUN = 300   # 回の始めから受け取りまでの最大の秒数（1回は50秒の目安だが、遅い通信・やり直しを見込んで広めに）
 
 
@@ -124,17 +128,27 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     day0 = dt.datetime.strptime(date, "%Y%m%d").replace(tzinfo=prerace.JST)
     sched_post = {rid: p for rid, p in (ent[0]["races"] if ent and ent[0].get("type") == "schedule" else [])}
 
-    def posts(rid, r):   # 発走予定時刻の候補（予定を読んだ時点の値と、いまの値。発走時刻の変更に備えて両方を許す）
-        return {dt.datetime.strptime(date + x, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) for x in (r.get("post"), sched_post.get(rid)) if x}
+    def posts(rid, r):   # 発走予定時刻：予定の一覧（台帳の最初の行）の値。取得のコードは live の発走予定時刻を書き換えないので、違えば食い違い（下）
+        x = sched_post.get(rid) or r.get("post")
+        return {dt.datetime.strptime(date + x, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST)} if x else set()
+    for rid, r in races.items():
+        if rid in sched_post and r.get("post") != sched_post[rid]:
+            bad.append(f"{rid} 発走予定時刻が予定の一覧（台帳の最初の行）と違う：{sched_post[rid]} → {r.get('post')}")
 
     def stamp_bad(rid, r, m, v, what):
         """時点の名前・取得時刻・残り分数の整合（第7回の監査 問題B）。食い違いの文言、または None"""
         if not str(m).isdigit():
             if m != "前日": return f"{rid} {what} 「{m}」：知らない時点の名前"
             if t(v["at"]) >= day0: return f"{rid} {what} 前日：取得時刻が開催日の前ではない"
+            # 前日の取得は、残り分数と取得時刻を同じ時刻から作る（daily._preview_odds）。0.1分に丸めた分の余裕だけ許す
+            mins = v.get("mins"); ps = posts(rid, r)
+            if not isinstance(mins, (int, float)) or not ps or not any(abs((pt - t(v["at"])).total_seconds() - mins * 60) <= 10 for pt in ps):
+                return f"{rid} {what} 前日：取得時刻・残り分数・発走予定時刻が合わない"
             return None
         mins = v.get("mins")
-        if not isinstance(mins, (int, float)) or mins > int(m) + 0.05:
+        # 時点の名前は、残り分数以上の時点のうち最も小さいもの。だから残り分数は「1つ下の時点」より大きく、名前以下（0.1分に丸めた分の余裕）
+        low = max([x for x in (TF_LOWER if what == "単複" else EX_LOWER) if x < int(m)], default=0)
+        if not isinstance(mins, (int, float)) or mins > int(m) + 0.05 or mins <= low - 0.05 or mins < 0:
             return f"{rid} {what} {m}分前：残り分数（{mins}）が時点の名前と合わない"
         # mins は回の始めの残り分数、at は受け取った時刻。at は回の始め〜数分後のどこか
         d = [(pt - t(v["at"])).total_seconds() - mins * 60 for pt in posts(rid, r)]
@@ -144,12 +158,14 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     # 台帳が記録していた時間の範囲（この外の時点は、台帳に元のページが無くて当然：前日の取得、開催中に設定を切った後・入れる前など）
     lo = min((t(e["t"]) for e in pages), default=None); hi = max((t(e["done"]) for e in pages if e.get("done")), default=None)
     n_ok = n_ng = n_none = n_out = n_nolink = 0
+    used_tf, used_ex = {}, {}   # 元のページ → それを使った時点（同じページを2つの時点に使っていれば写した改変）
     late = []   # 台帳の記録が終わった後の時点（開催中に設定を切った日など）。照合できないので「判定できない」に数える
 
     def outside(at):
         return lo is None or at < lo - dt.timedelta(seconds=5) or at > hi + dt.timedelta(seconds=5)
     for rid, r in races.items():
-        post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
+        pp = sched_post.get(rid) or r.get("post")   # 発走後の印も予定の一覧の発走予定時刻で照合する
+        post = dt.datetime.strptime(date + pp, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if pp else None
         for m, v in (r.get("tf") or {}).items():
             if not v: continue
             sb = stamp_bad(rid, r, m, v, "単複")
@@ -166,7 +182,11 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                     if hi is not None and at > hi: late.append(f"{rid} 単複 {m}分前")
                 else: n_none += 1; bad.append(f"{rid} 単複 {m}分前：その時刻の元のページが台帳に無い（台帳の保存の失敗・ページの削除）")
                 continue
-            e = max(cand, key=lambda x: x["done"]); raw = prerace.read_raw(R, e["file"])
+            e = max(cand, key=lambda x: x["done"])
+            if e["sha256"] + e["t"] in used_tf: bad.append(f"{rid} 単複 {m}分前：同じ元のページが別の時点（{used_tf[e['sha256'] + e['t']]}）にも使われている"); continue
+            used_tf[e["sha256"] + e["t"]] = f"{rid} {m}分前"
+            if post and "after_post" not in v: bad.append(f"{rid} 単複 {m}分前：発走後の印（after_post）の鍵が無い")
+            raw = prerace.read_raw(R, e["file"])
             got = _norm({str(k): x for k, x in jra.parse_odds_tf(raw.decode("cp932", errors="replace")).items()})
             if got != _norm(v.get("odds")): n_ng += 1; bad.append(f"{rid} 単複 {m}分前：保存された値が元のページと合わない")
             else: n_ok += 1
@@ -174,7 +194,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 bad.append(f"{rid} 単複 {m}分前：発走後の印が元のページの受け取り時刻と合わない")
     for rid, v in (exl or {}).get("races", {}).items():
         r = races.get(rid) or {}
-        post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if r.get("post") else None
+        pp = sched_post.get(rid) or r.get("post")   # 発走後の印も予定の一覧の発走予定時刻で照合する
+        post = dt.datetime.strptime(date + pp, "%Y%m%d%H:%M").replace(tzinfo=prerace.JST) if pp else None
         for m, x in v.items():
             if not x: continue
             sb = stamp_bad(rid, r, m, x, "3連系")
@@ -197,9 +218,13 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 if not cand and [e for e in nofile.get((rid, kind), []) if f["first"] <= e["t"] <= f["last"]]:
                     cant.append(f"{rid} 3連系 {m}分前 {key}：台帳にはあるが、元データの書き込みに失敗したページ"); continue
                 if len(cand) != 1: n_none += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：元のページが台帳に {len(cand)} 個"); continue
+                kx = cand[0]["sha256"] + cand[0]["t"]
+                if kx in used_ex: bad.append(f"{rid} 3連系 {m}分前 {key}：同じ元のページが別の時点（{used_ex[kx]}）にも使われている"); continue
+                used_ex[kx] = f"{rid} {m}分前"
                 raw = prerace.read_raw(R, cand[0]["file"]); got = odds_codec.pack(x["nos"], parse(raw.decode("cp932", errors="replace")), ordered)
                 if got != x[key]: n_ng += 1; bad.append(f"{rid} 3連系 {m}分前 {key}：保存された値が元のページと合わない")
                 else: n_ok += 1
+            if post and "after_post" not in x: bad.append(f"{rid} 3連系 {m}分前：発走後の印（after_post）の鍵が無い")
             grp = [t(e["done"]) for e in pages if e.get("rid") == rid and e["kind"] in ("pw153ou", "pw154ou", "pw155ou", "pw156ou", "pw157ou", "pw158ou") and f["first"] <= e["t"] <= f["last"] and e.get("done")]
             if post and grp and "after_post" in x and bool(x["after_post"]) != (max(grp) >= post):
                 bad.append(f"{rid} 3連系 {m}分前：発走後の印が元のページの受け取り時刻と合わない")

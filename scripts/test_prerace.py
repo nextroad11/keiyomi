@@ -252,7 +252,10 @@ TL13 = [("09:00:00", {}), ("09:30:00", {}), ("09:47:00", {}), ("09:57:00", {}), 
         ("10:15:00", {}), ("10:16:00", {}), ("10:17:30", {}), ("10:18:00", {})]
 o13 = {}
 for name, cfg in (("なし", None), ("あり", FULL)):
-    Hx = load(cfg); Hx.site.races = dict(R13); tx, lx, ex_ = day(Hx, TL13); o13[name] = (harness.legacy_view(Hx, tx), ex_, Hx, tx, lx)
+    Hx = load(cfg); Hx.site.races = dict(R13)
+    # 予想と保存が5秒で済む日（第4回指示書 第3項：追加の時点は、直近の予想・保存の時間から決めた締め切りまでに取れるときだけ取る）
+    Hx.timing.write_text("".join(json.dumps({"start": 0, "daily": 10, "extra": 0, "predict": 5, "save": 0}) + "\n" for _ in range(3)))
+    tx, lx, ex_ = day(Hx, TL13); o13[name] = (harness.legacy_view(Hx, tx), ex_, Hx, tx, lx)
 assert o13["あり"][1] == ["ok"] * len(TL13) == o13["なし"][1], o13["あり"][1]
 assert o13["なし"][0] == o13["あり"][0], "結果の取得と重なった回で、これまでの保存内容が変わった"
 ex13 = o13["あり"][2].Store(o13["あり"][3] / "odds").read(f"live/{DATE}.json")["races"]; assert "15" in ex13[f"{DATE}-06-02"], sorted(ex13[f"{DATE}-06-02"])

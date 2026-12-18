@@ -204,4 +204,125 @@ TM("TM12 確定の枠連〜馬単オッズを1レース消す", lambda D, O: ed(
 def ren2(x):
     tf = x["races"][R1]["tf"]; v = tf.pop("10"); v["odds"]["2"]["pmin"] = 9.9; v["at"] = "2099-12-30T21:00:00+09:00"; tf["参考"] = v
 TM("TM13 単複10分前を知らない名前に付け替え（取得時刻は前日の夜）", lambda D, O: ed(D, L, ren2), "知らない時点の名前")
+# ---------- 第8回の監査を受けて：すり抜けの再発防止（B1〜B7）と、見逃した変異の場面 ----------
+P = dt.datetime.fromisoformat
+ent = H.prerace.read_ledger(H.Store(tmp / "data"), DATE, []); pages = [e for e in ent if e["type"] == "page"]
+post1 = dt.datetime.strptime(DATE + "10:00", "%Y%m%d%H:%M").replace(tzinfo=JST)
+def b1(x): tf = x["races"][R1]["tf"]; tf["10"] = dict(tf["5"])
+TM("B1 単複10分前を5分前の値・取得時刻・残り分数で置き換え（後の情報を前の時点へ）", lambda D, O: ed(D, L, b1))
+def b1b(x): tf = x["races"][R1]["tf"]; tf["30"] = dict(tf["1"])
+TM("B1b 単複30分前を1分前の値・取得時刻・残り分数で置き換え", lambda D, O: ed(D, L, b1b))
+def b14(x):
+    tf = x["races"][R1]["tf"]; v = dict(tf["30"]); v["at"] = tf["10"]["at"]; tf["10"] = v   # 30分前の値と残り分数を、10分前の時刻のまま
+TM("TM14 単複10分前に30分前の値と残り分数を入れる（残り分数の上限）", lambda D, O: ed(D, L, b14), "残り分数")
+fin = [e for e in pages if e.get("rid") == R1 and e["kind"] == "pw151ou" and P(e["done"]) >= post1]
+assert fin, "結果の段の単複のページが無い（場面を通っていない）"
+def b2(x, keep_ap=False):
+    e = fin[0]; raw = H.prerace.read_raw(H.Store(tmp / "raw"), e["file"]).decode("cp932", errors="replace")
+    v = x["races"][R1]["tf"]["1"]; at = P(e["done"]).replace(microsecond=0)
+    v["odds"] = {str(k): y for k, y in H.jra.parse_odds_tf(raw).items()}; v["at"] = at.isoformat(timespec="seconds"); v["mins"] = round((post1 - at).total_seconds() / 60, 1)
+    if keep_ap: v["after_post"] = True
+    else: v.pop("after_post", None)
+TM("B2 単複1分前を確定オッズのページに（残り分数は負、発走後の印の鍵を消す）", lambda D, O: ed(D, L, b2))
+TM("B2b 同じく発走後の印は付けたまま", lambda D, O: ed(D, L, lambda x: b2(x, True)))
+def b3(x): v = x["races"][R1]; v["10"].update({k: v["1"][k] for k in ("trio", "tri", "fetched", "after_post")})
+TM("B3 3連系10分前を1分前の値と取った時刻の記録で置き換え（取得時刻・残り分数は元のまま）", lambda D, O: ed(O, L, b3, True))
+fin7 = [e for e in pages if e.get("rid") == R1 and e["kind"] in ("pw157ou", "pw158ou") and P(e["done"]) >= post1]
+def b3b(x):
+    import odds_codec
+    v = x["races"][R1]["1"]; S = H.Store(tmp / "raw")
+    for kind, key, ordered, parse in (("pw157ou", "trio", False, H.jra.parse_odds_trio), ("pw158ou", "tri", True, H.jra.parse_odds_trifecta)):
+        e = [q for q in fin7 if q["kind"] == kind][0]; raw = H.prerace.read_raw(S, e["file"]).decode("cp932", errors="replace")
+        v[key] = odds_codec.pack(v["nos"], parse(raw), ordered)
+    v["fetched"] = {"first": min(q["t"] for q in fin7), "last": max(q["t"] for q in fin7), "done": max(q["done"] for q in fin7), "pages": len(fin7)}
+    v.pop("after_post", None)
+if fin7: TM("B3b 3連系1分前を確定の3連系に（取った時刻の記録を結果の段のページに、印の鍵を消す）", lambda D, O: ed(O, L, b3b, True))
+def b4(x):
+    tf = x["races"][R1]["tf"]; v = tf.pop("10"); v["odds"]["2"]["pmin"] = 9.9; v["at"] = "2099-12-30T21:00:00+09:00"; tf["前日"] = v
+TM("B4 単複10分前を「前日」に付け替え、取得時刻も前日の夜に", lambda D, O: ed(D, L, b4))
+def b5(x):
+    for r in x["races"].values():
+        for v in r["tf"].values():
+            if v: v.pop("after_post", None)
+TM("B5 単複の発走後の印の鍵を全部消す", lambda D, O: ed(D, L, b5), "鍵が無い")
+def b6(x): x["races"][R1]["tf"]["10"]["mins"] = -3.0
+TM("B6 単複10分前の残り分数を負に", lambda D, O: ed(D, L, b6), "残り分数")
+# 発走をまたいで取る日：live の発走予定時刻を書き換えて印を隠す（B7）
+H2, tmp2, anc2, _ = base_day(races={("06", 1): "10:00", ("05", 1): "10:00", ("07", 1): "10:00", ("06", 2): "10:30"}, latency=3.0, offs=20, end="10:55:00")
+lv2 = H2.Store(tmp2 / "data").read(L); ex2 = H2.Store(tmp2 / "odds").read(L)["races"]
+marked = [(rid, m) for rid, r in lv2["races"].items() for m, v in r["tf"].items() if v and v.get("after_post")]
+markedx = [(rid, m) for rid, v in ex2.items() for m, x in v.items() if x and x.get("after_post")]
+assert marked or markedx, "発走をまたいで取る場面を通っていない"
+def TM2(name, fn, want=None):
+    t2 = clone(tmp2); fn(H2.Store(t2 / "data"), H2.Store(t2 / "odds")); rc, lines = check(t2, anc2); shutil.rmtree(t2, ignore_errors=True)
+    bad = [l for l in lines if "食い違い:" in l]
+    assert rc == 1 and (want is None or any(want in l for l in bad)), (name, rc, bad[:3])
+    ok.append(f"{name}：食い違いとして検出（終了1）")
+def b7(D, O):
+    def f(x):
+        for rid, m in marked: x["races"][rid]["tf"][m]["after_post"] = False
+        for rid in {r for r, _ in marked} | {r for r, _ in markedx}: x["races"][rid]["post"] = "10:05"
+    ed(D, L, f)
+    def g(x):
+        for rid, m in markedx: x["races"][rid][m]["after_post"] = False
+    ed(O, L, g, True)
+TM2("B7 live の発走予定時刻を後ろにずらし、発走後の印を全部外す", b7, "予定の一覧")
+shutil.rmtree(tmp2, ignore_errors=True)
+
+def day_with(hook=None, wr=None):
+    Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+    def pg(c):
+        Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+    Hx.site.page = pg
+    if wr: wr(Hx)
+    tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+    CFG0, EXM0 = dict(Hx.daily.CFG), list(Hx.daily.EX_MARKS)
+    while t < T("10:45:00"):
+        if hook: hook(Hx, t, CFG0, EXM0)
+        o, e, x = run_at(Hx, t, tx); a += x
+        if (tx / "done").exists(): break
+        t = (int(Hx.clock.t) // 60 + 1) * 60
+    return Hx, tx, a
+# FA4 開催中（09:50）に反映した日：反映前の時点は照合できない（台帳の前）。誤報を出さない（変異 C3）
+def h4(Hx, t, C0, E0):
+    if t < T("09:50:00"): Hx.daily.CFG = {}; Hx.daily.EX_MARKS = list(Hx.daily.LEGACY_EX)
+    else: Hx.daily.CFG = dict(C0); Hx.daily.EX_MARKS = list(E0)
+Hx, tx, a = day_with(h4); rc, lines = check(tx, a); no_false_alarm("FA4", rc, lines)
+ok.append(f"FA4 開催中に反映した日：食い違いなし（終了{rc}）")
+# S7 を厳しく：設定を切った日は「判定できない」（終了2）と、その理由が出る（変異 K9）
+def h7(Hx, t, C0, E0):
+    if t >= T("09:45:00"): Hx.daily.CFG = {}; Hx.daily.EX_MARKS = list(Hx.daily.LEGACY_EX)
+Hx, tx, a = day_with(h7); rc, lines = check(tx, a)
+assert rc == 2 and any("台帳の記録が終わった後に保存された時点" in l for l in lines), (rc, lines[-6:])
+ok.append("S7b 設定を切った日：判定できない（終了2）と理由が出る")
+# 切った後の時点を、前の時点の値に書き換え、取得時刻を切った後へ動かす：残り分数との整合で検出（変異 K6：最大の秒数）
+lv = Hx.Store(tx / "data").read(L); rid6 = f"{DATE}-06-02"
+def k6(x):
+    v = x["races"][rid6]["tf"]["30"]; v["odds"]["2"]["pmin"] = 9.9; v["at"] = (P(v["at"]) + dt.timedelta(seconds=420)).isoformat()
+t2 = clone(tx); ed(Hx.Store(t2 / "data"), L, k6); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("合わない" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l][:3])
+ok.append("TM15 切った後の範囲へ取得時刻を7分動かした改変：食い違い（終了1）")
+# FA6・FP8 元データの書き込みが単複・3連複で失敗した回：判定できない（終了2）で、文言が原因を挙げる（変異 K10）
+def w6(Hx):
+    w0 = Hx.prerace.write_raw
+    def wr(R, rel, raw):
+        if ("pw151ou" in rel or "pw157ou" in rel) and T("09:50:00") <= Hx.clock.t < T("09:51:00"): raise OSError("試験用")
+        return w0(R, rel, raw)
+    Hx.prerace.write_raw = wr
+Hx, tx, a = day_with(wr=w6); rc, lines = check(tx, a)
+assert rc == 2 and any("元データの書き込みに失敗したページ" in l for l in lines) and any("3連系" in l and "書き込みに失敗" in l for l in lines), (rc, lines[-8:])
+ok.append("FA6 元データの書き込みが単複・3連複で失敗した回：判定できない（終了2）、原因の文言あり")
+# C13 台帳の最初の行が予定でない（連鎖ごと計算し直した改変）：控えが無くても食い違い
+D3 = H.Store(tmp / "data"); ent3 = H.prerace.read_ledger(D3, DATE, [])
+t3 = clone(tmp); S3 = H.Store(t3 / "data"); import hashlib
+files = sorted((t3 / "data" / "enc" / "ledger" / DATE).glob("[0-9]*.json"))
+for f in files: f.unlink()
+new = []; prev = ""
+for i, e in enumerate([x for x in ent3 if x["type"] != "schedule"]):
+    e = {k: v for k, v in e.items() if k not in ("i", "prev", "h")}; e["i"] = i; e["prev"] = prev; e["h"] = H.prerace._link(prev, e); prev = e["h"]; new.append(e)
+S3.write(f"ledger/{DATE}/00000.json", new)
+rc3, l3 = check(t3, "")   # 控えも無い場合
+assert rc3 == 1 and any("最初の行が予定レースの一覧でない" in l for l in l3), (rc3, l3[-6:])
+shutil.rmtree(t3, ignore_errors=True)
+ok.append("C13 台帳の最初の行（予定）を消して連鎖ごと計算し直した改変：控えが無くても食い違い")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
