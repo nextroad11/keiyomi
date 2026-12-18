@@ -47,7 +47,7 @@ LOOP=$!
 at() { while [ "$(date +%s)" -lt "$1" ]; do sleep 2; kill -0 $LOOP 2>/dev/null || return 1; done; }
 T0=$(date +%s)
 at $((T0 + 3*60)) && { echo '{"latency": 2.0}' > "$W/ctrl.json"; log "場面：通信が遅い（1ページ2秒）"; }
-at $((T0 + 5*60 + 20)) && { echo '{"latency": 0.3, "slow_kinds": {"pw158ou": 45}, "ignore_timeout": true}' > "$W/ctrl.json"; log "場面：3連単のページが待ち時間を無視して45秒（追加の起動の強制終了）"; }
+at $((T0 + 5*60 + 20)) && { echo '{"latency": 0.3, "slow_kinds": {"pw158ou": 70}, "ignore_timeout": true}' > "$W/ctrl.json"; log "場面：3連単のページが待ち時間を無視して70秒（追加の起動を強制終了させる）"; }
 at $((T0 + 8*60)) && { echo '{"latency": 0.3}' > "$W/ctrl.json"; mkdir -p "$W/ws/raw/enc/raw/$TODAY"; chmod a-w "$W/ws/raw/enc/raw/$TODAY"; log "場面：元データの書き込みができない（1分）"; }
 at $((T0 + 9*60)) && { chmod u+w "$W/ws/raw/enc/raw/$TODAY"; log "元データの書き込みを戻す"; }
 # すぐ切る（collect.json を消すコミット）
