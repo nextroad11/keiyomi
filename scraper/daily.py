@@ -161,7 +161,7 @@ def _extra_only(ctx, cl, D, O, live, date, until):
             _note(ctx, "missed", rid=rid, what="3連系・2連系（追加の時点）", marks=sorted(set(due) - {min(due)}), mins=round(mins2, 1))
         print(f"{rid} 発走{mins2:.0f}分前 追加の時点 3連○")
     if changed:
-        prerace._write(O, rel, ex)
+        ctx["pending_extra"] = (O, rel, ex)   # 書くのは main() の最後（台帳の後）
 
 def now_jst() -> dt.datetime:
     return dt.datetime.now(JST)
@@ -173,6 +173,11 @@ def main():
     ctx = {"notes": []}
     try:
         _run(ctx)
+    except BaseException as e:
+        # 想定外の例外・中断：その回に取ったページが時点に使われていないのは改変ではないと分かるよう、記録に残す（第10回の監査 問題1）
+        if CFG.get("prerace"):
+            _note(ctx, "run_error", err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
+        raise
     finally:
         if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
             try:
@@ -189,6 +194,9 @@ def main():
                             prerace._write(ctx["D"], rel, {"head": st["head"], "n": st["n"]})
                 except Exception as e:  # noqa: BLE001
                     print("記録の控えを通知できず", type(e).__name__)
+        if ctx.get("pending_extra"):   # 追加の時点のファイルは、台帳・取得の記録・元データを書いた後に書く（第10回の監査 問題3）
+            O_, rel_, ex_ = ctx["pending_extra"]
+            prerace._write(O_, rel_, ex_)
 
 
 def _span(cl, i0, p0=None) -> dict:
@@ -221,7 +229,9 @@ def _run(ctx):
     live = D.read(f"live/{date}.json", None)
     if a.extra_only:   # 設定なし・予定が無い日は何もしない
         if CFG.get("prerace") and live and live.get("races") and set(EX_MARKS) - set(LEGACY_EX):
-            ctx["live"] = live
+            ctx["live"] = live; ctx["extra_only"] = True
+            for f in list(Path(a.odds).rglob("*.tmp")) + list(Path(a.data).rglob("*.tmp")) + (list(Path(a.raw).rglob("*.tmp")) if a.raw else []):
+                f.unlink(missing_ok=True)   # 前の起動が書き込みの途中で打ち切られて残った一時ファイル
             try:
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す
@@ -284,7 +294,7 @@ def _run(ctx):
         if mins <= 0:
             continue
         due_tf = [m for m in TF_MARKS if mins <= m and str(m) not in r["tf"]]
-        due_ex = [m for m in EX_MARKS if mins <= m and m not in r["ex"]]
+        due_ex = [m for m in LEGACY_EX if mins <= m and m not in r["ex"]]   # 本体はこれまでの時点だけ（追加の時点は --extra-only。第10回の監査 問題2）
         if due_ex and not set(due_ex) & set(LEGACY_EX):
             # 追加の時点（15分前など）だけが期限：これまでの取得（全レースの時点・結果）を先に済ませ、時間が残れば最後に取る
             deferred.append(rid); due_ex = []

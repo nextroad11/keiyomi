@@ -50,4 +50,33 @@ PYX
 chmod +x bin/date bin/python; rm -f /tmp/daily_done
 rm -f /tmp/keiyomi_save_now; PATH="$W2/bin:$PATH" timeout 120 bash loop.sh > loop.out 2>&1; rm -f /tmp/daily_done /tmp/keiyomi_save_now
 if [ "$(git -C o.git show raw:f 2>/dev/null)" = 3 ] && grep -q "元データの保存を後回し" loop.out; then echo "合格 ループの中では raw を後回しにし（残り5秒）、ループの後の最後の保存で raw を必ず保存"; else echo "不合格 ループの後の最後の保存"; tail -5 loop.out; fail=1; fi
+# 追加の時点の段（第4回指示書 第3項）：取得→予想→保存の後に、分の残りが20秒以上・設定ありのときだけ、強制終了つきで --extra-only を呼ぶ
+run_loop() {   # $1=秒（date +%S の偽物）、$2=設定ファイルを置くか（1/0）。呼ばれた順を calls に書く
+  W3=$(mktemp -d); cd "$W3" || exit 1
+  for d in data odds raw; do mkdir $d; git -C $d init -q -b $d; done
+  mkdir -p scraper config bin; echo 'ap.add_argument("--extra-only")' > scraper/daily.py; [ "$2" = 1 ] && echo '{"prerace": true}' > config/collect.json
+  cp "$W2/loop.sh" .; echo "$1" > sec
+  printf '#!/bin/bash\nif [ "$1" = "+%%S" ]; then cat %s/sec; else /bin/date "$@"; fi\n' "$W3" > bin/date
+  printf '#!/bin/bash\nexit 0\n' > bin/sleep
+  printf '#!/bin/bash\necho "timeout $*" >> %s/calls; shift 3; exec "$@"\n' "$W3" > bin/timeout
+  cat > bin/python <<PYX
+#!/bin/bash
+case "\$1" in
+  scraper/daily.py) echo "daily \$*" >> $W3/calls; n=\$(cat $W3/n 2>/dev/null || echo 0); case "\$*" in *--extra-only*) ;; *) n=\$((n+1)); echo \$n > $W3/n; [ \$n -ge 2 ] && echo done > /tmp/daily_done;; esac; exit 0;;
+  model/predict.py) echo "predict" >> $W3/calls; exit 0;;
+  scraper/prerace.py) exit 0;;
+  *) exec /usr/bin/python3 "\$@";;
+esac
+PYX
+  chmod +x bin/*; rm -f /tmp/daily_done
+  PATH="$W3/bin:$PATH" /usr/bin/timeout 60 bash loop.sh > loop.out 2>&1; rm -f /tmp/daily_done
+  cat calls 2>/dev/null
+}
+c=$(run_loop 10 1)
+first=$(echo "$c" | head -4 | tr '\n' '|')
+if echo "$first" | grep -q "^daily scraper/daily.py --data data --odds odds [^|]*--done-flag /tmp/daily_done|predict|timeout -s KILL 48 python scraper/daily.py .*--extra-only --until [0-9]*|daily scraper/daily.py .*--extra-only"; then echo "合格 設定あり・残り50秒：取得→予想→（保存）の後に、境目の2秒前に強制終了する --extra-only（締め切りつき）を呼ぶ"; else echo "不合格 追加の段の順と引数: $first"; fail=1; fi
+c=$(run_loop 45 1)
+if ! echo "$c" | grep -q "extra-only"; then echo "合格 設定あり・残り15秒：追加の段を呼ばない"; else echo "不合格 残り15秒で呼んだ"; fail=1; fi
+c=$(run_loop 10 0)
+if ! echo "$c" | grep -q "extra-only" && ! echo "$c" | grep -q "^timeout"; then echo "合格 設定なし：追加の段を呼ばない（これまでと同じ）"; else echo "不合格 設定なしで呼んだ"; fail=1; fi
 [ $fail = 0 ] && echo "結果：全項目合格" || { echo "結果：不合格あり"; exit 1; }

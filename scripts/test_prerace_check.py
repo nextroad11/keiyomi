@@ -366,4 +366,33 @@ def x22(D, O):
     xx = O.read(XF); rid = next(iter(xx["races"])); v = xx["races"][rid]["15"]; lv_ = O.read(L)
     v.update({k: lv_["races"][rid]["10"][k] for k in ("trio", "tri")}); H.prerace._write(O, XF, xx)
 TM("TM22 追加の時点（15分前）の値を10分前の値に書き換え", x22, "合わない")
+# 第10回の監査を受けて
+def e3(D, O):
+    xx = O.read(XF); lv_ = O.read(L)
+    for rid, v in xx["races"].items(): lv_["races"].setdefault(rid, {}).update(v)
+    O.write(L, lv_, gz=True); (t_ := O.data / "enc" / XF).unlink()
+TM("E3 15分前を予想の読むファイル（odds/live）に移し、追加の時点のファイルを消す", e3, "odds/live")
+def r3(x):
+    of = x["races"][R1]["odds_final"]; of.pop(next(iter(of)))
+TM("R3 確定の単複オッズを1頭ぶん消す", lambda D, O: ed(D, RES, r3), "確定の単複オッズ")
+# 想定外の例外で終わった回がある日（本体・追加の起動とも）：誤報を出さない
+for where, kind in (("本体", "pw153ou"), ("追加の起動", "pw155ou")):
+    Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+    def pg(c, Hx=Hx, px=px):
+        Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+    Hx.site.page = pg
+    tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+    while t < T("10:45:00"):
+        tt = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M")
+        if where == "本体" and tt == "09:50": Hx.site.raise_on = kind
+        if where == "追加の起動" and tt in ("09:45", "09:47"):   # 追加の起動のときだけ例外
+            o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_; Hx.site.raise_on = kind; Hx.extra_stage(tx, 0.0); Hx.site.raise_on = None
+        else:
+            o, e, x_ = run_at(Hx, t, tx); a += x_
+        Hx.site.raise_on = None
+        if (tx / "done").exists(): break
+        t = (int(Hx.clock.t) // 60 + 1) * 60
+    fl_ = Hx.prerace.read_fetchlog(Hx.Store(tx / "data"), DATE)
+    assert any(n["type"] == "run_error" or (n["type"] == "failed" and "想定外" in str(n.get("what"))) for n in fl_["notes"]), (where, "例外の場面を通っていない")
+    rc, lines = check(tx, a); no_false_alarm(f"ERR {where}", rc, lines); ok.append(f"ERR {where}で想定外の例外が出た回がある日：食い違いなし（終了{rc}）")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

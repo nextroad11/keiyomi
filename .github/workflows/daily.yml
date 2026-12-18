@@ -107,6 +107,8 @@ jobs:
             t5=$(date +%s.%N)
             # 1回ごとの所要時間（取得・予想・保存・追加）。分が飛んだときの遅れの記録に使う（/tmp だけ。保存はしない）
             python -c "import json;print(json.dumps({'start':$t1,'daily':round($t2-$t1,2),'predict':round($t3-$t2,2),'save':round($t4-$t3,2),'extra':round($t5-$t4,2),'raw_deferred':$rawdef}))" >> /tmp/keiyomi_timing.jsonl 2>/dev/null || true
+            # 設定ありのときだけ、所要時間の1行を実行ログにも出す（12/19 の確認：通信・保存・予想の時間と遅れ。秒数だけで中身は出さない）
+            if [ -f config/collect.json ]; then tail -1 /tmp/keiyomi_timing.jsonl 2>/dev/null | sed 's/^/TIMING /'; fi
             [ -f /tmp/daily_done ] && break
             sec=$(date +%S); sleep $((60 - 10#$sec))   # 10# がないと 08・09 秒が8進数とみなされて止まる
           done

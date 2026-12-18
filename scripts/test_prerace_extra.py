@@ -245,4 +245,9 @@ for bad_kind in ("pw158ou", "pw157ou", "pw155ou"):
     xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {})
     assert "15" in xx and xx["15"]["at"].startswith("2099-12-31T09:46"), (bad_kind, sorted(xx))
 ok.append("25 追加の時点で3連単・3連複・枠連〜馬単のどれかのページが取れなければ、その時点は保存せず失敗を記録し、次の分に取り直す")
+# ---------- 26：取れた15分前を「取れなかった」と記録しない（第10回の監査 問題2）
+H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {}), ("09:45:00", {}), ("09:50:00", {}), ("09:55:00", {})])
+xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"][f"{DATE}-06-01"]; fl = H.prerace.read_fetchlog(H.Store(tmp / "data"), DATE)
+assert "15" in xx and not [n for n in fl["notes"] if n["type"] == "missed" and 15 in (n.get("marks") or [])], [n for n in fl["notes"] if n["type"] == "missed"]
+ok.append("26 15分前を取れた日は、取得の記録に「15分前を取れなかった（missed）」を書かない")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
