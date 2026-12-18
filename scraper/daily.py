@@ -110,6 +110,7 @@ def _extra_only(ctx, cl, D, O, live, date, until):
     ex = O.read(rel, {"races": {}}); changed = False
     legacy = O.read(f"live/{date}.json", {"races": {}})["races"]
     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
+        ctx["cur_rid"] = rid   # 想定外の例外のとき、どのレースの途中だったかを記録に残す
         if not r.get("post") or not r.get("odds_cname") or r.get("result"):
             continue
         n2 = now_jst(); post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST)
@@ -173,10 +174,11 @@ def main():
     ctx = {"notes": []}
     try:
         _run(ctx)
-    except BaseException as e:
-        # 想定外の例外・中断：その回に取ったページが時点に使われていないのは改変ではないと分かるよう、記録に残す（第10回の監査 問題1）
+    except Exception as e:
+        # 想定外の例外：その回のそのレースで取ったページが時点に使われていないのは改変ではないと分かるよう、レースIDつきで記録に残す（第10回の監査 問題1）。
+        # JRA に届かない回（sys.exit(3)）は SystemExit なので記録しない（ページを1つも取れていない。第11回の監査）
         if CFG.get("prerace"):
-            _note(ctx, "run_error", err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
+            _note(ctx, "run_error", rid=ctx.get("cur_rid"), err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
         raise
     finally:
         if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
@@ -236,7 +238,7 @@ def _run(ctx):
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す
                 print("追加の時点の取得に失敗", type(e).__name__)
-                _note(ctx, "failed", what="追加の時点（想定外）", err=type(e).__name__)
+                _note(ctx, "failed", rid=ctx.get("cur_rid"), what="追加の時点（想定外）", err=type(e).__name__)
         return
 
     # 1. 予定（朝に1回。読めていなければ読み直す）
@@ -287,6 +289,7 @@ def _run(ctx):
         print(f"アクセス {cl.count}回 {time.time()-t0:.0f}秒")
         return
     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
+        ctx["cur_rid"] = rid   # 想定外の例外のとき、どのレースの途中だったかを記録に残す
         if time.time() - t0 > BUDGET or not r["post"]:
             continue
         post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST)
@@ -349,6 +352,7 @@ def _run(ctx):
     res_day = ex_day = pr_day = None
     live.pop("_res", None)
     for rid, r in sorted(races.items(), key=lambda kv: kv[1]["post"] or "99"):
+        ctx["cur_rid"] = rid   # 想定外の例外のとき、どのレースの途中だったかを記録に残す
         if r["result"] or not r["post"] or time.time() - t0 > BUDGET:
             continue
         post = dt.datetime.strptime(date + r["post"], "%Y%m%d%H:%M").replace(tzinfo=JST)

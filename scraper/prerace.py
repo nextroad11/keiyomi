@@ -150,9 +150,12 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
         nonlocal prev
         e["i"] = n0 + len(new); e["prev"] = prev; e["h"] = _link(prev, e); prev = e["h"]; new.append(e)
 
-    def save_log():   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに
+    def save_log():   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに。書いたファイル名と中身を返す
         if events or notes:
-            _write(D, f"fetchlog/{date}/{_next_no(_chunks(D, 'fetchlog', date)):05d}.json", {"schema": SCHEMA, "events": events, "notes": notes})
+            name = f"{_next_no(_chunks(D, 'fetchlog', date)):05d}.json"; obj = {"schema": SCHEMA, "events": events, "notes": notes}
+            _write(D, f"fetchlog/{date}/{name}", obj)
+            return name, obj
+        return None
 
     sched = schedule_of(live)
     if n0 == 0 and sched:   # 台帳の最初の1行は予定レースの一覧
@@ -178,7 +181,9 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
     # 取得の記録を先に書く。片方が書けなくても、もう片方は書く（どちらかに残れば、成功回数と台帳の行数の食い違いとして後で分かる）
     err = None
     try:
-        save_log()
+        lg = save_log()
+        if lg:   # 取得の記録のファイルのハッシュも台帳に入れる（記録の行を足す・消す改変を台帳の連鎖で見つける。第11回の監査）
+            add({"type": "fetchlog", "file": lg[0], "sha256": hashlib.sha256(_canon(lg[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds")})
     except Exception as e:  # noqa: BLE001
         err = e
     if new:
@@ -242,6 +247,23 @@ def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list
         extra = [x for x in (sorted(f"raw/{date}/{f.name}" for f in d.glob("*.json")) if d.exists() else []) if x not in listed]
         if extra:
             bad.append(f"台帳に無い元データが {len(extra)} 個ある")
+    # 取得の記録のファイルと、台帳にあるそのハッシュの照合（台帳ができる前の記録＝最初の行より前の番号のファイルは対象外）
+    fls = {e["file"]: e["sha256"] for e in ent if e.get("type") == "fetchlog"}
+    if fls:
+        first = min(fls)
+        for f in _chunks(D, "fetchlog", date):
+            if f.name in fls:
+                try:
+                    obj = D.read(f"fetchlog/{date}/{f.name}", None)
+                except Exception:  # noqa: BLE001
+                    obj = None
+                if obj is None or hashlib.sha256(_canon(obj)).hexdigest() != fls[f.name]:
+                    bad.append(f"取得の記録 {f.name} が台帳のハッシュと合わない（記録の書き換え）")
+            elif f.name > first:
+                bad.append(f"取得の記録 {f.name} が台帳に無い（記録の追加）")
+        have = {f.name for f in _chunks(D, "fetchlog", date)}
+        for nm in fls:
+            if nm not in have: bad.append(f"台帳にある取得の記録 {nm} が無い（記録の削除）")
     fl = read_fetchlog(D, date, unread2 := []); n_ok = sum(1 for e in fl["events"] if e.get("ok")); n_pg = sum(1 for e in ent if e.get("type") == "page")
     if n_ok != n_pg:
         bad.append(f"取得の記録の成功 {n_ok} 回と、台帳のページ {n_pg} 行が合わない（保存の失敗で抜けた回・予定が読める前に取れたページ・記録の削除）")

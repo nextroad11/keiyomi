@@ -252,10 +252,11 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     #   3連複のページは、3連系の時点の fetched の範囲内。
     # 取れなかった記録（failed がそのレースに90秒以内）、発走予定以後のページ（結果の段・発走をまたぐ取得）は除く
     fl_notes = prerace.read_fetchlog(D, date)["notes"]
-    errs = [t(n["t"]) for n in fl_notes if n.get("t") and (n.get("type") == "run_error" or (n.get("type") == "failed" and "想定外" in str(n.get("what"))))]
+    # 想定外の例外で終わった回：記録（run_error・「追加の時点（想定外）」の failed）にあるレースの、その記録の前120秒のページだけを除く（第11回の監査：レースを問わず除くと削除を隠せる）
+    errs = [(n.get("rid"), t(n["t"])) for n in fl_notes if n.get("t") and n.get("rid") and (n.get("type") == "run_error" or (n.get("type") == "failed" and "想定外" in str(n.get("what"))))]
     def noted(rid, when):
         return (any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
-                or any(0 <= (x - when).total_seconds() <= 120 for x in errs))   # その回が想定外の例外で終わった（記録 run_error）
+                or any(er == rid and 0 <= (x - when).total_seconds() <= 120 for er, x in errs))
     tf_at = {}; ex_at = {}; ex_span = {}
     for rid, r in races.items():
         tf_at[rid] = [t(v["at"]) for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]

@@ -395,4 +395,38 @@ for where, kind in (("本体", "pw153ou"), ("追加の起動", "pw155ou")):
     fl_ = Hx.prerace.read_fetchlog(Hx.Store(tx / "data"), DATE)
     assert any(n["type"] == "run_error" or (n["type"] == "failed" and "想定外" in str(n.get("what"))) for n in fl_["notes"]), (where, "例外の場面を通っていない")
     rc, lines = check(tx, a); no_false_alarm(f"ERR {where}", rc, lines); ok.append(f"ERR {where}で想定外の例外が出た回がある日：食い違いなし（終了{rc}）")
+# 第11回の監査：JRA に届かない回（終了3）や、別のレースの例外の記録で、時点の削除が隠れないこと
+Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+def pg2(c, Hx=Hx, px=px):
+    Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+Hx.site.page = pg2
+tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+while t < T("10:45:00"):
+    tt = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M")
+    if tt == "09:52": Hx.site.fail = {"ALL"}
+    if tt == "09:56": Hx.site.raise_on = "pw153ou"   # 06-01 の5分前の回で想定外の例外（05-01 は別のレース）
+    o, e, x_ = run_at(Hx, t, tx); a += x_; Hx.site.fail = set(); Hx.site.raise_on = None
+    if (tx / "done").exists(): break
+    t = (int(Hx.clock.t) // 60 + 1) * 60
+rc0, l0 = check(tx, a); no_false_alarm("ERR2 基準", rc0, l0)
+fl_ = Hx.prerace.read_fetchlog(Hx.Store(tx / "data"), DATE)
+assert not any(n["type"] == "run_error" and n.get("err") == "SystemExit" for n in fl_["notes"]), "終了3の回を run_error として記録している"
+lvx = Hx.Store(tx / "data").read(L)
+victims = [(rid, m) for rid, r in lvx["races"].items() for m, v in r["tf"].items() if v and str(m).isdigit() and "09:5" in v["at"][11:15] and rid != f"{DATE}-06-01"]
+assert victims, "消す時点が無い"
+for rid, m in victims[:3]:
+    t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); x2 = D2_.read(L); x2["races"][rid]["tf"].pop(m); D2_.write(L, x2)
+    rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+    assert rc == 1 and any("時点の削除" in l for l in lines), (rid, m, rc, [l for l in lines if "食い違い" in l][:3])
+ok.append(f"ERR2 終了3の回・別のレースの例外がある日でも、ほかのレースの時点の削除は食い違い（{len(victims[:3])}通り）。終了3は run_error に数えない")
+# 取得の記録（fetchlog）の行の追加・削除：台帳のハッシュで見つける（第11回の監査）
+def fl_add(D, O):
+    f = H.prerace._chunks(D, "fetchlog", DATE)[5]; obj = D.read(f"fetchlog/{DATE}/{f.name}")
+    obj["notes"].append({"t": "2099-12-31T09:52:00+09:00", "type": "run_error", "rid": R1, "err": "ValueError"}); H.prerace._write(D, f"fetchlog/{DATE}/{f.name}", obj)
+TM("TM23 取得の記録に例外の行を足す（削除を隠すため）", fl_add, "台帳のハッシュと合わない")
+def fl_new(D, O):
+    n = len(H.prerace._chunks(D, "fetchlog", DATE)); H.prerace._write(D, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": [], "notes": [{"t": "2099-12-31T09:52:00+09:00", "type": "run_error", "rid": R1}]})
+TM("TM24 取得の記録のファイルを1つ足す", fl_new, "台帳に無い")
+def fl_del(D, O): H.prerace._chunks(D, "fetchlog", DATE)[3].unlink()
+TM("TM25 取得の記録のファイルを1つ消す", fl_del, "記録の削除")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
