@@ -423,6 +423,21 @@ def ab_day(events, races=None, end="10:45:00"):
 
 def notes_of(Hx, tx): return Hx.prerace.read_fetchlog(Hx.Store(tx / "data"), DATE)["notes"]
 
+def del_between(Hx, tx, a, label, lo, hi, rids=None):
+    """lo〜hi（秒の時刻）に受け取った時点を1つ消し、異常（時点の削除）になることを確かめる。除外・判定不能の幅が広がっていないかを見る（第13回の監査 S14・S17・S18）"""
+    D0 = Hx.Store(tx / "data"); lv = D0.read(L)
+    fl = [n for n in notes_of(Hx, tx) if n.get("type") == "failed"]
+    cand = [(rid, m, v["at"]) for rid, r in lv["races"].items() if rids is None or rid in rids for m, v in (r.get("tf") or {}).items()
+            if v and str(m).isdigit() and lo < dt.datetime.fromisoformat(v["at"]).timestamp() <= hi
+            and not any(n.get("rid") == rid and abs(dt.datetime.fromisoformat(n["t"]).timestamp() - dt.datetime.fromisoformat(v["at"]).timestamp()) <= 90 for n in fl)]
+    assert cand, (label, "消す時点が無い")
+    rid, m, at = cand[0]
+    t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); x2 = D2_.read(L); x2["races"][rid]["tf"].pop(m); D2_.write(L, x2)
+    rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+    assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l), (label, rid, m, at, rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+    return f"{rid} {m}分前（{at[11:19]}）"
+
+
 # ERR3 想定外の例外：06-01・05-01 の5分前の回（09:55）、3つ目のページ（枠連）で例外。ページを取った2レースとも記録に残り、誤報なし
 Hx, tx, a, ends = ab_day({"09:55": (("raise_on", "pw153ou"),)})
 re_ = [n for n in notes_of(Hx, tx) if n["type"] == "run_error"]
@@ -442,6 +457,18 @@ t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); x2 = D2_.read(L); x2["races"][er_ri
 rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and any("時点の削除" in l for l in lines), (rc, [l for l in lines if "食い違い" in l][:3])
 ok.append("ERR3b 例外の記録があっても、ほかのレースの時点や、例外の回より前の時点を消すと異常（終了1）")
+# ERR3d 例外の記録の後（10分以内）に受け取った、同じレースの時点を消すと異常（除外は記録の時刻までで、後ろに広がらない。第13回の監査 S18）
+trec = dt.datetime.fromisoformat(re_[0]["t"]).timestamp()
+w = del_between(Hx, tx, a, "ERR3d", trec + 1, trec + 600, set(re_[0]["rids"]))
+ok.append(f"ERR3d 例外の記録の後10分以内に受け取った、同じレースの時点（{w}）を消すと異常（終了1）")
+# FA7 取得の失敗の記録の後、90秒を超えて受け取った同じレースの時点を消すと異常（失敗の除外は±90秒だけ。第13回の監査 S17）
+Hf, tf_, af, _ = ab_day({"09:50": (("fail", {"pw151ou"}),)})
+ff = [n for n in notes_of(Hf, tf_) if n["type"] == "failed" and n.get("rid")]
+assert ff, "失敗の記録が無い"
+rc, lines = check(tf_, af); no_false_alarm("FA7 基準", rc, lines)
+tf0 = dt.datetime.fromisoformat(ff[0]["t"]).timestamp()
+w = del_between(Hf, tf_, af, "FA7", tf0 + 91, tf0 + 900, {n["rid"] for n in ff})
+ok.append(f"FA7 取得の失敗の記録の後、90秒を超え15分以内に受け取った同じレースの時点（{w}）を消すと異常（終了1）")
 # ERR3c 同じ回で、1つ目のレースのページを取り終えた後、2つ目のレースの途中で例外：その回でページを取った2レースとも記録に入る（変異 Q5）。誤報なし
 seen = []
 def rw(c):
@@ -519,6 +546,10 @@ assert hit and nk and nk[0].get("start"), (hit, nk)
 rc, lines = check(tx, a)
 assert rc == 2 and any("強制終了" in l for l in lines) and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:5])
 ok.append(f"KIL1 追加の起動が書き込みの途中で止まった日（実際に止めた：{hit[0]}）：次の起動が記録し、確認の道具は判定不能（終了2）。異常にしない")
+# KIL2 同じ日に、強制終了の起動の70秒より後（2時間以内）に受け取った時点を消すと異常（判定不能の幅が広がらない。第13回の監査 S14）
+k0 = dt.datetime.fromisoformat(nk[0]["start"]).timestamp()
+w = del_between(Hx, tx, a, "KIL2", k0 + 75, k0 + 7200)
+ok.append(f"KIL2 強制終了のあった日でも、その起動の70秒より後の時点（{w}）を消すと異常（終了1）")
 # PRE1 予定が読めない朝（09:00 に一覧のページが 503）に書かれた、台帳ができる前の取得の記録も守る：行を足すと異常
 Hx, tx, a, ends = ab_day({"09:00": (("fail", {"pw01dli", "ALL"}),)})
 fl0 = Hx.prerace._chunks(Hx.Store(tx / "data"), "fetchlog", DATE)
@@ -532,6 +563,16 @@ def pre_add(D, O):
 t2 = clone(tx); pre_add(Hx.Store(t2 / "data"), None); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and any("台帳のハッシュと合わない" in l for l in lines), (rc, [l for l in lines if "食い違い" in l][:3])
 ok.append("PRE1 台帳ができる前に書かれた取得の記録（予定が読めない朝）も台帳のハッシュで守る：行を足すと異常（終了1）")
+# PRE2 予定が読めない朝が3分続いた（台帳の前の記録ファイルが複数）：2つ目以降のファイルも守る（第13回の監査 S7）
+Hp, tp, ap, ends = ab_day({hm: (("fail", {"pw01dli", "ALL"}),) for hm in ("09:00", "09:01", "09:02")})
+prp = [e["file"] for e in Hp.prerace.read_ledger(Hp.Store(tp / "data"), DATE) if e.get("type") == "fetchlog" and e.get("before_ledger")]
+assert len(prp) >= 2, prp
+rc, lines = check(tp, ap); no_false_alarm("PRE2 基準", rc, lines)
+for f in prp[1:]:
+    t2 = clone(tp); D2_ = Hp.Store(t2 / "data"); obj = D2_.read(f"fetchlog/{DATE}/{f}"); obj["notes"].append({"t": "2099-12-31T09:52:00+09:00", "type": "run_error", "rids": [R1], "start": "2099-12-31T09:51:00+09:00"})
+    Hp.prerace._write(D2_, f"fetchlog/{DATE}/{f}", obj); rc, lines = check(t2, ap); shutil.rmtree(t2, ignore_errors=True)
+    assert rc == 1 and any("台帳のハッシュと合わない" in l for l in lines), (f, rc, [l for l in lines if "食い違い" in l][:3])
+ok.append(f"PRE2 台帳の前の記録ファイルが{len(prp)}個の日：2つ目以降に行を足しても異常（終了1）")
 # CRP 取得の記録のファイルを読めなくする（壊す）と異常（変異 P14）
 def fl_bad(D, O): H.prerace._chunks(D, "fetchlog", DATE)[2].write_text("壊れた")
 TM("CRP 取得の記録のファイルを壊す", fl_bad, "取得の記録")
@@ -549,4 +590,18 @@ def fl_new(D, O):
 TM("TM24 取得の記録のファイルを1つ足す", fl_new, "台帳に無い")
 def fl_del(D, O): H.prerace._chunks(D, "fetchlog", DATE)[3].unlink()
 TM("TM25 取得の記録のファイルを1つ消す", fl_del, "が無い（記録の削除）")
+# ---------- 第13回の監査 A：台帳で守られない「実行中」の印・台帳に無い記録の行では、時点の削除を判定不能に下げられない
+victim = next(m for m, v in H.Store(tmp / "data").read(L)["races"][R1]["tf"].items() if v and str(m).isdigit())
+def del_v(D): x = D.read(L); x["races"][R1]["tf"].pop(victim); D.write(L, x)
+def forge_mark(D, O):
+    del_v(D); H.prerace._write(D, f"extra_running/{DATE}.json", {"start": "2099-12-31T09:58:00+09:00"})
+TM("A1 時点を消し、「実行中」の印を偽って置く（その日すべてを判定不能に下げる狙い）", forge_mark, "時点の削除")
+def forge_notes(D, O):
+    del_v(D); n = len(H.prerace._chunks(D, "fetchlog", DATE))
+    H.prerace._write(D, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": [], "notes": [
+        {"t": "2099-12-31T10:30:00+09:00", "type": "extra_killed", "start": "2099-12-31T09:00:00+09:00"},
+        {"t": "2099-12-31T10:30:00+09:00", "type": "run_error", "rids": [R1, f"{DATE}-06-02", f"{DATE}-05-01"], "start": "2099-12-31T09:00:00+09:00", "err": "ValueError"}]})
+t2 = clone(tmp); forge_notes(H.Store(t2 / "data"), None); rc, lines = check(t2, anc); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l) and any("記録の追加" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l][:4])
+ok.append("A2 時点を消し、台帳に無い記録ファイルに extra_killed・run_error（全レース・全日）を偽って足す：記録は使われず、削除も追加も異常（終了1）")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

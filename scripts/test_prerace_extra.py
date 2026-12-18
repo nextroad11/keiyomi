@@ -261,4 +261,40 @@ ok.append("27 追加の時点を取れないまま、これまでの時点の期
 ent = H.prerace.read_ledger(H.Store(tmp / "data"), DATE); fe = [e for e in ent if e.get("type") == "fetchlog"]
 assert fe and all(e.get("saved") and e.get("sha256") for e in fe), fe[:2]
 ok.append("28 台帳の取得の記録の行（ハッシュ）にも保存時刻がある")
+# ---------- 29：設定なしでは SIGTERM の扱いを変えない（本番と同じく、その場で終わる）。設定ありでは後始末をして記録を残す（第13回の監査 S5）
+import subprocess, textwrap
+def sig_run(cfg):
+    src = src_with(cfg); tmp = pathlib.Path(tempfile.mkdtemp(prefix="sig_")); (tmp / "raw").mkdir()
+    code = textwrap.dedent(f"""
+        import sys, os, signal
+        sys.path.insert(0, {str(ROOT / 'scripts')!r}); import prerace_harness as harness
+        H = harness.load({str(src)!r}); H.site.races = {{("06", 1): "10:00"}}
+        class T(Exception):
+            def __init__(self, *a): os.kill(os.getpid(), signal.SIGTERM); super().__init__(*a)
+        H.run("09:00:00", __import__("pathlib").Path({str(tmp)!r})); H.site.raise_on = "pw151ou"; H.site.raise_exc = T
+        import contextlib, io
+        H.clock.set("09:31:00"); sys.argv = ["daily.py", "--data", {str(tmp / 'data')!r}, "--odds", {str(tmp / 'odds')!r}, "--done-flag", {str(tmp / 'done')!r}, "--date", harness.DATE, "--raw", {str(tmp / 'raw')!r}]
+        H.daily.main()
+        """)
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "APP_PASS": "test-only-not-real", "KEIYOMI_DEV": "0"}, timeout=600)
+    return p.returncode, tmp
+rc0, _ = sig_run(None); rc1, t1 = sig_run(FULL)
+H1 = load(FULL); n1 = [n for n in H1.prerace.read_fetchlog(H1.Store(t1 / "data"), DATE)["notes"] if n["type"] == "run_error"]
+assert rc0 == -15 and rc1 != -15 and n1 and n1[0]["err"] == "Cancelled", (rc0, rc1, n1)
+ok.append(f"29 SIGTERM：設定なしは本番と同じくその場で終わる（終了コード {rc0}）。設定ありは後始末をして記録（run_error、Cancelled）を残す（終了コード {rc1}）")
+# ---------- 30：追加の時点を受け取ったのが発走予定時刻より後なら、発走後の印（after_post）を付ける（第13回の監査 D6f）
+# 通常は待ち時間（8秒）と分の締め切りがあるので起きないが、時計の飛び（休止からの復帰・時刻合わせ）で起きうる。そのときに印が無いと、発走後の値が研究データに混ざる
+H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {})])
+H.auto_extra = False; post_t = T("10:00").timestamp()
+def _jump(c, t):
+    if c[:7] == "pw157ou" and t < post_t: H.clock.t = post_t + 5   # 3連複のページを待つ間に時計が発走後へ飛ぶ
+    return 0.3
+H.site.latency = _jump
+H.run("09:45:10", tmp, extra=["--extra-only", "--until", str(int(post_t) + 600)])
+xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {})
+assert "15" in xx and xx["15"]["after_post"] is True, xx.get("15", {}).get("after_post")
+H.site.latency = 0.3; H.auto_extra = True
+H2 = load(FULL); H2.site.races = {("06", 1): "10:00"}; tmpb, _, _ = day(H2, [("09:00:00", {}), ("09:31:00", {}), ("09:45:00", {})])
+yy = harness.with_extra(H2.Store(tmpb / "odds"), DATE)["races"][f"{DATE}-06-01"]; assert yy["15"]["after_post"] is False
+ok.append("30 追加の時点の途中で時計が発走後へ飛んだら、その時点に発走後の印（after_post=True）を付ける。ふだんの15分前は False")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

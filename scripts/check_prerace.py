@@ -1,7 +1,7 @@
 """発走前データの保存の確認（手動）。ログは公開なので、件数と判定だけを出す（オッズ・予想の中身は出さない）。
 使い方：APP_PASS=… python scripts/check_prerace.py YYYYMMDD [実行ログを集めたファイル] [元データのフォルダ]
-終了コード：0＝照合できて問題なし、1＝食い違いあり、2＝判定できない（外の控えが無い・元データが無いなど、照合そのものができなかった）。
-「判定できない」を「問題なし」とは言わない。"""
+終了コード：0＝正常（照合できた範囲で食い違いなし）、1＝異常（食い違いあり）、2＝判定不能（照合できない項目がある）。
+どれもデータの真正性の断定ではない。0 は改変が無いことの証明ではなく、1 は改変の証明ではなく、2 を「問題なし」と扱わない。"""
 import os, sys, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "model")); sys.path.insert(0, str(ROOT / "scraper"))
@@ -75,12 +75,19 @@ def main(argv, root=ROOT, out=print) -> int:
         cant.append("予測時点の記録の控え（ANCHOR-SNAP の行）が無い：末尾の削除・計算し直しは判定できない")
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
-    kills = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
-    if kills:   # 強制終了された追加の起動がある日：書き込みの途中で止まると、元データ・取得の記録が台帳に入らないまま残る。改変とは区別できないので「判定できない」に
-        moved = [m for m in bad if "台帳に無い元データ" in m or "記録の追加" in m]
+    kc = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
+    if kc:   # 強制終了された追加の起動の書きかけ：その起動の取得の記録のファイル（中の時刻がすべてその起動の70秒の中）と、その記録の成功の数までの「台帳に無い元データ」だけを判定不能に回す
+        names = {nm for nm, _ in kc}; n_ok = sum(k for _, k in kc); moved = []
+        for m in list(bad):
+            if "記録の追加" in m and any(nm in m for nm in names):
+                moved.append(m)
+            elif "台帳に無い元データ" in m:
+                import re as _re
+                k = int((_re.search(r"台帳に無い元データが (\d+) 個", m) or [0, 0])[1])
+                if 0 < k <= n_ok: moved.append(m)
         bad = [m for m in bad if m not in moved]
-        for m in moved: cant.append(m + "（強制終了された追加の起動がある日のため、改変かどうか判定できない）")
-        info3.append(f"強制終了された追加の起動：{len(kills)}回（{', '.join(sorted({k.isoformat()[11:19] for k in kills}))}）")
+        for m in moved: cant.append(m + "（強制終了された追加の起動の書きかけ。改変かどうか判定できない）")
+        info3.append(f"強制終了された追加の起動の書きかけ：取得の記録 {len(kc)}ファイル（成功 {n_ok}回）")
     for m in info3: out("  " + m)
     if dupx: bad0.append(f"追加の時点のファイルと、これまでの3連系のファイルに同じ時点がある：{dupx[:5]}")
     if misplaced: bad0.append(f"追加の時点が、予想の読むこれまでの3連系のファイル（odds/live）にある：{misplaced[:5]}")
@@ -99,6 +106,13 @@ def main(argv, root=ROOT, out=print) -> int:
 TF_LOWER = (30, 20, 15, 10, 5, 3, 1)   # 単複の時点（daily.TF_MARKS と同じ）
 EX_LOWER = (30, 10, 5, 3, 1)           # 3連系のこれまでの時点（追加の時点 15 などは、その下の時点で下限を決める）
 MAX_RUN = 300   # 回の始めから受け取りまでの最大の秒数（1回は50秒の目安だが、遅い通信・やり直しを見込んで広めに）
+
+
+def _read_quiet(D, rel):
+    try:
+        return D.read(rel, None)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _norm(x):
@@ -259,7 +273,10 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     # 使われ方：単複のページは、その回の単複の時点（at が受信の直後）か追加の時点（別の起動）。3連系だけが期限の回は、前の回の取得の失敗の後にしか無いので記録がある。
     #   3連複のページは、3連系の時点の fetched の範囲内。
     # 取れなかった記録（failed がそのレースに90秒以内）、発走予定以後のページ（結果の段・発走をまたぐ取得）は除く
-    fl_notes = prerace.read_fetchlog(D, date)["notes"]
+    # 除外・判定不能の根拠に使う記録は、台帳にハッシュがある取得の記録のファイルのものだけ（台帳に無いファイルの記録は、足された改変でありうる。第13回の監査 A）
+    listed = {e["file"] for e in ent if e.get("type") == "fetchlog"}
+    fl_notes = [n for f in prerace._chunks(D, "fetchlog", date) if f.name in listed for n in (_read_quiet(D, f"fetchlog/{date}/{f.name}") or {}).get("notes", [])]
+    unlisted = [f.name for f in prerace._chunks(D, "fetchlog", date) if f.name not in listed]
     # 想定外の例外で終わった回：記録（run_error・「追加の時点（想定外）」の failed）にあるレースの、その記録の前120秒のページだけを除く（第11回の監査：レースを問わず除くと削除を隠せる）
     # 想定外の例外・中断で終わった回（run_error）：その回でページを取ったレース（rids）の、その回の始め〜記録の時刻のページだけを除く（第12回の監査 問題1）。
     # 「追加の時点（想定外）」の failed は、そのレースの前120秒。
@@ -277,11 +294,18 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
                 or any(rid in rs and lo_ - dt.timedelta(seconds=1) <= when <= hi_ for rs, lo_, hi_ in errs))
     # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めから70秒のページは「判定できない」
     kills = [t(n["start"]) for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
-    try:
+    try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の70秒のページにだけ使う
         mk = D.read(f"extra_running/{date}.json", None)
         if mk and mk.get("start"): kills.append(t(mk["start"]))
     except Exception:  # noqa: BLE001
         pass
+    # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の70秒に入るものだけを「書き込みの途中で止まった」とみなす
+    def in_kill(ts): return any(k <= t(ts) <= k + dt.timedelta(seconds=70) for k in kills)
+    kill_chunks = []
+    for nm in unlisted:
+        c = _read_quiet(D, f"fetchlog/{date}/{nm}") or {}
+        ts = [e.get("t") for e in c.get("events", []) if e.get("t")] + [n.get("t") for n in c.get("notes", []) if n.get("t")]
+        if ts and all(in_kill(x) for x in ts): kill_chunks.append((nm, sum(1 for e in c.get("events", []) if e.get("ok"))))
     def killed(when):
         return any(k <= when <= k + dt.timedelta(seconds=70) for k in kills)
     tf_at = {}; ex_at = {}; ex_span = {}
@@ -325,7 +349,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
             if fin != _norm(x.get("odds_final")): n_ng += 1; bad.append(f"{rid} 確定の単複オッズ：保存された値が元のページと合わない")
             else: n_ok += 1
     info.append(f"保存された値と元のページの照合：一致 {n_ok}、不一致 {n_ng}、元のページが見つからない {n_none}、3連系へのリンクが無く空 {n_nolink}、台帳の記録の範囲の外（前日・設定を切った後など。照合の対象外）{n_out}")
-    bad.append(("__kills__", kills))   # main で、台帳との照合の食い違いを「判定できない」に回すかどうかに使う
+    bad.append(("__kills__", kill_chunks))   # main で、台帳との照合の食い違いのうち、強制終了の起動のものだけを「判定できない」に回すのに使う
     return bad, info
 
 
