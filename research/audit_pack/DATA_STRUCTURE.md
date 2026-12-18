@@ -24,3 +24,18 @@ research/feats.py の build が作る。列：レース・馬の基本項目、`
 
 ## 本番のデータ（参考）
 本番は GitHub Actions が JRA 公式サイトから出馬表・オッズ・結果を取得し、暗号化して保存する。発走5分前の出走表・オッズ・特徴量・確率は main_branch/model/snapshot.py の形で保存する（2026-12-17 追加、開催日での動作は未確認）。
+
+## 発走前データの保存（反映候補。本番には未反映）で増えるもの
+すべて APP_PASS から作る鍵で暗号化（AES-GCM）。中身は JSON（gzip）。
+
+| 場所 | 中身 | 時刻の項目 |
+|---|---|---|
+| data: `enc/ledger/{日付}/00000.json…` | 台帳（追記だけの連番ファイル）。1行目は予定レースの一覧（type=schedule：[レースID, 発走予定時刻] と sha256）。以後は取得したページ1つごとに1行（type=page：path・cname・kind・rid・bytes・sha256・file＝元データの場所）。各行は前の行のハッシュ prev と自分のハッシュ h でつながる | t＝要求、done＝受信、saved＝台帳に書いた時刻 |
+| data: `enc/fetchlog/{日付}/00000.json…` | 取得の記録：events（1回のアクセスごとの t・path・cname・try・status・bytes・ok・err・ms）と notes（failed・missed・extra_skipped・delay・raw_write_failed） | t |
+| raw-{日付} ブランチ: `enc/raw/{日付}/{sha256の先16桁}_{kind}.json` | 取得したページのバイト列そのもの（gzip） | 台帳の行を参照 |
+| data: `enc/live/{日付}.json` の各時点（tf） | これまでの項目に、hdr（見出しの発走時刻・天候・馬場）、status（取消・除外の文字）、after_post（発走予定時刻以後に受信した印）を追加 | at＝単複のページの受信直後（秒）、mins＝回の始めの残り分数 |
+| odds: `enc/live/{日付}.json` の各時点 | これまでの項目に、fetched（first・last＝要求、done＝受信、pages）と after_post を追加 | at・mins は上と同じ意味 |
+| odds: `enc/extra/{日付}.json` | 追加の時点（15分前）だけ。races[レースID]["15"]＝{at・mins・nos・trio・tri・pairs・fetched・after_post}、missed[レースID]＝取れなかった追加の時点 | 同上 |
+| 実行ログ（公開） | ANCHOR-SCHEDULE（予定の一覧のハッシュと発走予定時刻）、ANCHOR（台帳の行数と先頭ハッシュ）、ANCHOR-SNAP（予測時点の記録） | ログの時刻 |
+
+研究に使うときは scraper/prerace.py の prerace_points(live, odds_live, 日付, odds_extra) で、発走後に受信した時点などを外す。
