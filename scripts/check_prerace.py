@@ -360,6 +360,6 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
 if __name__ == "__main__":
     try:
         rc = main(sys.argv)
-    except Exception as e:  # noqa: BLE001  形の崩れた記録などで途中で止まった：正常とは言わない（判定不能）
-        print(f"結果: 判定不能（確認の道具が途中で止まった：{type(e).__name__}: {e}。記録の形が崩れている可能性。改変を疑って調べる）"); rc = 2
+    except Exception as e:  # noqa: BLE001  形の崩れた記録などで途中で止まった：照合を終えていないので、異常として扱う（判定不能にすると改変を下げる道になる。第14回の監査 問題2）
+        print(f"結果: 異常（確認の道具が途中で止まった：{type(e).__name__}: {e}。記録の形が崩れている＝改変か書きかけ。取得の記録・実行ログを確かめる）"); rc = 1
     sys.exit(rc)

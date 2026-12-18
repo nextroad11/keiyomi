@@ -150,9 +150,9 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
         nonlocal prev
         e["i"] = n0 + len(new); e["prev"] = prev; e["h"] = _link(prev, e); prev = e["h"]; new.append(e)
 
-    def save_log():   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに。書いたファイル名と中身を返す
+    def save_log(name=None):   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに（name があればそのファイルに書き直す）。書いたファイル名と中身を返す
         if events or notes:
-            name = f"{_next_no(_chunks(D, 'fetchlog', date)):05d}.json"; obj = {"schema": SCHEMA, "events": events, "notes": notes}
+            name = name or f"{_next_no(_chunks(D, 'fetchlog', date)):05d}.json"; obj = {"schema": SCHEMA, "events": events, "notes": notes}
             _write(D, f"fetchlog/{date}/{name}", obj)
             return name, obj
         return None
@@ -175,6 +175,14 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
         if notes or events:
             save_log()
         return {"n": 0, "head": "", "added": 0}
+    # 元データを書く前に、この回の取得の記録を先に書いておく（元データを書いている途中で強制終了されても、書きかけの元データの数の上限が記録に残る。第14回の監査 問題1）。
+    # 元データを書き終えたら、同じファイルに書き直す（元データの書き込みの失敗の記録を足すため）。台帳に入るのは書き直した後のハッシュ
+    pre = None
+    if R is not None and save_raw and pages:
+        try:
+            pre = save_log()
+        except Exception:  # noqa: BLE001  先の書き込みに失敗しても、後で書く
+            pre = None
     for pg in pages:
         raw = pg["raw"]; k = kind_of(pg["cname"]); sha = hashlib.sha256(raw).hexdigest()
         rel = f"raw/{date}/{sha[:16]}_{k}.json" if (R is not None and save_raw) else None
@@ -189,7 +197,7 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
     # 取得の記録を先に書く。片方が書けなくても、もう片方は書く（どちらかに残れば、成功回数と台帳の行数の食い違いとして後で分かる）
     err = None
     try:
-        lg = save_log()
+        lg = save_log(pre[0] if pre else None)
         if lg:   # 取得の記録のファイルのハッシュも台帳に入れる（記録の行を足す・消す改変を台帳の連鎖で見つける。第11回の監査）
             add({"type": "fetchlog", "file": lg[0], "sha256": hashlib.sha256(_canon(lg[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds")})
     except Exception as e:  # noqa: BLE001

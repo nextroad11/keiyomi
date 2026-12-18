@@ -297,4 +297,17 @@ H.site.latency = 0.3; H.auto_extra = True
 H2 = load(FULL); H2.site.races = {("06", 1): "10:00"}; tmpb, _, _ = day(H2, [("09:00:00", {}), ("09:31:00", {}), ("09:45:00", {})])
 yy = harness.with_extra(H2.Store(tmpb / "odds"), DATE)["races"][f"{DATE}-06-01"]; assert yy["15"]["after_post"] is False
 ok.append("30 追加の時点の途中で時計が発走後へ飛んだら、その時点に発走後の印（after_post=True）を付ける。ふだんの15分前は False")
+# 30b 本番と同じ締め切り（分の中、境目の8秒前）で、最後のページ（馬単）を待つ間に時計が発走後へ飛ぶ：時点は保存され、発走後の印が付く（第14回の監査 V6b）
+H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {})])
+H.auto_extra = False
+def _jump2(c, t):
+    if c[:7] == "pw156ou" and t < post_t: H.clock.t = post_t + 5
+    return 0.3
+H.site.latency = _jump2; H.clock.set("09:45:00")
+until_ = int(H.clock.t) + 60 - 8   # ワークフローと同じ形の締め切り
+H.run("09:45:10", tmp, extra=["--extra-only", "--until", str(until_)])
+xx = harness.with_extra(H.Store(tmp / "odds"), DATE)["races"].get(f"{DATE}-06-01", {})
+assert "15" in xx and xx["15"]["after_post"] is True, xx.get("15", {}).get("after_post")
+H.site.latency = 0.3; H.auto_extra = True
+ok.append("30b 本番と同じ締め切りで、最後のページ（馬単）を待つ間に時計が発走後へ飛んでも、その時点に発走後の印が付く")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
