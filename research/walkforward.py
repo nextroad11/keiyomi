@@ -74,6 +74,8 @@ def run():
     for name, a0, a1, b0, b1 in FOLDS:
         t0 = time.time()
         df = feats.cached(races, a1, b1)  # 特徴量は全期間を1回作って使い回す（基準タイムは時点ごと。学習期間の区切りには依らない）
+        if __import__("os").environ.get("KEIYOMI_TRUTH"):   # 第6回指示書 第7項：学習の上位3頭の順も公式の払戻の組にそろえる（研究用。既定は以前のまま）
+            import truth as _T; df, _ch = _T.apply_to_frame(df, byid); meta.setdefault("_truth_changed", {})[name] = _ch
         G = {rid: g for rid, g in df.groupby("rid", sort=False)}
         if name == "F8" and cache:
             W3, WM, bw = cache

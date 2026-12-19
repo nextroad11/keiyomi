@@ -180,6 +180,8 @@ def run():
     t0 = time.time()
     races = [r for r in pickle.load(open("/tmp/ten/races.pkl", "rb")) if r["date"] <= feats.CUT]; EX = pickle.load(open("/tmp/ten/ex.pkl", "rb"))
     df = feats.cached(None, "", feats.CUT); n_all = df.rid.nunique()
+    if __import__("os").environ.get("KEIYOMI_TRUTH"):   # 第6回指示書 第7項：正解（上位3頭の順）を公式の払戻の組にそろえる（研究用。既定は以前のまま）
+        import truth as _T; df, _ch = _T.apply_to_frame(df, {r["id"]: r for r in races}); print("正解の置き換え", _ch, flush=True)
     PAIRS = pickle.load(open("/tmp/ten/pairs.pkl", "rb"))
     df, MK, why = market_features(df, races, EX, PAIRS); del EX, PAIRS
     need = _E + Z
