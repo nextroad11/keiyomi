@@ -568,16 +568,27 @@ assert rc == 1 and any("台帳に無い元データ" in l for l in lines if "食
 ok.append(f"KIL3 強制終了のあった日でも、その起動の70秒の外の時刻を含む記録ファイルの追加、成功の数を超える台帳に無い元データは異常（終了1）（70秒の中・1回成功のファイルだけなら終了{rc0}）")
 # KIL5 書きかけの判定の幅（第14回の監査 V2・V4・V7）：本物の書きかけ（70秒の中・1回成功）があっても、
 #   中の時刻の一部が70秒の外のファイル、時刻の無いファイルの追加は異常。書きかけのファイル名以外の「記録の追加」は判定不能に回さない
-for nm_, secs_, strip in (("V4 一部が70秒の外", [10, 300], False), ("V7 時刻なし", [10], True)):
+for nm_, secs_, strip in (("V4 一部が70秒の外", [10, 300], False), ("V7 時刻なし", [10], True), ("W8 notes の時刻が70秒の外", [10], "note")):
     t2 = clone(tx); forge_chunk(t2, [10], 1)
     D2_ = Hx.Store(t2 / "data"); n = len(Hx.prerace._chunks(D2_, "fetchlog", DATE))
     e0 = next(e for f in Hx.prerace._chunks(D2_, "fetchlog", DATE) for e in (D2_.read(f"fetchlog/{DATE}/{f.name}") or {}).get("events", []) if e.get("ok"))
     ev = [{**e0, "t": dt.datetime.fromtimestamp(k0 + s_, JST).isoformat(timespec="seconds")} for s_ in secs_]
-    if strip: ev = [{k: v for k, v in e.items() if k != "t"} for e in ev]
-    Hx.prerace._write(D2_, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": ev, "notes": []}); bad_nm = f"{n:05d}.json"
+    if strip is True: ev = [{k: v for k, v in e.items() if k != "t"} for e in ev]
+    nts = [{"t": dt.datetime.fromtimestamp(k0 + 600, JST).isoformat(timespec="seconds"), "type": "failed", "rid": R1, "what": "試験"}] if strip == "note" else []
+    Hx.prerace._write(D2_, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": ev, "notes": nts}); bad_nm = f"{n:05d}.json"
     rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
     assert rc == 1 and any("記録の追加" in l and bad_nm in l for l in lines if "食い違い:" in l), (nm_, rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:5])
-ok.append("KIL5 本物の書きかけと並べても、中の時刻の一部が70秒の外の記録ファイル・時刻の無い記録ファイルの追加は異常（終了1）")
+ok.append("KIL5 本物の書きかけと並べても、中の時刻の一部が70秒の外の記録ファイル・時刻の無い記録ファイル・notes の時刻が70秒の外の記録ファイルの追加は異常（終了1）")
+# KIL8 書きかけの上限の偽装（第15回の監査 問題3）：本物の強制終了の日に、70秒の中の偽の記録ファイル（成功50回と偽る）と、名前のハッシュが中身と合う偽の元データ3つを足す。
+#   元データが記録の成功（種類・バイト数）に対応しないので、異常（終了1）のまま
+import hashlib as _hl
+t2 = clone(tx); forge_chunk(t2, [10] * 50, 50)
+R2 = Hx.Store(t2 / "raw")
+for i_ in range(3):
+    raw_ = f"forged-{i_}".encode() * 50; rel_ = f"raw/{DATE}/{_hl.sha256(raw_).hexdigest()[:16]}_pw151ou.json"; Hx.prerace.write_raw(R2, rel_, raw_)
+rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("台帳に無い元データ" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:5])
+ok.append("KIL8 本物の強制終了の日に、成功50回と偽る記録ファイルと、中身に合う名前の偽の元データを足す：元データが記録の成功に対応しないので異常（終了1）")
 # KIL4 その日の最後の追加の起動が強制終了された（後に追加の起動が無いので extra_killed は書かれず、「実行中」の印だけが残る）：判定不能（終了2）。異常にしない（第13回の監査 S19）
 Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
 def pgk4(c, Hx=Hx, px=px):
@@ -599,7 +610,7 @@ while t < T("10:45:00"):
     if (tx / "done").exists(): break
     t = (int(Hx.clock.t) // 60 + 1) * 60
 mk4 = Hx.Store(tx / "data").read(f"extra_running/{DATE}.json", None)
-assert hit and mk4 and mk4.get("start") and not [n for n in notes_of(Hx, tx) if n["type"] == "extra_killed"], (hit, mk4)
+assert hit and mk4 and mk4.get("starts") and not [n for n in notes_of(Hx, tx) if n["type"] == "extra_killed"], (hit, mk4)
 rc, lines = check(tx, a)
 assert rc == 2 and any("強制終了" in l for l in lines) and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:5])
 ok.append(f"KIL4 その日の最後の追加の起動が書き込みの途中で止まった（実際に止めた：{hit[0]}、印だけが残る）：判定不能（終了2）。異常にしない")
@@ -629,6 +640,99 @@ assert hit and nk, (hit, nk)
 rc, lines = check(tx, a)
 assert rc == 2 and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:6])
 ok.append(f"KIL6 追加の起動が元データを書いている途中で止まった日（実際に止めた：2つ目の元データ）：判定不能（終了2）。異常にしない")
+# KIL7 追加の起動が3回続けて元データ・記録・台帳の書き込みの途中で強制終了された（第6回指示書 第3項 連続した強制終了）：
+#   印に3つの始めが残り、次の起動が3つとも記録する。判定不能（終了2）。同じ日に、止まった起動の70秒の外の時点を消すと異常（終了1）
+Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+def pgk7(c, Hx=Hx, px=px):
+    Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+Hx.site.page = pgk7
+tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+wr0 = Hx.prerace.write_raw; w0 = Hx.prerace._write; plan = ["raw", "fetchlog", "ledger"]; hit = []; cnt = []
+def wr7(R, rel, raw):
+    cnt.append(rel)
+    if plan and plan[0] == "raw" and len(cnt) == 2: hit.append(("raw", rel)); plan.pop(0); raise Kill()
+    return wr0(R, rel, raw)
+def w7(S, rel, obj):
+    if plan and plan[0] != "raw" and rel.startswith(plan[0] + "/"): hit.append((plan[0], rel)); plan.pop(0); raise Kill()
+    return w0(S, rel, obj)
+while t < T("10:45:00"):
+    o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_
+    armed = bool(plan) and t >= T("09:44:00")
+    if armed:
+        cnt.clear(); Hx.daily.prerace.write_raw = wr7; Hx.daily.prerace._write = w7
+    try:
+        Hx.extra_stage(tx, 0.0)
+    except Kill:
+        pass
+    Hx.daily.prerace.write_raw = wr0; Hx.daily.prerace._write = w0
+    if (tx / "done").exists(): break
+    t = (int(Hx.clock.t) // 60 + 1) * 60
+nk = sorted({n.get("start") for n in notes_of(Hx, tx) if n["type"] == "extra_killed"})
+assert len(hit) == 3 and len(nk) >= 3, (hit, nk)
+rc, lines = check(tx, a)
+assert rc == 2 and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l][:5])
+k_last = max(dt.datetime.fromisoformat(x).timestamp() for x in nk)
+w = del_between(Hx, tx, a, "KIL7", k_last + 75, k_last + 7200)
+ok.append(f"KIL7 追加の起動が3回続けて（元データ・記録・台帳の書き込みの途中で）止まった日：extra_killed {len(nk)}件、判定不能（終了2）。止まった起動の70秒の外の時点（{w}）を消すと異常（終了1）")
+# RWF 取得の記録の書き直しだけ失敗した回（元データの書き込みも1つ失敗）：先の記録を台帳に入れ、原因（raw_write_failed）は台帳の行に残る。異常にしない（第6回指示書 第3項）
+Hx = load(); Hx.site.races = {("06", 1): "10:00", ("05", 1): "10:20"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+def pgr(c, Hx=Hx, px=px):
+    Hx.site.results = Hx.clock.t >= T("10:32:00"); return px(c)
+Hx.site.page = pgr
+tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+w0 = Hx.prerace._write; wr0 = Hx.prerace.write_raw; arm = []; hitw = []; hitr = []
+def wrw(S, rel, obj):
+    if arm and rel.startswith("fetchlog/") and (S.data / "enc" / rel).exists() and not hitw: hitw.append(rel); raise OSError("書き直しの失敗（試験）")
+    return w0(S, rel, obj)
+def wrr(R, rel, raw):
+    if arm and not hitr: hitr.append(rel); raise OSError("元データの書き込みの失敗（試験）")
+    return wr0(R, rel, raw)
+Hx.prerace._write = wrw; Hx.prerace.write_raw = wrr
+while t < T("10:50:00"):
+    if t >= T("09:50:00") and not hitw: arm[:] = [1]
+    else: arm[:] = []
+    o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_
+    if (tx / "done").exists(): break
+    t = (int(Hx.clock.t) // 60 + 1) * 60
+Hx.prerace._write = w0; Hx.prerace.write_raw = wr0
+ent = Hx.prerace.read_ledger(Hx.Store(tx / "data"), DATE); rf = [e for e in ent if e.get("type") == "fetchlog" and e.get("rewrite_failed")]
+assert hitw and hitr and rf and any(n.get("type") == "raw_write_failed" for n in rf[0]["notes_not_written"]), (hitw, hitr, rf)
+rc, lines = check(tx, a)
+assert rc in (0, 2) and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l][:5])
+ok.append(f"RWF 取得の記録の書き直しだけ失敗した回（元データの書き込みも1つ失敗）：原因（raw_write_failed）は台帳の行に残り、確認の道具は終了{rc}。異常にしない")
+# RWN 元データの書き込みだけ失敗した回：失敗（raw_write_failed）が、台帳にある取得の記録に残る（第15回の監査 W3b・W9）
+# PREF 取得の記録の「先の書き込み」だけ失敗した回：元データ・台帳・記録は書かれる（第15回の監査 W6）
+def fail_day(fail_raw, fail_pre):
+    Hx = load(); Hx.site.races = {("06", 1): "10:00", ("05", 1): "10:20"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+    def pg(c, Hx=Hx, px=px):
+        Hx.site.results = Hx.clock.t >= T("10:32:00"); return px(c)
+    Hx.site.page = pg
+    tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+    w0 = Hx.prerace._write; wr0 = Hx.prerace.write_raw; arm = []; hw = []; hr = []
+    def ww(S, rel, obj):
+        if arm and fail_pre and rel.startswith("fetchlog/") and not (S.data / "enc" / rel).exists() and not hw: hw.append(rel); raise OSError("先の書き込みの失敗（試験）")
+        return w0(S, rel, obj)
+    def wr(R, rel, raw):
+        if arm and fail_raw and not hr: hr.append(rel); raise OSError("元データの書き込みの失敗（試験）")
+        return wr0(R, rel, raw)
+    Hx.prerace._write = ww; Hx.prerace.write_raw = wr
+    while t < T("10:50:00"):
+        arm[:] = [1] if (t >= T("09:50:00") and not (hw or hr)) else []
+        o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_
+        if (tx / "done").exists(): break
+        t = (int(Hx.clock.t) // 60 + 1) * 60
+    Hx.prerace._write = w0; Hx.prerace.write_raw = wr0
+    return Hx, tx, a, hw, hr
+Hn, tn, an, _, hr = fail_day(True, False)
+Dn = Hn.Store(tn / "data"); entn = Hn.prerace.read_ledger(Dn, DATE); ln = {e["file"] for e in entn if e.get("type") == "fetchlog"}
+rw = [n for f in Hn.prerace._chunks(Dn, "fetchlog", DATE) if f.name in ln for n in Dn.read(f"fetchlog/{DATE}/{f.name}")["notes"] if n.get("type") == "raw_write_failed"]
+assert hr and rw, (hr, rw)
+rc, lines = check(tn, an); no_false_alarm("RWN", rc, lines)
+Hp_, tp_, ap_, hw, _ = fail_day(False, True)
+Dp = Hp_.Store(tp_ / "data"); entp = Hp_.prerace.read_ledger(Dp, DATE)
+assert hw and hw[0].rsplit("/", 1)[-1] in {e["file"] for e in entp if e.get("type") == "fetchlog"}, (hw, [e.get("file") for e in entp if e.get("type") == "fetchlog"])
+rc2, lines2 = check(tp_, ap_); no_false_alarm("PREF", rc2, lines2)
+ok.append(f"RWN 元データの書き込みだけ失敗：raw_write_failed が台帳にある記録に残る（確認の道具 終了{rc}）。PREF 記録の先の書き込みだけ失敗：同じファイル名で書き直され台帳に入る（終了{rc2}）")
 # PRE1 予定が読めない朝（09:00 に一覧のページが 503）に書かれた、台帳ができる前の取得の記録も守る：行を足すと異常
 Hx, tx, a, ends = ab_day({"09:00": (("fail", {"pw01dli", "ALL"}),)})
 fl0 = Hx.prerace._chunks(Hx.Store(tx / "data"), "fetchlog", DATE)
@@ -652,6 +756,33 @@ for f in prp[1:]:
     Hp.prerace._write(D2_, f"fetchlog/{DATE}/{f}", obj); rc, lines = check(t2, ap); shutil.rmtree(t2, ignore_errors=True)
     assert rc == 1 and any("台帳のハッシュと合わない" in l for l in lines), (f, rc, [l for l in lines if "食い違い" in l][:3])
 ok.append(f"PRE2 台帳の前の記録ファイルが{len(prp)}個の日：2つ目以降に行を足しても異常（終了1）")
+# PRE3 台帳ができる前に、取得の記録のファイルを書き換える（予定が読めない朝の間。第13回の監査 B・第6回指示書 第3項）：
+#   書いたときの控え（ANCHOR-PRE）と、台帳ができたときの台帳の行のハッシュが合わないので異常（終了1）。控えが無ければ判定不能（終了2）で、正常にはしない
+def pre_day(tamper, drop_pre=False):
+    Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+    def pg(c, Hx=Hx, px=px):
+        Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+    Hx.site.page = pg
+    tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
+    while t < T("10:45:00"):
+        tt = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M")
+        if tt in ("09:00", "09:01"): Hx.site.fail = {"pw01dli", "ALL"}
+        if tt == "09:02" and tamper:   # 予定が読める直前に、朝の記録のファイルに失敗の行を足す
+            D_ = Hx.Store(tx / "data"); obj = D_.read(f"fetchlog/{DATE}/00000.json")
+            obj["notes"].append({"t": "2099-12-31T09:55:00+09:00", "type": "run_error", "rids": [R1], "start": "2099-12-31T09:54:00+09:00", "err": "X"})
+            Hx.prerace._write(D_, f"fetchlog/{DATE}/00000.json", obj)
+        o, e, x_ = run_at(Hx, t, tx); a += x_
+        Hx.site.fail = set()
+        if (tx / "done").exists(): break
+        t = (int(Hx.clock.t) // 60 + 1) * 60
+    if drop_pre: a = "\n".join(l for l in a.splitlines() if "ANCHOR-PRE" not in l)
+    return check(tx, a)
+rc0, l0 = pre_day(False); no_false_alarm("PRE3 基準", rc0, l0)
+rc1, l1 = pre_day(True)
+assert rc1 == 1 and any("ANCHOR-PRE" in l and "合わない" in l for l in l1 if "食い違い:" in l), (rc1, [l for l in l1 if "食い違い" in l or "判定できない" in l][:4])
+rc2, l2 = pre_day(True, drop_pre=True)
+assert rc2 == 2 and any("ANCHOR-PRE" in l for l in l2 if "判定できない" in l), (rc2, [l for l in l2 if "食い違い" in l or "判定できない" in l][:4])
+ok.append(f"PRE3 台帳ができる前に朝の記録を書き換える：控え（ANCHOR-PRE）と合わず異常（終了{rc1}）。控えが無ければ判定不能（終了{rc2}）で、正常にしない（基準は終了{rc0}）")
 # CRP 取得の記録のファイルを読めなくする（壊す）と異常（変異 P14）
 def fl_bad(D, O): H.prerace._chunks(D, "fetchlog", DATE)[2].write_text("壊れた")
 TM("CRP 取得の記録のファイルを壊す", fl_bad, "取得の記録")
@@ -697,9 +828,9 @@ def cli(root, text):
     return pr_.returncode, pr_.stdout
 rc, out_ = cli(tmp, anc); assert rc == 0, (rc, out_[-400:])
 t2 = clone(tmp); D2_ = H.Store(t2 / "data"); n = len(H.prerace._chunks(D2_, "fetchlog", DATE))
-H.prerace._write(D2_, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": [{"ok": True, "try": "x"}], "notes": []})   # 形の崩れた記録（道具を止める狙い）
+H.prerace._write(D2_, f"fetchlog/{DATE}/{n:05d}.json", {"schema": 1, "events": "壊れた", "notes": []})   # 形の崩れた記録（道具を止める狙い。events が並びでない）
 x2 = D2_.read(L); x2["races"][R1]["tf"].pop(victim); D2_.write(L, x2)
 rc, out_ = cli(t2, anc); shutil.rmtree(t2, ignore_errors=True)
-assert rc == 1 and "異常" in out_.splitlines()[-1], (rc, out_[-500:])
+assert rc == 1 and "異常" in out_.splitlines()[-1] and "途中で止まった" in out_.splitlines()[-1], (rc, out_[-500:])   # 実際に止まったことも確かめる（第15回の監査 W11）
 ok.append(f"CLI 本番と同じ呼び方で、形の崩れた記録を足し時点を消す：異常（終了{rc}）。止まっても正常・判定不能にならない")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

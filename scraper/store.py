@@ -18,6 +18,8 @@ DEV_PUB = ROOT / "keys" / "dev_pub.txt"
 
 
 class Store:
+    ATOMIC = False   # True：一時ファイルを経て書く（daily.py が発走前データの保存の設定のときだけ True にする。設定なしは従来どおり）
+
     def __init__(self, data: Path):
         self.data = Path(data)
         self.key = data_key(_pass())  # APP_PASS が無ければここで止まる
@@ -38,7 +40,15 @@ class Store:
             raw = gzip.compress(raw, 9)
         f = self.data / "enc" / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(encrypt_bytes(self.key, raw)), encoding="utf-8")
+        if Store.ATOMIC:   # 一時ファイルに書いてから名前を付け替える（強制終了で書きかけのファイルを残さない）。発走前データの保存の設定があるときだけ（第6回指示書 第3項）
+            tmp = f.with_name(f.name + ".tmp")
+            try:
+                tmp.write_text(json.dumps(encrypt_bytes(self.key, raw)), encoding="utf-8"); os.replace(tmp, f)
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        else:
+            f.write_text(json.dumps(encrypt_bytes(self.key, raw)), encoding="utf-8")
         if self.dev:
             g = self.data / "dev" / rel
             g.parent.mkdir(parents=True, exist_ok=True)

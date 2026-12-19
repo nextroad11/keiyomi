@@ -64,6 +64,14 @@ def main(argv, root=ROOT, out=print) -> int:
         cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている")
     if not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
+    # 台帳ができる前に書かれた取得の記録（before_ledger）：そのとき実行ログに出した控え（ANCHOR-PRE）と台帳の行のハッシュを照合する（第6回指示書 第3項）
+    for e in ent or []:
+        if e.get("type") == "fetchlog" and e.get("before_ledger"):
+            hs = (anch.get("pre") or {}).get(e.get("file"))
+            if not hs:
+                cant.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い：台帳ができる前の書き換えは判定できない")
+            elif e.get("sha256") not in hs or len(hs) > 1:
+                bad0.append(f"台帳の前の取得の記録 {e.get('file')} が、台帳ができる前の控え（ANCHOR-PRE）と合わない（台帳ができる前の書き換え）")
     if any(e.get("file") for e in pages) and R is None:
         cant.append("元データのフォルダが無い：元データの書き換え・削除は判定できない")
     bad = prerace.verify(D, R, date, anch, check_raw=R is not None)
@@ -77,14 +85,33 @@ def main(argv, root=ROOT, out=print) -> int:
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
     kc = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
     if kc:   # 強制終了された追加の起動の書きかけ：その起動の取得の記録のファイル（中の時刻がすべてその起動の70秒の中）と、その記録の成功の数までの「台帳に無い元データ」だけを判定不能に回す
-        names = {nm for nm, _ in kc}; n_ok = sum(k for _, k in kc); moved = []
+        names = {nm for nm, _, _ in kc}; n_ok = sum(k for _, k, _ in kc); moved = []
+        sigs = [x for _, _, sg in kc for x in sg]
+        def orphans_match():
+            """台帳に無い元データの1つ1つが、書きかけの記録の成功の1回（ページの種類とバイト数）に対応し、名前のハッシュが中身と合うか（第6回指示書 第3項「書きかけの上限の偽装」）"""
+            if R is None: return False
+            import hashlib as _h
+            known = {e.get("file") for e in ent or [] if e.get("type") == "page" and e.get("file")}
+            d_ = R.data / "enc" / "raw" / date
+            files = [f"raw/{date}/{f.name}" for f in sorted(d_.glob("*.json"))] if d_.exists() else []
+            left = list(sigs)
+            for rel in files:
+                if rel in known: continue
+                try:
+                    raw = prerace.read_raw(R, rel)
+                except Exception:  # noqa: BLE001
+                    return False
+                stem = rel.rsplit("/", 1)[-1][:-5]; sha16, _, kind = stem.partition("_")
+                if raw is None or _h.sha256(raw).hexdigest()[:16] != sha16 or (kind, len(raw)) not in left: return False
+                left.remove((kind, len(raw)))
+            return True
         for m in list(bad):
             if "記録の追加" in m and any(nm in m for nm in names):
                 moved.append(m)
             elif "台帳に無い元データ" in m:
                 import re as _re
                 k = int((_re.search(r"台帳に無い元データが (\d+) 個", m) or [0, 0])[1])
-                if 0 < k <= n_ok: moved.append(m)
+                if 0 < k <= n_ok and orphans_match(): moved.append(m)
             elif "取得の記録の成功" in m and "台帳のページ" in m:   # 書きかけの記録ファイルの成功の分だけ多い場合に限る
                 import re as _re
                 g = _re.search(r"取得の記録の成功 (\d+) 回と、台帳のページ (\d+) 行", m)
@@ -281,6 +308,11 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     listed = {e["file"] for e in ent if e.get("type") == "fetchlog"}
     fl_notes = [n for f in prerace._chunks(D, "fetchlog", date) if f.name in listed for n in (_read_quiet(D, f"fetchlog/{date}/{f.name}") or {}).get("notes", [])]
     unlisted = [f.name for f in prerace._chunks(D, "fetchlog", date) if f.name not in listed]
+    # 取得の記録の書き直しに失敗した回：書き直しで足すはずだった記録（原因）は台帳の行に入っている（台帳で守られる）
+    for e in ent:
+        if e.get("type") == "fetchlog" and e.get("rewrite_failed"):
+            fl_notes += [n for n in e.get("notes_not_written") or [] if isinstance(n, dict)]
+            print(f"  参考: 取得の記録 {e.get('file')} の書き直しに失敗した回がある（{e.get('rewrite_failed')}）。原因の記録 {len(e.get('notes_not_written') or [])} 件は台帳の行に残っている")
     # 想定外の例外で終わった回：記録（run_error・「追加の時点（想定外）」の failed）にあるレースの、その記録の前120秒のページだけを除く（第11回の監査：レースを問わず除くと削除を隠せる）
     # 想定外の例外・中断で終わった回（run_error）：その回でページを取ったレース（rids）の、その回の始め〜記録の時刻のページだけを除く（第12回の監査 問題1）。
     # 「追加の時点（想定外）」の failed は、そのレースの前120秒。
@@ -300,7 +332,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     kills = [t(n["start"]) for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
     try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の70秒のページにだけ使う
         mk = D.read(f"extra_running/{date}.json", None)
-        if mk and mk.get("start"): kills.append(t(mk["start"]))
+        for x in (mk or {}).get("starts") or ([mk["start"]] if (mk or {}).get("start") else []):   # 印には、まだ記録に残せていない起動の始めが全部入る（強制終了が続いた場合）
+            if isinstance(x, str): kills.append(t(x))
     except Exception:  # noqa: BLE001
         pass
     # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の70秒に入るものだけを「書き込みの途中で止まった」とみなす
@@ -309,7 +342,9 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     for nm in unlisted:
         c = _read_quiet(D, f"fetchlog/{date}/{nm}") or {}
         ts = [e.get("t") for e in c.get("events", []) if e.get("t")] + [n.get("t") for n in c.get("notes", []) if n.get("t")]
-        if ts and all(in_kill(x) for x in ts): kill_chunks.append((nm, sum(1 for e in c.get("events", []) if e.get("ok"))))
+        if ts and all(in_kill(x) for x in ts):
+            oks = [e for e in c.get("events", []) if e.get("ok")]
+            kill_chunks.append((nm, len(oks), [(prerace.kind_of(e.get("cname") or ""), e.get("bytes")) for e in oks]))
     def killed(when):
         return any(k <= when <= k + dt.timedelta(seconds=70) for k in kills)
     tf_at = {}; ex_at = {}; ex_span = {}

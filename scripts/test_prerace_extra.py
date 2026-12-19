@@ -282,6 +282,38 @@ rc0, _ = sig_run(None); rc1, t1 = sig_run(FULL)
 H1 = load(FULL); n1 = [n for n in H1.prerace.read_fetchlog(H1.Store(t1 / "data"), DATE)["notes"] if n["type"] == "run_error"]
 assert rc0 == -15 and rc1 != -15 and n1 and n1[0]["err"] == "Cancelled", (rc0, rc1, n1)
 ok.append(f"29 SIGTERM：設定なしは本番と同じくその場で終わる（終了コード {rc0}）。設定ありは後始末をして記録（run_error、Cancelled）を残す（終了コード {rc1}）")
+# ---------- 29b：取り消し（SIGTERM・SIGINT）が後始末（保存と記録）の途中に届いても、後始末を終えてから終わる（第6回指示書 第3項「後始末途中のキャンセル」）
+def sig_run2(cfg):
+    src = src_with(cfg); tmp = pathlib.Path(tempfile.mkdtemp(prefix="sig2_")); (tmp / "raw").mkdir()
+    code = textwrap.dedent(f"""
+        import sys, os, signal
+        sys.path.insert(0, {str(ROOT / 'scripts')!r}); import prerace_harness as harness
+        H = harness.load({str(src)!r}); H.site.races = {{("06", 1): "10:00"}}
+        class T(Exception):
+            def __init__(self, *a): os.kill(os.getpid(), signal.SIGTERM); super().__init__(*a)
+        H.run("09:00:00", __import__("pathlib").Path({str(tmp)!r})); H.site.raise_on = "pw153ou"; H.site.raise_exc = T
+        w0 = H.daily.prerace.write_raw; hit = []
+        def w(R, rel, raw):
+            if not hit:
+                hit.append(1); os.kill(os.getpid(), signal.SIGTERM); os.kill(os.getpid(), signal.SIGINT)   # 後始末の途中に2回目の取り消し
+            return w0(R, rel, raw)
+        H.daily.prerace.write_raw = w
+        H.clock.set("09:31:00"); sys.argv = ["daily.py", "--data", {str(tmp / 'data')!r}, "--odds", {str(tmp / 'odds')!r}, "--done-flag", {str(tmp / 'done')!r}, "--date", harness.DATE, "--raw", {str(tmp / 'raw')!r}]
+        try:
+            H.daily.main()
+        finally:
+            print("HIT", len(hit))
+        """)
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "APP_PASS": "test-only-not-real", "KEIYOMI_DEV": "0"}, timeout=600)
+    return p.returncode, tmp, p.stdout
+rc2, t2_, out2 = sig_run2(FULL)
+H2 = load(FULL); D2 = H2.Store(t2_ / "data"); ent2 = H2.prerace.read_ledger(D2, DATE); listed2 = {e["file"] for e in ent2 if e.get("type") == "fetchlog"}
+ch2 = [f.name for f in H2.prerace._chunks(D2, "fetchlog", DATE)]
+bad2 = H2.prerace.verify(D2, H2.Store(t2_ / "raw"), DATE)
+assert "HIT 1" in out2 and rc2 != 0 and ch2 and set(ch2) <= listed2 and not bad2, (rc2, out2[-300:], ch2, listed2, bad2[:3])
+rc2c, txt2 = check(t2_, ""); lines2 = txt2.splitlines()
+assert rc2c in (0, 2) and not [l for l in lines2 if "食い違い:" in l], (rc2c, [l for l in lines2 if "食い違い" in l][:4])
+ok.append(f"29b 後始末の途中に SIGTERM と SIGINT が届いても、保存と記録を終えてから終わる（終了コード {rc2}）。台帳・記録・元データは食い違いなし（確認の道具 終了{rc2c}）")
 # ---------- 30：追加の時点を受け取ったのが発走予定時刻より後なら、発走後の印（after_post）を付ける（第13回の監査 D6f）
 # 通常は待ち時間（8秒）と分の締め切りがあるので起きないが、時計の飛び（休止からの復帰・時刻合わせ）で起きうる。そのときに印が無いと、発走後の値が研究データに混ざる
 H = load(FULL); H.site.races = {("06", 1): "10:00"}; tmp, _, _ = day(H, [("09:00:00", {}), ("09:31:00", {})])

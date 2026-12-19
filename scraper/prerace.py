@@ -152,7 +152,7 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
 
     def save_log(name=None):   # 取得の記録（成功・失敗・やり直し・取れなかった時点）。この回の分だけを新しいファイルに（name があればそのファイルに書き直す）。書いたファイル名と中身を返す
         if events or notes:
-            name = name or f"{_next_no(_chunks(D, 'fetchlog', date)):05d}.json"; obj = {"schema": SCHEMA, "events": events, "notes": notes}
+            name = name or f"{_next_no(_chunks(D, 'fetchlog', date)):05d}.json"; obj = {"schema": SCHEMA, "events": list(events), "notes": list(notes)}   # 写しを残す（後で notes に足しても、書いた中身とハッシュが合う）
             _write(D, f"fetchlog/{date}/{name}", obj)
             return name, obj
         return None
@@ -202,6 +202,12 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
             add({"type": "fetchlog", "file": lg[0], "sha256": hashlib.sha256(_canon(lg[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds")})
     except Exception as e:  # noqa: BLE001
         err = e
+        if pre:   # 書き直しだけ失敗した：先に書いたファイル（名前の付け替えで書くので壊れていない）を台帳に入れ、書き直しで足すはずだった記録（原因）は台帳の行に残す（第6回指示書 第3項）
+            lost = [n for n in notes if n not in pre[1]["notes"]]
+            add({"type": "fetchlog", "file": pre[0], "sha256": hashlib.sha256(_canon(pre[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds"),
+                 "rewrite_failed": type(e).__name__, "notes_not_written": lost})
+            print("取得の記録の書き直しに失敗（先の記録を台帳に入れ、原因は台帳に残した）", type(e).__name__, len(lost))
+            err = None
     if new:
         _write(D, f"ledger/{date}/{_next_no(files):05d}.json", new)
     if err is not None:
@@ -213,6 +219,7 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 ANCHOR_RE = re.compile(r"ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SNAP_RE = re.compile(r"ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SCHED_RE = re.compile(r"ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)")
+PRE_RE = re.compile(r"ANCHOR-PRE (\d{8}) file=([0-9]{5}\.json) sha=([0-9a-f]{64})")   # 台帳ができる前の取得の記録のファイル（第6回指示書 第3項）
 
 
 def parse_anchors(text: str, date: str) -> dict:
@@ -221,7 +228,10 @@ def parse_anchors(text: str, date: str) -> dict:
     a = sorted({(int(n), h) for d, n, h in ANCHOR_RE.findall(text) if d == date})
     sn = sorted({(int(n), h) for d, n, h in SNAP_RE.findall(text) if d == date})
     s = sorted({(int(n), h, tuple(x.split("@")[0] for x in rest.split())) for d, n, h, rest in SCHED_RE.findall(text) if d == date})
-    return {"anchors": a, "snap": sn, "schedules": s}
+    pre = {}
+    for d, f, h in PRE_RE.findall(text):
+        if d == date: pre.setdefault(f, set()).add(h)
+    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre}
 
 
 def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list:
@@ -323,6 +333,12 @@ def print_anchors(data_dir: str, date: str | None = None, out=print) -> None:
     from store import Store
     D = Store(Path(data_dir)); date = date or dt.datetime.now(JST).strftime("%Y%m%d")
     e = read_ledger(D, date) or []
+    if not e:   # 台帳がまだ無い（予定が読めない朝）：その間に書かれた取得の記録のファイルのハッシュを、外の控えとして実行ログに出す。台帳ができた後、台帳の行と照合する
+        for f in _chunks(D, "fetchlog", date):
+            try:
+                out(f"ANCHOR-PRE {date} file={f.name} sha={hashlib.sha256(_canon(D.read(f'fetchlog/{date}/{f.name}', None))).hexdigest()}")
+            except Exception:  # noqa: BLE001  読めないファイルは控えを出さない（台帳ができたとき、読めないことが記録される）
+                pass
     if e and e[0].get("type") == "schedule":
         out(f"ANCHOR-SCHEDULE {date} races={len(e[0]['races'])} sha={e[0]['sha256']} " + " ".join(f"{rid}@{post}" for rid, post in e[0]["races"]))
     if e:

@@ -172,6 +172,7 @@ def main():
     """本体（_run）を動かし、終わったら（途中で止まっても）この回の取得の記録・元データ・台帳を保存する。
     保存に失敗しても本体の結果は変えない。"""
     ctx = {"notes": []}
+    Store.ATOMIC = bool(CFG.get("prerace"))   # 設定ありだけ：live・odds/live・results なども一時ファイルを経て書く（強制終了で書きかけを残さない）。設定なしは従来どおり
     if CFG.get("prerace"):
         _on_sigterm()
     try:
@@ -186,26 +187,61 @@ def main():
             _note(ctx, "run_error", rid=ctx.get("cur_rid"), rids=rids, start=ctx.get("start"), err=type(e).__name__, extra_only=bool(ctx.get("extra_only")))
         raise
     finally:
-        if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
+        st = None
+        late = _defer_signals() if CFG.get("prerace") else None   # 後始末（保存と記録）の途中に届いた取り消しは、後始末が終わってから効かせる（第6回指示書 第3項）
+        try:
+            st = _cleanup(ctx)
+        finally:
+            if late is not None:
+                late["restore"]()
+                if late["got"]:
+                    raise Cancelled("後始末の途中に届いた取り消し")
+
+
+def _defer_signals():
+    """SIGTERM・SIGINT を、後始末の間だけ「受け取ったことを覚えるだけ」にする。強制終了（SIGKILL）は防げない"""
+    import signal
+    got = []; old = {}
+    def h(signum, frame):
+        got.append(signum)
+    for sg in (signal.SIGTERM, signal.SIGINT):
+        try:
+            old[sg] = signal.signal(sg, h)
+        except (ValueError, OSError):   # メインのスレッド以外など
+            pass
+    def restore():
+        for sg, f in old.items():
             try:
-                R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
-                st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)), now=now_jst())
-            except Exception as e:  # noqa: BLE001  例外の中身（アドレスなど）は公開ログに出さない
-                st = None; print("発走前データの保存に失敗（本体は続ける）", type(e).__name__)
-            if st and st["n"] and ctx.get("all_done") and CFG.get("notify_anchor"):
-                try:   # 全レース終了時に1回だけ、台帳の行数と先頭ハッシュをスマホへ（同じ内容は2度送らない）
-                    rel = f"ledger/{ctx['date']}/notified.json"
-                    if (ctx["D"].read(rel, None) or {}).get("head") != st["head"]:
-                        import notify
-                        if notify.send("記録の控え", f"{ctx['date']} 取得の台帳 {st['n']}行\n先頭ハッシュ {st['head']}", 2, "lock"):
-                            prerace._write(ctx["D"], rel, {"head": st["head"], "n": st["n"]})
-                except Exception as e:  # noqa: BLE001
-                    print("記録の控えを通知できず", type(e).__name__)
-        if ctx.get("pending_extra"):   # 追加の時点のファイルは、台帳・取得の記録・元データを書いた後に書く（第10回の監査 問題3）
-            O_, rel_, ex_ = ctx["pending_extra"]
-            prerace._write(O_, rel_, ex_)
-        if ctx.get("running_mark"):   # 追加の起動が最後まで終わった：「実行中」の印を消す（強制終了されると印が残り、次の起動が記録する）
-            Path(ctx["running_mark"]).unlink(missing_ok=True)
+                signal.signal(sg, f)
+            except (ValueError, OSError):
+                pass
+    return {"got": got, "restore": restore}
+
+
+def _cleanup(ctx):
+    """この回の取得の記録・元データ・台帳を保存し、追加の時点のファイルを書き、「実行中」の印を片づける。保存できたら flush の結果を返す"""
+    st = None
+    if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
+        try:
+            R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
+            st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)), now=now_jst())
+        except Exception as e:  # noqa: BLE001  例外の中身（アドレスなど）は公開ログに出さない
+            st = None; print("発走前データの保存に失敗（本体は続ける）", type(e).__name__)
+        if st and st["n"] and ctx.get("all_done") and CFG.get("notify_anchor"):
+            try:   # 全レース終了時に1回だけ、台帳の行数と先頭ハッシュをスマホへ（同じ内容は2度送らない）
+                rel = f"ledger/{ctx['date']}/notified.json"
+                if (ctx["D"].read(rel, None) or {}).get("head") != st["head"]:
+                    import notify
+                    if notify.send("記録の控え", f"{ctx['date']} 取得の台帳 {st['n']}行\n先頭ハッシュ {st['head']}", 2, "lock"):
+                        prerace._write(ctx["D"], rel, {"head": st["head"], "n": st["n"]})
+            except Exception as e:  # noqa: BLE001
+                print("記録の控えを通知できず", type(e).__name__)
+    if ctx.get("pending_extra"):   # 追加の時点のファイルは、台帳・取得の記録・元データを書いた後に書く（第10回の監査 問題3）
+        O_, rel_, ex_ = ctx["pending_extra"]
+        prerace._write(O_, rel_, ex_)
+    if ctx.get("running_mark") and st is not None:   # 追加の起動が最後まで終わり、記録も書けた：「実行中」の印を消す（強制終了・記録の失敗では印が残り、次の起動が記録する）
+        Path(ctx["running_mark"]).unlink(missing_ok=True)
+    return st
 
 
 class Cancelled(KeyboardInterrupt):
@@ -250,6 +286,9 @@ def _run(ctx):
     D, O = Store(Path(a.data)), Store(Path(a.odds))
     cl = jra.Client(record=True) if CFG.get("prerace") and not a.preview else jra.Client()
     ctx.update(cl=cl, D=D, date=date, raw=a.raw, preview=a.preview)
+    if CFG.get("prerace") and not a.extra_only:   # 前の回が書き込みの途中で強制終了されて残った一時ファイル（名前を付け替える前のもの）を片づける
+        for f in list(Path(a.odds).rglob("*.tmp")) + list(Path(a.data).rglob("*.tmp")) + (list(Path(a.raw).rglob("*.tmp")) if a.raw else []):
+            f.unlink(missing_ok=True)
     live = D.read(f"live/{date}.json", None)
     if a.extra_only:   # 設定なし・予定が無い日は何もしない
         if CFG.get("prerace") and live and live.get("races") and set(EX_MARKS) - set(LEGACY_EX):
@@ -258,13 +297,18 @@ def _run(ctx):
                 f.unlink(missing_ok=True)   # 前の起動が書き込みの途中で打ち切られて残った一時ファイル
             # 「実行中」の印：前の追加の起動が強制終了されていれば印が残っている。その起動の始めの時刻を記録に残す（台帳で守られる）
             rel_m = f"extra_running/{date}.json"; mark = D.data / "enc" / rel_m   # 中身（時刻だけ）も暗号化して置く
+            # 印には「まだ記録に残せていない起動の始め」を全部持つ（強制終了が2回以上続いても、どの起動も失われない。第15回の監査 問題1・第6回指示書 第3項）。
+            # 記録（取得の記録 → 台帳）を書き終えた起動だけが印を消すので、次の起動が死んでも前の起動の始めは印に残り、その次の起動が記録する
+            pend = []
             if mark.exists():
                 try:
-                    old = (D.read(rel_m, None) or {}).get("start")
-                except Exception:  # noqa: BLE001
-                    old = None
-                _note(ctx, "extra_killed", start=old)
-            prerace._write(D, rel_m, {"start": ctx["start"]}); ctx["running_mark"] = str(mark)
+                    mk = D.read(rel_m, None) or {}
+                    pend = [x for x in (mk.get("starts") or ([mk["start"]] if mk.get("start") else [])) if isinstance(x, str)]
+                except Exception:  # noqa: BLE001  読めない印：始めの時刻は分からないが、強制終了があったことは残す
+                    pend = [None]
+                for old in pend:
+                    _note(ctx, "extra_killed", start=old)
+            prerace._write(D, rel_m, {"starts": [x for x in pend if x] + [ctx["start"]]}); ctx["running_mark"] = str(mark)
             try:
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す
