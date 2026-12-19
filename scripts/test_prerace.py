@@ -310,11 +310,14 @@ def w_fail(S, rel, obj):
     return w0(S, rel, obj)
 Hg.prerace._write = w_fail; _, lg, endg = day(Hg, [TL[2]], tg); Hg.prerace._write = w0; day(Hg, TL[4:7], tg)
 Dg, Rg = Hg.Store(tg / "data"), Hg.Store(tg / "raw"); bg = Hg.prerace.verify(Dg, Rg, DATE)
-assert endg == ["ok"] and "発走前データの保存に失敗" in lg and harness.with_extra(Hg.Store(tg / "odds"), DATE)["races"][rid1].get("15"), (endg, lg[-200:])
+# 第6回指示書の作業で仕様を変えた：台帳・記録が書けなかった追加の起動の時点（15分前）は、元のページを台帳で裏づけられないので保存しない
+#  （以前は保存し、確認の道具が「元のページが台帳に0個」の異常を出していた）。「実行中」の印が残り、次の追加の起動が extra_killed を記録する
+xk = [n for n in Hg.prerace.read_fetchlog(Hg.Store(tg / "data"), DATE)["notes"] if n["type"] == "extra_killed"]
+assert endg == ["ok"] and "発走前データの保存に失敗" in lg and not harness.with_extra(Hg.Store(tg / "odds"), DATE)["races"][rid1].get("15") and xk, (endg, lg[-200:], xk)
 assert has(bg, "取得の記録の成功"), bg
 td, _, _ = day(load(FULL), TL[:3], raw=False); Hd = harness.load(src_with(FULL))
 ed = Hd.prerace.read_ledger(Hd.Store(td / "data"), DATE); assert all(e["file"] is None and e["sha256"] for e in ed if e["type"] == "page")
-ok.append("10 保存の処理が例外で失敗しても取得は続く（例外の中身はログに出さない）。台帳だけ書けなかった回は、件数の照合で食い違いとして出る。元データの置き場が無ければハッシュだけ残る")
+ok.append("10 保存の処理が例外で失敗しても取得は続く（例外の中身はログに出さない）。台帳だけ書けなかった回は、件数の照合で食い違いとして出る。その回の追加の時点は保存せず、次の起動が記録する。元データの置き場が無ければハッシュだけ残る")
 
 # ---------- 12：開発用の控え
 os.environ["KEIYOMI_DEV"] = "1"
