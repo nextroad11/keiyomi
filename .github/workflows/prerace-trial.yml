@@ -5,6 +5,7 @@ name: 発走前保存の試験（実行機）
 on:
   push:
     branches: [prerace-trial]
+    paths: [".github/workflows/prerace-trial.yml", "scripts/trial/run_trial.sh", "scripts/trial/sitecustomize.py"]
 permissions:
   contents: read
 concurrency:

@@ -1,0 +1,18 @@
+name: 試験：保存（git push）の所要時間（研究環境）
+on:
+  push:
+    branches: [prerace-trial]
+    paths: [".github/workflows/push-timing.yml", "scripts/trial/push_timing.sh"]
+permissions:
+  contents: write
+concurrency: { group: push-timing, cancel-in-progress: false }
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 保存の所要時間（試験用のブランチ trial-push-* にだけ書く。中身は乱数）
+        run: bash scripts/trial/push_timing.sh 40 /tmp/push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+      - if: always()
+        run: cat /tmp/push/push.jsonl
