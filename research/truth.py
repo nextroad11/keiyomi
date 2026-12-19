@@ -7,7 +7,9 @@
 - "返還（不成立）"：払戻が無く、記録から不成立と分かる（出走した馬はいるのに、着順の付いた馬がその券種に必要な数に届かない）
 - "判定不能（結果なし）"：払戻が無く、出走馬の記録も無い（取得の失敗・記録の欠け）。返還とはしない（払戻が無いことだけを理由に返還にしない）
 - "判定不能（払戻なし）"：着順の付いた馬が足りているのに、払戻が無い（記録の欠け）
-着順と払戻の不一致（mismatch）：上位3頭の着順と3連単の払戻の組が違い、同着でもない。失格・降着で確定の着順が変わった可能性。
+- "判定不能（着順と払戻の食い違い）"：払戻の組に、記録では着順の無い馬（失格など）が入っている。記録どうしが食い違い、公式の結果を確かめられないので、
+  学習・評価・採点のどれにも使わない（実データでは 20201107-05-04 の1レース：払戻は 3-5-6・単勝3、着順の記録では3番が失格）
+着順と払戻の不一致（mismatch）：上位3頭の着順と3連単の払戻の組が違い、同着でもなく、払戻の馬はどれも着順がある（降着など）。
   正解は公式の払戻の組（JRA：払戻は確定した着順で決まり、確定の後は変わらない）。学習の上位3頭の順も払戻の組に置き換える。"""
 from __future__ import annotations
 
@@ -23,7 +25,19 @@ def finishers(race) -> list:
     return sorted((h for h in race.get("runners") or [] if h.get("pos") is not None), key=lambda h: (h["pos"], h["no"]))
 
 
+def conflict(race) -> bool:
+    """払戻の組（3連単・3連複・単勝）に、記録では着順の無い馬（失格・中止・取消・除外）が入っている：記録どうしが食い違い、公式の結果を確かめられない"""
+    nopos = {h["no"] for h in race.get("runners") or [] if h.get("pos") is None}
+    for k in ("3連単", "3連複", "単勝"):
+        for c in pays(race, k):
+            if any(int(x) in nopos for x in c.split("-") if x.isdigit()):
+                return True
+    return False
+
+
 def status(race, kind="3連単") -> str:
+    if pays(race, kind) and conflict(race):
+        return "判定不能（着順と払戻の食い違い）"
     if pays(race, kind):
         return "確定"
     rs = race.get("runners") or []
@@ -61,6 +75,9 @@ def apply_to_frame(df, byid):
     戻り値：(新しい表, 置き換えたレースの一覧)。4着以下は着順のまま。払戻の組に入った馬の元の着順の位置へ、払戻の順で入れ直す"""
     import numpy as np
     df = df.copy(); changed = []
+    bad = {rid for rid in df["rid"].unique() if byid.get(rid) is not None and status(byid[rid]).startswith("判定不能")}
+    if bad:   # 判定不能のレースは、学習・評価に使わない（着順を全部空にする。表から行は消さない）
+        df.loc[df["rid"].isin(bad), "pos"] = np.nan; changed += [{"rid": rid, "excluded": status(byid[rid])} for rid in sorted(bad)]
     targets = {rid for rid in df["rid"].unique() if byid.get(rid) is not None and truth(byid[rid])["replaced"]}
     for rid, g in df[df["rid"].isin(targets)].groupby("rid", sort=False):
         r = byid.get(rid); t = truth(r)

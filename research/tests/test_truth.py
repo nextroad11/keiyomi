@@ -48,6 +48,12 @@ assert T.status(race(n=8), "枠連") == "発売なし" and T.status(race(n=4, pa
 ok.append("発売なし：枠連（登録8頭以下）・複勝（出走4頭以下）")
 # データの取得の失敗：払戻が無いことだけで返還にしない（上の判定不能）。実データの数を dq_check の結果と照合
 J = json.load(open("/home/claude/rs/research/results/20261220_dq_check.json"))
-assert J["状態（券種, 状態）"]["3連単・判定不能（結果なし）"] == 13 and len(J["着順と払戻の不一致"]) == 1 and J["着順と払戻の不一致"][0]["rid"] == "20201107-05-04"
-ok.append("実データ（34,519レース）：3連単・3連複の判定不能（結果なし）13、着順と払戻の不一致1（20201107-05-04）、同着202")
+assert J["状態（券種, 状態）"]["3連単・判定不能（結果なし）"] == 13 and J["状態（券種, 状態）"]["3連単・判定不能（着順と払戻の食い違い）"] == 1 and len(J["着順と払戻の不一致"]) == 0
+ok.append("実データ（34,519レース）：判定不能（結果なし）13、判定不能（着順と払戻の食い違い：払戻の馬が記録では失格）1、降着などの不一致0、同着202")
+# 食い違い：払戻の組の馬が、記録では失格 → 判定不能（学習・評価・採点のどれにも使わない）
+r = race(order=(3, 5, 6), pos_override=(5, 6, 10)); [h.update(pos=None, pos_text="失格") for h in r["runners"] if h["no"] == 3]
+assert T.status(r) == "判定不能（着順と払戻の食い違い）" and T.truth(r)["top3"] is None and T.settle([((3, 5, 6), 100)], r, "3連単")[0][0] is None
+df = pd.DataFrame([{"rid": r["id"], "no": h["no"], "pos": h["pos"] if h["pos"] is not None else np.nan} for h in r["runners"]]); df2, ch = T.apply_to_frame(df, {r["id"]: r})
+assert df2.pos.isna().all() and ch and ch[0].get("excluded")
+ok.append("払戻の組の馬が記録では失格（記録どうしの食い違い）：判定不能。学習の着順を空にし、採点もしない")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")

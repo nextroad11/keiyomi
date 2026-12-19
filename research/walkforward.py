@@ -95,6 +95,10 @@ def run():
         for rid in te.rid.unique():
             race = byid[rid]; a = arrays(G.get(rid), race, EX.get(rid), W3, WM)
             base = dict(fold=name, rid=rid, date=race["date"])
+            if __import__("os").environ.get("KEIYOMI_TRUTH"):
+                import truth as _T
+                if _T.status(race, "3連複").startswith("判定不能"):   # 公式の結果を確かめられないレースは、採点にも使わない（第6回指示書 第7項）
+                    rows.append(dict(base, status=_T.status(race, "3連複"))); continue
             if not a:
                 rows.append(dict(base, status="データ不足")); continue
             pr, _ = prod.exotic_probs(a["s_ai"], a["s_mk"], a["tri"], np.where(a["mask_f"], a["trio"], 0), BW)
