@@ -674,6 +674,27 @@ assert rc == 2 and not [l for l in lines if "食い違い:" in l], (rc, [l for l
 k_last = max(dt.datetime.fromisoformat(x).timestamp() for x in nk)
 w = del_between(Hx, tx, a, "KIL7", k_last + 75, k_last + 7200)
 ok.append(f"KIL7 追加の起動が3回続けて（元データ・記録・台帳の書き込みの途中で）止まった日：extra_killed {len(nk)}件、判定不能（終了2）。止まった起動の70秒の外の時点（{w}）を消すと異常（終了1）")
+# KIL9 追加の起動の保存（台帳の書き込み）が例外で失敗した（強制終了ではない）：印を消さず、次の起動が記録する。判定不能（終了2）。異常にしない（第6回指示書 第3項。変異 X2）
+Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+def pgk9(c, Hx=Hx, px=px):
+    Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+Hx.site.page = pgk9
+tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00"); w0 = Hx.prerace._write; hit = []
+def w9(S, rel, obj):
+    if rel.startswith("ledger/") and not hit: hit.append(rel); raise OSError("台帳の書き込みの失敗（試験）")
+    return w0(S, rel, obj)
+while t < T("10:45:00"):
+    o, e, x_ = run_at(Hx, t, tx, extra=("--date", DATE)); a += x_
+    if not hit and t >= T("09:44:00"): Hx.daily.prerace._write = w9
+    Hx.extra_stage(tx, 0.0)
+    Hx.daily.prerace._write = w0
+    if (tx / "done").exists(): break
+    t = (int(Hx.clock.t) // 60 + 1) * 60
+nk = [n for n in notes_of(Hx, tx) if n["type"] == "extra_killed"]
+assert hit and nk, (hit, nk)
+rc, lines = check(tx, a)
+assert rc == 2 and not [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l][:5])
+ok.append(f"KIL9 追加の起動の台帳の書き込みが失敗（例外）：印が残り、次の起動が記録（extra_killed {len(nk)}件）。判定不能（終了2）。異常にしない")
 # RWF 取得の記録の書き直しだけ失敗した回（元データの書き込みも1つ失敗）：先の記録を台帳に入れ、原因（raw_write_failed）は台帳の行に残る。異常にしない（第6回指示書 第3項）
 Hx = load(); Hx.site.races = {("06", 1): "10:00", ("05", 1): "10:20"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
 def pgr(c, Hx=Hx, px=px):

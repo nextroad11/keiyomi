@@ -236,7 +236,7 @@ def _cleanup(ctx):
                         prerace._write(ctx["D"], rel, {"head": st["head"], "n": st["n"]})
             except Exception as e:  # noqa: BLE001
                 print("記録の控えを通知できず", type(e).__name__)
-    if ctx.get("pending_extra"):   # 追加の時点のファイルは、台帳・取得の記録・元データを書いた後に書く（第10回の監査 問題3）
+    if ctx.get("pending_extra") and st is not None:   # 追加の時点のファイルは、台帳・取得の記録・元データを書けた後にだけ書く（第10回の監査 問題3。書けなかったときは時点を残さない：第6回指示書の作業で見つけた不具合）
         O_, rel_, ex_ = ctx["pending_extra"]
         prerace._write(O_, rel_, ex_)
     if ctx.get("running_mark") and st is not None:   # 追加の起動が最後まで終わり、記録も書けた：「実行中」の印を消す（強制終了・記録の失敗では印が残り、次の起動が記録する）
