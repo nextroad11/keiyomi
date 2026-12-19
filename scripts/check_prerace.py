@@ -313,6 +313,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
         if e.get("type") == "fetchlog" and e.get("rewrite_failed"):
             fl_notes += [n for n in e.get("notes_not_written") or [] if isinstance(n, dict)]
             print(f"  参考: 取得の記録 {e.get('file')} の書き直しに失敗した回がある（{e.get('rewrite_failed')}）。原因の記録 {len(e.get('notes_not_written') or [])} 件は台帳の行に残っている")
+    n_rwf = sum(1 for n in fl_notes if n.get("type") == "raw_write_failed")
+    if n_rwf: info.append(f"元データの書き込みの失敗 {n_rwf} 回（そのページは台帳にハッシュだけ残り、元データは無い）")
     # 想定外の例外で終わった回：記録（run_error・「追加の時点（想定外）」の failed）にあるレースの、その記録の前120秒のページだけを除く（第11回の監査：レースを問わず除くと削除を隠せる）
     # 想定外の例外・中断で終わった回（run_error）：その回でページを取ったレース（rids）の、その回の始め〜記録の時刻のページだけを除く（第12回の監査 問題1）。
     # 「追加の時点（想定外）」の failed は、そのレースの前120秒。
