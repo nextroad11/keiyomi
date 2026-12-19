@@ -138,7 +138,7 @@ def head(D, date: str) -> dict:
     return {"date": date, "n": len(e), "head": e[-1].get("h", "") if e else ""}
 
 
-def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=print) -> dict:
+def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=print, extra_only=False, run_start=None) -> dict:
     """この回の取得（cl.events・cl.pages）を保存し、台帳に追記する。
     D: data ブランチの Store、R: 元データ用の Store（無ければ None。そのときはハッシュだけ台帳に残す）。"""
     now = now or dt.datetime.now(JST)
@@ -173,7 +173,9 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
         # 予定が読めていない（開催なし・取得失敗）。台帳は作らない。開催の無い日に毎回書き込まないよう、失敗があったときだけ記録を残す
         events[:] = [e for e in events if not e.get("ok")]   # 成功したアクセスは台帳に載らないので、記録にも入れない（件数の照合を狂わせない）
         if notes or events:
-            save_log()
+            lg0 = save_log()
+            if lg0:   # 台帳ができる前の記録のハッシュを、その回の実行ログにも出す（保存の後の控えを待たない。第16回の監査 問題3）
+                print(f"ANCHOR-PRE {date} file={lg0[0]} sha={hashlib.sha256(_canon(lg0[1])).hexdigest()}", flush=True)
         return {"n": 0, "head": "", "added": 0}
     # 元データを書く前に、この回の取得の記録を先に書いておく（元データを書いている途中で強制終了されても、書きかけの元データの数の上限が記録に残る。第14回の監査 問題1）。
     # 元データを書き終えたら、同じファイルに書き直す（元データの書き込みの失敗の記録を足すため）。台帳に入るのは書き直した後のハッシュ
@@ -199,12 +201,12 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
     try:
         lg = save_log(pre[0] if pre else None)
         if lg:   # 取得の記録のファイルのハッシュも台帳に入れる（記録の行を足す・消す改変を台帳の連鎖で見つける。第11回の監査）
-            add({"type": "fetchlog", "file": lg[0], "sha256": hashlib.sha256(_canon(lg[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds")})
+            add({"type": "fetchlog", "file": lg[0], "sha256": hashlib.sha256(_canon(lg[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds"), **({"extra_only": True, "run_start": run_start} if extra_only else {})})
     except Exception as e:  # noqa: BLE001
         err = e
         if pre:   # 書き直しだけ失敗した：先に書いたファイル（名前の付け替えで書くので壊れていない）を台帳に入れ、書き直しで足すはずだった記録（原因）は台帳の行に残す（第6回指示書 第3項）
             lost = [n for n in notes if n not in pre[1]["notes"]]
-            add({"type": "fetchlog", "file": pre[0], "sha256": hashlib.sha256(_canon(pre[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds"),
+            add({"type": "fetchlog", "file": pre[0], "sha256": hashlib.sha256(_canon(pre[1])).hexdigest(), "saved": now.isoformat(timespec="milliseconds"), **({"extra_only": True, "run_start": run_start} if extra_only else {}),
                  "rewrite_failed": type(e).__name__, "notes_not_written": lost})
             print("取得の記録の書き直しに失敗（先の記録を台帳に入れ、原因は台帳に残した）", type(e).__name__, len(lost))
             err = None

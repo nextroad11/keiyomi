@@ -65,6 +65,11 @@ def main(argv, root=ROOT, out=print) -> int:
     if not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
     # 台帳ができる前に書かれた取得の記録（before_ledger）：そのとき実行ログに出した控え（ANCHOR-PRE）と台帳の行のハッシュを照合する（第6回指示書 第3項）
+    # 控え（ANCHOR-PRE）に出た朝の記録のファイルは、台帳ができたとき台帳に入っているはず（台帳ができる前に消すと、ここで見つかる。第16回の監査 問題2）
+    in_ledger = {e.get("file") for e in ent or [] if e.get("type") == "fetchlog"}
+    for f_ in sorted((anch.get("pre") or {})):
+        if ent and f_ not in in_ledger:
+            bad0.append(f"台帳の前の取得の記録 {f_} は控え（ANCHOR-PRE）にあるのに、台帳に無い（台帳ができる前の削除）")
     for e in ent or []:
         if e.get("type") == "fetchlog" and e.get("before_ledger"):
             hs = (anch.get("pre") or {}).get(e.get("file"))
@@ -334,8 +339,12 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
     kills = [t(n["start"]) for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
     try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の70秒のページにだけ使う
         mk = D.read(f"extra_running/{date}.json", None)
-        for x in (mk or {}).get("starts") or ([mk["start"]] if (mk or {}).get("start") else []):   # 印には、まだ記録に残せていない起動の始めが全部入る（強制終了が続いた場合）
-            if isinstance(x, str): kills.append(t(x))
+        # 印には、まだ記録に残せていない起動の始めが入る（強制終了が続いた場合）。印は台帳で守られないので、使うのは
+        # 「記録を台帳に書けた最後の追加の起動（台帳の extra_only の行の run_start）」以後に始まった起動だけ、新しい方から5つまで（偽の印でその日の削除を判定不能に下げさせない。第16回の監査 問題1）
+        last_run = max(((e.get("run_start") or "") for e in ent if e.get("type") == "fetchlog" and e.get("extra_only")), default="")
+        xs = [x for x in (mk or {}).get("starts") or ([mk["start"]] if (mk or {}).get("start") else []) if isinstance(x, str) and x >= last_run]
+        for x in sorted(xs)[-5:]:
+            kills.append(t(x))
     except Exception:  # noqa: BLE001
         pass
     # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の70秒に入るものだけを「書き込みの途中で止まった」とみなす

@@ -843,6 +843,33 @@ assert rc1 == 1 and any("ANCHOR-PRE" in l and "合わない" in l for l in l1 if
 rc2, l2 = pre_day(True, drop_pre=True)
 assert rc2 == 2 and any("ANCHOR-PRE" in l for l in l2 if "判定できない" in l), (rc2, [l for l in l2 if "食い違い" in l or "判定できない" in l][:4])
 ok.append(f"PRE3 台帳ができる前に朝の記録を書き換える：控え（ANCHOR-PRE）と合わず異常（終了{rc1}）。控えが無ければ判定不能（終了{rc2}）で、正常にしない（基準は終了{rc0}）")
+# PRE4 本番と同じ控えの出し方（保存の後の控えは5回に1回、ANCHOR-PRE は取得の回ごとに取得のログに出る。第16回の監査 問題2・3・Y6）
+def pre_day2(mut=None):
+    Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
+    def pg(c, Hx=Hx, px=px):
+        Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
+    Hx.site.page = pg
+    tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00"); k = 0
+    while t < T("10:45:00"):
+        tt = dt.datetime.fromtimestamp(t, JST).strftime("%H:%M")
+        if tt in ("09:00", "09:01", "09:02"): Hx.site.fail = {"pw01dli", "ALL"}
+        if tt == "09:03" and mut: mut(Hx, tx)
+        o, e, x_ = run_at(Hx, t, tx); k += 1
+        a += "".join(l + "\n" for l in o.splitlines() if l.startswith("ANCHOR-PRE"))   # 取得の回のログ
+        if k % 5 == 0: a += "".join(l + "\n" for l in x_.splitlines() if not l.startswith("ANCHOR-PRE"))   # 保存の後の控え（5回に1回）
+        Hx.site.fail = set()
+        if (tx / "done").exists(): break
+        t = (int(Hx.clock.t) // 60 + 1) * 60
+    a += "".join(l + "\n" for l in x_.splitlines() if not l.startswith("ANCHOR-PRE"))   # 最後の保存
+    return check(tx, a)
+def m_del(Hx, tx): (Hx.Store(tx / "data").data / "enc" / "fetchlog" / DATE / "00001.json").unlink()
+def m_add(Hx, tx):
+    D_ = Hx.Store(tx / "data"); obj = D_.read(f"fetchlog/{DATE}/00000.json")
+    obj["notes"].append({"t": "2099-12-31T09:55:00+09:00", "type": "run_error", "rids": [R1], "start": "2099-12-31T09:00:00+09:00", "err": "X"}); Hx.prerace._write(D_, f"fetchlog/{DATE}/00000.json", obj)
+rc0, l0 = pre_day2(); no_false_alarm("PRE4 基準", rc0, l0); assert rc0 == 0, [l for l in l0 if "判定できない" in l][:3]
+rc1, l1 = pre_day2(m_del); assert rc1 == 1 and any("台帳に無い（台帳ができる前の削除）" in l for l in l1 if "食い違い:" in l), (rc1, [l for l in l1 if "食い違い" in l or "判定できない" in l][:4])
+rc2, l2 = pre_day2(m_add); assert rc2 == 1 and any("ANCHOR-PRE" in l for l in l2 if "食い違い:" in l), (rc2, [l for l in l2 if "食い違い" in l or "判定できない" in l][:4])
+ok.append(f"PRE4 本番と同じ控えの出し方：朝の失敗が3分の日も正常（終了{rc0}）。控えの出た朝の記録を台帳の前に消す・書き換える：異常（終了{rc1}・{rc2}）")
 # CRP 取得の記録のファイルを読めなくする（壊す）と異常（変異 P14）
 def fl_bad(D, O): H.prerace._chunks(D, "fetchlog", DATE)[2].write_text("壊れた")
 TM("CRP 取得の記録のファイルを壊す", fl_bad, "取得の記録")
@@ -876,6 +903,12 @@ def forge_notes(D, O):
 t2 = clone(tmp); forge_notes(H.Store(t2 / "data"), None); rc, lines = check(t2, anc); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l) and any("記録の追加" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l][:4])
 ok.append("A2 時点を消し、台帳に無い記録ファイルに extra_killed・run_error（全レース・全日）を偽って足す：記録は使われず、削除も追加も異常（終了1）")
+# MK1 「実行中」の印に始めを600個（毎分）並べる偽造：使うのは最後の追加の起動以後・5つまでなので、時点の削除は異常のまま（第16回の監査 問題1）
+def forge_many(D, O):
+    del_v(D); H.prerace._write(D, f"extra_running/{DATE}.json", {"starts": [f"2099-12-31T{h:02d}:{m:02d}:00+09:00" for h in range(8, 18) for m in range(60)]})
+t2 = clone(tmp); forge_many(H.Store(t2 / "data"), None); rc, lines = check(t2, anc); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+ok.append("MK1 印に始めを600個並べて時点を消す：異常（終了1）")
 # CLI 本番のワークフローと同じ呼び方（python scripts/check_prerace.py 日付 控え raw）：確認の道具が途中で止まったら異常（終了1）。正常・判定不能にしない（第14回の監査 問題2・V1）
 import subprocess
 def cli(root, text):

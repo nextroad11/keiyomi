@@ -18,7 +18,7 @@ DEV_PUB = ROOT / "keys" / "dev_pub.txt"
 
 
 class Store:
-    ATOMIC = False   # True：一時ファイルを経て書く（daily.py が発走前データの保存の設定のときだけ True にする。設定なしは従来どおり）
+    ATOMIC = False   # True：一時ファイルを経て書く。発走前データの保存の設定（config/collect.json の "prerace": true）があるときだけ（取得も予想も）。設定なしは従来どおり
 
     def __init__(self, data: Path):
         self.data = Path(data)
@@ -53,3 +53,14 @@ class Store:
             g = self.data / "dev" / rel
             g.parent.mkdir(parents=True, exist_ok=True)
             g.write_text(json.dumps(seal(self.dev, raw)), encoding="utf-8")
+
+
+def _atomic_from_config() -> bool:
+    try:
+        c = json.loads((Path(__file__).resolve().parent.parent / "config" / "collect.json").read_text(encoding="utf-8"))
+        return isinstance(c, dict) and c.get("prerace") is True
+    except Exception:  # noqa: BLE001  無い・読めない・形が違う：従来どおり
+        return False
+
+
+Store.ATOMIC = _atomic_from_config()

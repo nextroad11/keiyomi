@@ -224,7 +224,7 @@ def _cleanup(ctx):
     if CFG.get("prerace") and ctx.get("cl") is not None and not ctx.get("preview"):
         try:
             R = Store(Path(ctx["raw"])) if ctx.get("raw") and Path(ctx["raw"]).is_dir() else None
-            st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)), now=now_jst())
+            st = prerace.flush(ctx["D"], R, ctx["date"], ctx["cl"], ctx.get("live"), ctx["notes"], save_raw=bool(CFG.get("raw", True)), now=now_jst(), extra_only=bool(ctx.get("extra_only")), run_start=ctx.get("start"))
         except Exception as e:  # noqa: BLE001  例外の中身（アドレスなど）は公開ログに出さない
             st = None; print("発走前データの保存に失敗（本体は続ける）", type(e).__name__)
         if st and st["n"] and ctx.get("all_done") and CFG.get("notify_anchor"):
@@ -306,6 +306,12 @@ def _run(ctx):
                     pend = [x for x in (mk.get("starts") or ([mk["start"]] if mk.get("start") else [])) if isinstance(x, str)]
                 except Exception:  # noqa: BLE001  読めない印：始めの時刻は分からないが、強制終了があったことは残す
                     pend = [None]
+                # 印は台帳で守られないので、記録に移すのは「記録を台帳に書けた最後の追加の起動」の始め以後に始まった起動だけ、新しい方から5つまで（偽の印で多くの起動を記録させない。第16回の監査 問題1）
+                try:
+                    ent_ = prerace.read_ledger(D, date) or []; last_ = max(((e.get("run_start") or "") for e in ent_ if e.get("type") == "fetchlog" and e.get("extra_only")), default="")
+                except Exception:  # noqa: BLE001
+                    last_ = ""
+                pend = [x for x in pend if x is None or (isinstance(x, str) and x >= last_ and x <= ctx["start"])][-5:]
                 for old in pend:
                     _note(ctx, "extra_killed", start=old)
             prerace._write(D, rel_m, {"starts": [x for x in pend if x] + [ctx["start"]]}); ctx["running_mark"] = str(mark)
