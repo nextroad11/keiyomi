@@ -733,6 +733,34 @@ Dp = Hp_.Store(tp_ / "data"); entp = Hp_.prerace.read_ledger(Dp, DATE)
 assert hw and hw[0].rsplit("/", 1)[-1] in {e["file"] for e in entp if e.get("type") == "fetchlog"}, (hw, [e.get("file") for e in entp if e.get("type") == "fetchlog"])
 rc2, lines2 = check(tp_, ap_); no_false_alarm("PREF", rc2, lines2)
 ok.append(f"RWN 元データの書き込みだけ失敗：raw_write_failed が台帳にある記録に残る（確認の道具 終了{rc}）。PREF 記録の先の書き込みだけ失敗：同じファイル名で書き直され台帳に入る（終了{rc2}）")
+# ATM 本体の回が live（予定と時点）を書いている途中で強制終了された（書きかけ）：設定ありでは一時ファイルを経て書くので、live は壊れず、次の回が一時ファイルを片づける（第6回指示書 第3項「非アトミックな書き込み」）
+import pathlib as _pl
+Ha = load(); Ha.site.races = {("06", 1): "10:00", ("05", 1): "10:20"}; Ha.site.latency = 0.3; vary(Ha); pxa = Ha.site.page
+def pga(c, Ha=Ha, px=pxa):
+    Ha.site.results = Ha.clock.t >= T("10:32:00"); return px(c)
+Ha.site.page = pga
+ta = _pl.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (ta / "raw").mkdir(); aa = ""; t = T("09:00:00")
+wt0 = _pl.Path.write_text; armA = []; hitA = []; tmpsA = []
+def wtk(self, data, *a_, **k_):
+    if armA and not hitA and "live" in self.parts and DATE in self.name:
+        wt0(self, data[: len(data) // 2], *a_, **k_); hitA.append(str(self)); raise Kill()   # 半分だけ書いて止まる
+    return wt0(self, data, *a_, **k_)
+_pl.Path.write_text = wtk
+try:
+    while t < T("10:50:00"):
+        armA[:] = [1] if (t >= T("09:50:00") and not hitA) else []
+        o, e, x_ = run_at(Ha, t, ta, extra=("--date", DATE)); aa += x_
+        if hitA and not tmpsA:   # 本物の SIGKILL では一時ファイルが残る（Python の後始末が走らない）。その残りを置いて、次の回が片づけることを見る
+            stray = _pl.Path(hitA[0]); wt0(stray, "書きかけ"); tmpsA[:] = [str(f) for f in ta.rglob("*.tmp")]
+        if (ta / "done").exists(): break
+        t = (int(Ha.clock.t) // 60 + 1) * 60
+finally:
+    _pl.Path.write_text = wt0
+lv = Ha.Store(ta / "data").read(f"live/{DATE}.json")   # 読めること（壊れていない）
+tmps = tmpsA
+assert hitA and hitA[0].endswith(".tmp") and tmps and not list(ta.rglob("*.tmp")) and lv and lv.get("races"), (hitA, tmps, list(ta.rglob("*.tmp"))[:3])
+rc, lines = check(ta, aa); no_false_alarm("ATM", rc, lines)
+ok.append(f"ATM 本体の回が live を書いている途中で止まった：書きかけは一時ファイル側（{len(tmps)}個）で live は壊れず、次の回が片づけた（確認の道具 終了{rc}）")
 # PRE1 予定が読めない朝（09:00 に一覧のページが 503）に書かれた、台帳ができる前の取得の記録も守る：行を足すと異常
 Hx, tx, a, ends = ab_day({"09:00": (("fail", {"pw01dli", "ALL"}),)})
 fl0 = Hx.prerace._chunks(Hx.Store(tx / "data"), "fetchlog", DATE)
