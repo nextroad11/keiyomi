@@ -1,0 +1,48 @@
+name: 試験7 現行版 開催日の取得（第4項の比較）
+# 第7回指示書 第3項・第4項。試験用ブランチ trial7-gh の trial7/trigger/ に場面のファイルを push すると動く。
+# 本番の main・data・odds・raw には書かない。Secrets は使わない（合言葉は試験用）。JRA にはアクセスしない（偽のサイト）。
+on:
+  push:
+    branches: [trial7-main]
+    paths: ["trial7/trigger/**"]
+permissions:
+  contents: write
+concurrency:
+  group: trial7-main-day
+  cancel-in-progress: false
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}", fetch-depth: 2 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
+      - run: pip install -r scraper/requirements.txt -r model/requirements.txt pyyaml
+      - name: 1分ごとに取得（候補のループ）
+        env:
+          GH_TOKEN_PUSH: ${{ github.token }}
+          T7_CODE_BRANCH: ${{ github.ref_name }}
+        run: |
+          f=$(git diff --name-only HEAD~1 HEAD -- trial7/trigger | tail -1); [ -n "$f" ] || f=trial7/trigger/default.json
+          echo "場面のファイル: $f"; cat "$f"
+          bash trial7/run_day.sh "$f" "$RUNNER_TEMP/t7out"
+      - name: 証拠を試験用ブランチ trial7-evidence に保存（成果物の取り出しはこの作業環境から届かないため）
+        if: always()
+        env: { GH_TOKEN_PUSH: "${{ github.token }}" }
+        run: |
+          url="https://x-access-token:${GH_TOKEN_PUSH}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 --branch trial7-evidence "$url" ev 2>/dev/null || { mkdir ev && git -C ev init -q -b trial7-evidence && git -C ev remote add origin "$url"; }
+          d="ev/${{ github.workflow_ref }}"; d="ev/$(echo '${{ github.run_id }}-${{ github.run_attempt }}')"; mkdir -p "$d"
+          cp -r "$RUNNER_TEMP/t7out/." "$d/" 2>/dev/null; (cd "$d" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 -r sha256sum > MANIFEST.sha256)
+          git -C ev config user.name keiyomi-trial7; git -C ev config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C ev add -A && git -C ev commit -q -m "試験7 証拠 ${{ github.run_id }}-${{ github.run_attempt }}" || true
+          for i in 1 2 3 4 5; do git -C ev push -q origin trial7-evidence && break; git -C ev pull -q --rebase origin trial7-evidence; done
+      - name: 証拠を保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial7-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/t7out
+          retention-days: 90
