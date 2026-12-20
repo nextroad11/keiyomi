@@ -824,6 +824,22 @@ Hx.prerace._write(D2_, f"extra_running/{DATE}.json", {"starts": [early]})
 rid, m = cand[0]; xx["races"][rid].pop(m); Hx.prerace._write(O2_, XF, xx); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
 ok.append(f"MK4 控えのある古い始め（{early[11:19]}）を印に置いて、その起動の追加の時点（{rid} {m}分前）を消す：最後の追加の起動より前なので使わず、異常（終了1）")
+# MK6 MK4 と同じ古い始めを、時差の書き方を変えて（+14:00）印に置く：文字列では最後の起動より後に見えるが、時刻で比べるので使わない。異常（第17回の監査 問題1。変異 R7）
+t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); O2_ = Hx.Store(t2 / "odds"); xx = O2_.read(XF, {"races": {}})
+e14 = dt.datetime.fromisoformat(early).astimezone(dt.timezone(dt.timedelta(hours=14))).isoformat(timespec="seconds")
+rs_l = max((e["run_start"] for e in Hx.prerace.read_ledger(D2_, DATE, []) if e.get("type") == "fetchlog" and e.get("extra_only")), key=lambda x: dt.datetime.fromisoformat(x).timestamp())
+assert e14 > rs_l and dt.datetime.fromisoformat(e14).timestamp() < dt.datetime.fromisoformat(rs_l).timestamp(), (e14, rs_l)   # 試験の前提：文字列では後、時刻では前
+Hx.prerace._write(D2_, f"extra_running/{DATE}.json", {"starts": [e14]}); xx["races"][rid].pop(m); Hx.prerace._write(O2_, XF, xx); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and [l for l in lines if "食い違い:" in l], (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+ok.append(f"MK6 控えのある古い始めを +14:00 で書いて印に置き（文字列では最後の起動 {rs_l[11:19]} より後）、その起動の追加の時点を消す：異常（終了1）")
+# MK7 最後の追加の起動より後の時刻の、控えの無い始めを印に置き、その70秒の時点を消す：控えが無いので使わない。異常（変異 R3）
+t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); lv = D2_.read(L); lr = dt.datetime.fromisoformat(rs_l).timestamp(); anc_ts = {dt.datetime.fromisoformat(x).timestamp() for x in xs}
+cand = sorted((dt.datetime.fromisoformat(v["at"]).timestamp(), rid_, m_) for rid_, r in lv["races"].items() for m_, v in (r.get("tf") or {}).items() if v and str(m_).isdigit() and dt.datetime.fromisoformat(v["at"]).timestamp() > lr + 80)
+assert cand, ("MK7 最後の追加の起動より後の時点が無い", rs_l)
+at_, rid_, m_ = cand[0]; fs = dt.datetime.fromtimestamp(at_ - 5, JST).isoformat(timespec="seconds"); assert at_ - 5 not in anc_ts
+Hx.prerace._write(D2_, f"extra_running/{DATE}.json", {"starts": [fs]}); lv["races"][rid_]["tf"].pop(m_); D2_.write(L, lv); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
+ok.append(f"MK7 最後の追加の起動より後の控えの無い始め（{fs[11:19]}）を印に置き、{rid_} {m_}分前を消す：異常（終了1）")
 # MK5 次の追加の起動が印から記録（extra_killed）へ移す始めは、最後の追加の起動以後・今の起動以前だけ（第17回の監査 Q5・Q11）
 Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx)
 tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
