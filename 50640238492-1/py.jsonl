@@ -1,0 +1,12 @@
+{"argv": ["-", "trial7/ops/o7.json"], "start": 1797778497.1531656, "begin": true}
+{"argv": ["-", "trial7/ops/o7.json"], "start": 1797778497.1531656, "end": 1797778497.167327}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797778497.43573, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797778497.43573, "end": 1797778497.7247005}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797778497.7678607, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797778497.7678607, "end": 1797778502.2844453}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797778552"], "start": 1797778502.395951, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797778552"], "start": 1797778502.395951, "end": 1797778502.6573277}
+{"argv": ["-c"], "start": 1797778502.7015698, "begin": true}
+{"argv": ["-c"], "start": 1797778502.7015698, "end": 1797778502.7116294}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797778504.1712623, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797778504.1712623, "end": 1797778504.2505782}

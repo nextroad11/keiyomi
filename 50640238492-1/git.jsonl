@@ -1,0 +1,10 @@
+{"git": "pull -q --ff-only origin trial7-gh", "start": 1797778497.179511268, "end": 1797778497.414353705, "rc": 0}
+{"git": "-C data add -A", "start": 1797778502.720811984, "end": 1797778502.794814730, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797778502.800566482, "end": 1797778502.804875755, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/20 23:55", "start": 1797778502.812346623, "end": 1797778502.818776485, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797778502.823994624, "end": 1797778502.827054365, "rc": 0}
+{"git": "-C data push -q -u origin trial7b-data", "start": 1797778502.832268898, "end": 1797778504.153236845, "rc": 0}
+{"git": "-C odds add -A", "start": 1797778504.262575559, "end": 1797778504.411052055, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797778504.417178692, "end": 1797778504.420979763, "rc": 0}
+{"git": "-C raw add -A", "start": 1797778504.426308584, "end": 1797778504.433300754, "rc": 0}
+{"git": "-C raw diff --cached --quiet", "start": 1797778504.438571917, "end": 1797778504.442035674, "rc": 0}
