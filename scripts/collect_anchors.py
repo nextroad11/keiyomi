@@ -33,6 +33,15 @@ def gh(args, binary=False):
     return p.returncode, (p.stdout if binary else p.stdout.decode("utf-8", "replace")), p.stderr.decode("utf-8", "replace")
 
 
+def job_spans(ran):
+    """読めない試行の時間：その試行のジョブの始め/終わり。ジョブの一覧も取れなければ none/今（確認の道具は使わない値。読めない試行の数で判定不能にする）"""
+    out = []
+    for j in (ran or [{}]):
+        s = j.get("started_at") or "none"; e = j.get("completed_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out.append(f"{s}/{e}")
+    return out
+
+
 def main(argv):
     day, wf, out = argv[1], argv[2], argv[3]
     repo = argv[argv.index("--repo") + 1] if "--repo" in argv else os.environ.get("GITHUB_REPOSITORY", "")
@@ -62,17 +71,13 @@ def main(argv):
             if hid:
                 masked += 1; anchors += got
                 print(f"控えが隠された疑いのある試行: 実行 {rid} 試行 {a}（*** で始まる行・add-mask の行 {hid}）")
-                for j in (ran or [{}]):
-                    s = j.get("started_at") or "none"; e = j.get("completed_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                    spans.append(f"{s}/{e}")
+                spans += job_spans(ran)
                 unread += 1   # 読めない試行と同じに数える（判定不能の側。正常にはしない）
             elif rcl == 0 and lg.strip():
                 anchors += got
             else:
                 unread += 1
-                for j in (ran or [{}]):
-                    s = j.get("started_at") or "none"; e = j.get("completed_at") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                    spans.append(f"{s}/{e}")
+                spans += job_spans(ran)
                 print(f"読めない試行: 実行 {rid} 試行 {a}（{(el.strip() or '空のログ')[:80]}）")
     with open(out, "w", encoding="utf-8") as f:
         f.write("".join(x + "\n" for x in anchors))

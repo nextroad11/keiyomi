@@ -32,7 +32,9 @@ data = {
              {"databaseId": 7, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
              {"databaseId": 8, "attempt": 1, "conclusion": "failure", "status": "completed"},
              {"databaseId": 9, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
-             {"databaseId": 10, "attempt": 1, "conclusion": "success", "status": "completed"}],
+             {"databaseId": 10, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 11, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 12, "attempt": 1, "conclusion": "success", "status": "completed"}],
     "jobs": {"1/1": [{"started_at": "2099-12-31T00:04:25Z", "completed_at": "2099-12-31T00:10:36Z", "status": "completed"}],
              "1/2": [{"started_at": "2099-12-31T00:18:48Z", "completed_at": "2099-12-31T00:31:12Z", "status": "completed"}],
              "2/1": [],
@@ -42,18 +44,22 @@ data = {
              "7/1": [{"started_at": None, "completed_at": None, "status": "queued"}],
              "8/1": [{"started_at": "2099-12-31T02:00:00Z", "completed_at": "2099-12-31T02:05:00Z", "status": "completed"}],
              "9/1": [{"started_at": "2099-12-31T03:00:00Z", "completed_at": "2099-12-31T03:04:00Z", "status": "completed", "conclusion": "cancelled"}],
-             "10/1": [{"started_at": "2099-12-31T04:00:00Z", "completed_at": "2099-12-31T04:30:00Z", "status": "completed"}]},
+             "10/1": [{"started_at": "2099-12-31T04:00:00Z", "completed_at": "2099-12-31T04:30:00Z", "status": "completed"}],
+             "11/1": [{"started_at": "2099-12-31T05:00:00Z", "completed_at": "2099-12-31T05:30:00Z", "status": "completed"}],
+             "12/1": [{"started_at": "2099-12-31T06:00:00Z", "completed_at": "2099-12-31T06:30:00Z", "status": "completed"}]},
     "logs": {"1/1": "day\tstep\t\ufeff2099-12-31T00:05:00.1Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00\nday\tstep\t2099-12-31T00:05:01Z x ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:05:00+09:00\n",
              "1/2": "day\tstep\t2099-12-31T00:20:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00\r\nday\tstep\t2099-12-31T00:20:01Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00\n",
              "2/1": "", "3/1": None, "4/1": "",
              "5/1": "day\tstep\t2099-12-31T00:40:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00\n", "6/1": None, "7/1": "",
-             "8/1": ["day\tstep\t2099-12-31T02:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T11:01:00+09:00\n"],   # 途中まで出して失敗
+             "8/1": ["day\tstep\t2099-12-31T02:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T11:01:00+09:00\nday\tstep\t2099-12-31T02:02:00Z *** x\n"],   # 途中まで出して失敗（失敗したログの中身は、控えにも隠された疑いの数にも使わない）
              "9/1": None,
              "10/1": "day\tstep\t2099-12-31T04:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T13:01:00+09:00\n"
                      "day\tstep\t2099-12-31T04:02:00Z  ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T13:01:00+09:00\n"   # 空白2つ（偽）
                      "day\tstep\t2099-12-31T04:03:00Z x\t2099-12-31T04:03:00Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T13:01:00+09:00\n"   # 中身にタブ（偽）
                      "day\tstep\t2099-12-31T04:04:00Z git: ##[add-mask]ANCHOR-EXTRA-DONE\n"
-                     "day\tstep\t2099-12-31T04:05:00Z *** 20991231 start=2099-12-31T13:01:00+09:00\n"}}
+                     "day\tstep\t2099-12-31T04:05:00Z *** 20991231 start=2099-12-31T13:01:00+09:00\n",
+             "11/1": "day\tstep\t2099-12-31T05:05:00Z *** 20991231 start=2099-12-31T14:01:00+09:00\n",   # *** の行だけ
+             "12/1": "day\tstep\t2099-12-31T06:05:00Z warning: ##[ADD-MASK]x\n"}}   # add-mask の行だけ（大文字小文字を問わない）
 (W / "data.json").write_text(json.dumps(data))
 gh = W / "gh"
 gh.write_text(textwrap.dedent(f"""\
@@ -92,14 +98,14 @@ ok.append("12 時刻の後に空白が2つの行・中身にタブを含む行�
 ok.append("1・5 やり直した実行の試行1・2の両方の控えを集め、行の途中の偽の控えは集めない（BOM・\\r の行も読み、控えのファイルに \\r を残さない）")
 ok.append("6 ジョブの一覧を取れない試行でも、ログを読めれば控えを集める")
 ok.append("8 ログの取得が失敗した試行（途中まで出力あり）の控えは使わない")
-assert kv["UNREAD_RUNS"] == "6" and kv["ATTEMPTS"] == "11" and kv["RUNS"] == "10" and kv["MASKED_RUNS"] == "1", kv
-assert "控えが隠された疑いのある試行: 実行 10 試行 1" in p.stdout, p.stdout
+assert kv["UNREAD_RUNS"] == "8" and kv["ATTEMPTS"] == "13" and kv["RUNS"] == "12" and kv["MASKED_RUNS"] == "3", kv
+assert all(f"控えが隠された疑いのある試行: 実行 {n} 試行 1" in p.stdout for n in (10, 11, 12)), p.stdout
 ok.append("11 動いてから取り消され、ログも読めない試行は読めない試行に数える")
-ok.append("13 *** で始まる行・add-mask の行がある試行は読めない試行に数え、隠された疑いとして出す（MASKED_RUNS=1）")
+ok.append("13 *** で始まる行・add-mask の行がある試行は読めない試行に数え、隠された疑いとして出す（両方ある試行・*** だけの試行・add-mask だけの試行。MASKED_RUNS=3）")
 ok.append("14 一覧は main のブランチの実行だけ")
-ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8・9・10 の6つ）")
+ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8・9〜12 の8つ）")
 sp = kv["UNREAD_SPANS"].split()
-assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and "2099-12-31T03:00:00Z/2099-12-31T03:04:00Z" in sp and "2099-12-31T04:00:00Z/2099-12-31T04:30:00Z" in sp and len(sp) == 6, sp
+assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and "2099-12-31T03:00:00Z/2099-12-31T03:04:00Z" in sp and "2099-12-31T04:00:00Z/2099-12-31T04:30:00Z" in sp and "2099-12-31T05:00:00Z/2099-12-31T05:30:00Z" in sp and "2099-12-31T06:00:00Z/2099-12-31T06:30:00Z" in sp and len(sp) == 8, sp
 assert [x for x in sp if x.startswith("none/")] and len([x for x in sp if x.startswith("none/")]) == 1, sp
 ok.append("3・4・6 ログが「log not found」・空の試行の時間は、ジョブの始め/終わり。ジョブの一覧も取れない試行は none/今（確認の道具は形の崩れた値として使わず、読めない試行の数で判定不能にする）")
 ok.append("9 実行の一覧の範囲は開催日の日本時間の1日（偽の gh は範囲が違えば空を返す）")
