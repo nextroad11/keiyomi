@@ -1,0 +1,656 @@
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786603.558158726, "end": 1797786603.785110057, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786660.487877023, "end": 1797786660.712035397, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786720.163321214, "end": 1797786720.410891765, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786780.854459057, "end": 1797786781.080492313, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786840.480287263, "end": 1797786840.725218448, "rc": 0}
+{"git": "-C data add -A", "start": 1797786849.284675791, "end": 1797786849.361712943, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797786849.368591526, "end": 1797786849.373720759, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:14", "start": 1797786849.382838346, "end": 1797786849.391448669, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797786849.397847758, "end": 1797786849.401707399, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797786849.407957721, "end": 1797786851.051190151, "rc": 0}
+{"git": "-C odds add -A", "start": 1797786851.057786482, "end": 1797786851.176052138, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797786851.182933095, "end": 1797786851.187514718, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:14", "start": 1797786851.196575450, "end": 1797786851.204253066, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797786851.210773998, "end": 1797786851.214884104, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797786851.222614122, "end": 1797786852.681291007, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786900.697549195, "end": 1797786900.931946746, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797786960.529381383, "end": 1797786960.739162609, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787020.202652622, "end": 1797787020.392257079, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787080.902404919, "end": 1797787081.094208384, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787140.571822836, "end": 1797787140.786381814, "rc": 0}
+{"git": "-C data add -A", "start": 1797787142.223541828, "end": 1797787142.239304704, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797787142.245474372, "end": 1797787142.250505025, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:19", "start": 1797787142.259291232, "end": 1797787142.267015925, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797787142.273245013, "end": 1797787142.277019860, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797787142.282936474, "end": 1797787143.734726493, "rc": 0}
+{"git": "-C odds add -A", "start": 1797787143.741248204, "end": 1797787143.757267426, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797787143.770845422, "end": 1797787143.780130774, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:19", "start": 1797787143.790176426, "end": 1797787143.797912596, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797787143.804270452, "end": 1797787143.808113522, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797787143.814211483, "end": 1797787145.126884700, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787200.142815491, "end": 1797787200.364212114, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787260.932284037, "end": 1797787261.153119252, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787320.609049702, "end": 1797787320.860460969, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787380.810030214, "end": 1797787381.057885047, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787440.538508464, "end": 1797787440.801809058, "rc": 0}
+{"git": "-C data add -A", "start": 1797787450.412407346, "end": 1797787450.432395101, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797787450.439411119, "end": 1797787450.445094159, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:24", "start": 1797787450.454920821, "end": 1797787450.463952612, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797787450.470751420, "end": 1797787450.474962934, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797787450.481615808, "end": 1797787452.002432938, "rc": 0}
+{"git": "-C odds add -A", "start": 1797787452.009135926, "end": 1797787452.017073306, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797787452.023442920, "end": 1797787452.028252280, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:24", "start": 1797787452.037219830, "end": 1797787452.044941676, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797787452.051261485, "end": 1797787452.055132078, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797787452.061374492, "end": 1797787453.435189437, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787500.450936002, "end": 1797787500.690745426, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787560.886538473, "end": 1797787561.149553825, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787620.836270816, "end": 1797787621.055027762, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787680.237522882, "end": 1797787680.462890325, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787740.183558062, "end": 1797787740.403472308, "rc": 0}
+{"git": "-C data add -A", "start": 1797787742.610408723, "end": 1797787742.628988602, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797787742.635042738, "end": 1797787742.640064791, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:29", "start": 1797787742.648662432, "end": 1797787742.656978588, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797787742.663095018, "end": 1797787742.666790953, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797787742.672629172, "end": 1797787744.073350899, "rc": 0}
+{"git": "-C odds add -A", "start": 1797787744.079767779, "end": 1797787744.088017468, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797787744.094200129, "end": 1797787744.099087408, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:29", "start": 1797787744.107591993, "end": 1797787744.114960649, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797787744.121051881, "end": 1797787744.124758663, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797787744.130595149, "end": 1797787745.490937449, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787800.505550010, "end": 1797787800.750312433, "rc": 0}
+{"git": "-C data add -A", "start": 1797787818.201705457, "end": 1797787818.221980101, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797787818.228539907, "end": 1797787818.233942024, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:30", "start": 1797787818.242804787, "end": 1797787818.251429676, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797787818.258095135, "end": 1797787818.262267445, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797787818.268801968, "end": 1797787819.753317667, "rc": 0}
+{"git": "-C odds add -A", "start": 1797787819.760062501, "end": 1797787819.769378559, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797787819.775757140, "end": 1797787819.781096753, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:30", "start": 1797787819.790234836, "end": 1797787819.798147530, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797787819.804674185, "end": 1797787819.808624620, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797787819.814794246, "end": 1797787821.261045917, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787860.276638315, "end": 1797787860.501313527, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787920.599602747, "end": 1797787920.852574720, "rc": 0}
+{"git": "-C data add -A", "start": 1797787938.776691923, "end": 1797787938.797168726, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797787938.804042036, "end": 1797787938.809649659, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:32", "start": 1797787938.819026073, "end": 1797787938.827929630, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797787938.834720445, "end": 1797787938.838833779, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797787938.845164672, "end": 1797787940.334997229, "rc": 0}
+{"git": "-C odds add -A", "start": 1797787940.341624679, "end": 1797787940.351488371, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797787940.358124163, "end": 1797787940.363765567, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:32", "start": 1797787940.372757207, "end": 1797787940.380629655, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797787940.387229328, "end": 1797787940.391184664, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797787940.397237047, "end": 1797787941.872987065, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797787980.888681192, "end": 1797787981.131321081, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788040.096439897, "end": 1797788040.318166930, "rc": 0}
+{"git": "-C data add -A", "start": 1797788058.168090975, "end": 1797788058.189478101, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788058.196236266, "end": 1797788058.201953863, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:34", "start": 1797788058.211496997, "end": 1797788058.220682361, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788058.227239886, "end": 1797788058.231237166, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788058.237523302, "end": 1797788059.785708085, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788059.792809909, "end": 1797788059.804085590, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788059.810959653, "end": 1797788059.816822250, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:34", "start": 1797788059.826538252, "end": 1797788059.835298169, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788059.842255796, "end": 1797788059.846396587, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788059.853046353, "end": 1797788061.350114427, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788100.366195314, "end": 1797788100.568426876, "rc": 0}
+{"git": "-C data add -A", "start": 1797788110.419703153, "end": 1797788110.443607324, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788110.450713127, "end": 1797788110.456530083, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:35", "start": 1797788110.465996711, "end": 1797788110.475814596, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788110.482897564, "end": 1797788110.487227302, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788110.494407185, "end": 1797788111.921312595, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788111.928261207, "end": 1797788111.940076222, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788111.946997611, "end": 1797788111.952999656, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:35", "start": 1797788111.962519098, "end": 1797788111.970964237, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788111.977802983, "end": 1797788111.982006036, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788111.988604470, "end": 1797788113.375688353, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788160.392589667, "end": 1797788160.592064069, "rc": 0}
+{"git": "-C data add -A", "start": 1797788178.267503095, "end": 1797788178.290089372, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788178.296828068, "end": 1797788178.302597039, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:36", "start": 1797788178.312627497, "end": 1797788178.322000603, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788178.328979270, "end": 1797788178.333198384, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788178.339752924, "end": 1797788179.772310186, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788179.779193264, "end": 1797788179.791189503, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788179.797847098, "end": 1797788179.803952563, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:36", "start": 1797788179.813451233, "end": 1797788179.821752451, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788179.828528303, "end": 1797788179.832672484, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788179.839134229, "end": 1797788181.212129322, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788220.228015418, "end": 1797788220.440816958, "rc": 0}
+{"git": "-C data add -A", "start": 1797788238.419871569, "end": 1797788238.444206681, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788238.451196745, "end": 1797788238.456847696, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:37", "start": 1797788238.466260032, "end": 1797788238.475836760, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788238.482599519, "end": 1797788238.486611781, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788238.492975501, "end": 1797788239.980400255, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788239.987375644, "end": 1797788240.000154161, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788240.006809149, "end": 1797788240.012782553, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:37", "start": 1797788240.022041729, "end": 1797788240.030088080, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788240.037073037, "end": 1797788240.041087072, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788240.047483266, "end": 1797788241.354826765, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788280.370243598, "end": 1797788280.578900238, "rc": 0}
+{"git": "-C data add -A", "start": 1797788298.909181795, "end": 1797788298.931957120, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788298.938194379, "end": 1797788298.943522304, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:38", "start": 1797788298.952291492, "end": 1797788298.961028077, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788298.967428331, "end": 1797788298.971285969, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788298.977314665, "end": 1797788300.438746500, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788300.445090099, "end": 1797788300.459723382, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788300.466198823, "end": 1797788300.471867238, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:38", "start": 1797788300.480406598, "end": 1797788300.488063907, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788300.494323955, "end": 1797788300.498072239, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788300.504016555, "end": 1797788301.837817564, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788340.853372348, "end": 1797788341.079199549, "rc": 0}
+{"git": "-C data add -A", "start": 1797788366.307690005, "end": 1797788366.334317200, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788366.341182943, "end": 1797788366.347080438, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:39", "start": 1797788366.357106405, "end": 1797788366.366996588, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788366.373974954, "end": 1797788366.378228053, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788366.384898301, "end": 1797788367.908890302, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788367.915608963, "end": 1797788367.929294038, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788367.935615549, "end": 1797788367.941768927, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:39", "start": 1797788367.951240408, "end": 1797788367.959663681, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788367.966432297, "end": 1797788367.970576122, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788367.977084759, "end": 1797788369.533778745, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788400.549641045, "end": 1797788400.760843836, "rc": 0}
+{"git": "-C data add -A", "start": 1797788418.408078573, "end": 1797788418.438617506, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788418.445719736, "end": 1797788418.451736744, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:40", "start": 1797788418.461343257, "end": 1797788418.524575212, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788418.531674653, "end": 1797788418.536091897, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788418.543094481, "end": 1797788420.022719950, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788420.029843838, "end": 1797788420.045545777, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788420.052461986, "end": 1797788420.059265672, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:40", "start": 1797788420.069138780, "end": 1797788420.077714146, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788420.084718589, "end": 1797788420.088865149, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788420.095610543, "end": 1797788421.564153770, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788460.580051201, "end": 1797788460.816658176, "rc": 0}
+{"git": "-C data add -A", "start": 1797788486.246273477, "end": 1797788486.273140623, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788486.279723250, "end": 1797788486.285509107, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:41", "start": 1797788486.294836649, "end": 1797788486.304511729, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788486.311371229, "end": 1797788486.315633430, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788486.322412387, "end": 1797788487.770407633, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788487.777520144, "end": 1797788487.794060673, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788487.801109967, "end": 1797788487.807945004, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:41", "start": 1797788487.817191344, "end": 1797788487.825521109, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788487.832259845, "end": 1797788487.836345831, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788487.842627635, "end": 1797788489.257259147, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788520.275205703, "end": 1797788520.487245204, "rc": 0}
+{"git": "-C data add -A", "start": 1797788538.082982199, "end": 1797788538.110098096, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788538.117030130, "end": 1797788538.122910084, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:42", "start": 1797788538.132394000, "end": 1797788538.140770686, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788538.148369184, "end": 1797788538.152570693, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788538.159150271, "end": 1797788539.637628988, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788539.644844117, "end": 1797788539.662422442, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788539.669354162, "end": 1797788539.676642728, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:42", "start": 1797788539.686378840, "end": 1797788539.694797582, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788539.701769278, "end": 1797788539.706070448, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788539.712818430, "end": 1797788541.327131472, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788580.342796609, "end": 1797788580.554371489, "rc": 0}
+{"git": "-C data add -A", "start": 1797788606.481882849, "end": 1797788606.509938412, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788606.516436322, "end": 1797788606.522120696, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:43", "start": 1797788606.531204574, "end": 1797788606.540524265, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788606.547068432, "end": 1797788606.550999931, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788606.557185865, "end": 1797788608.064242967, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788608.070658357, "end": 1797788608.087903278, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788608.094540597, "end": 1797788608.101710358, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:43", "start": 1797788608.110965815, "end": 1797788608.118947541, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788608.125447159, "end": 1797788608.129433613, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788608.135678827, "end": 1797788609.659120912, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788640.675186023, "end": 1797788640.919573426, "rc": 0}
+{"git": "-C data add -A", "start": 1797788658.342229368, "end": 1797788658.368814724, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788658.375187036, "end": 1797788658.380682504, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:44", "start": 1797788658.389376027, "end": 1797788658.398210935, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788658.404465328, "end": 1797788658.408190303, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788658.414225252, "end": 1797788660.348600730, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788660.355392438, "end": 1797788660.372704532, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788660.378925167, "end": 1797788660.385745574, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:44", "start": 1797788660.394569692, "end": 1797788660.402342727, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788660.408721102, "end": 1797788660.412594680, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788660.418623147, "end": 1797788661.922780295, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788700.938373561, "end": 1797788701.204280877, "rc": 0}
+{"git": "-C data add -A", "start": 1797788726.779765602, "end": 1797788726.810577015, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788726.817434514, "end": 1797788726.823321066, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:45", "start": 1797788726.832669757, "end": 1797788726.842518826, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788726.849229828, "end": 1797788726.853264113, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788726.859659126, "end": 1797788728.423307426, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788728.430427037, "end": 1797788728.449802836, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788728.456424032, "end": 1797788728.463794875, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:45", "start": 1797788728.472870822, "end": 1797788728.480651911, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788728.486999347, "end": 1797788728.490788641, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788728.497037428, "end": 1797788729.920295340, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788760.936384165, "end": 1797788761.155734134, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788820.682233354, "end": 1797788820.946434680, "rc": 0}
+{"git": "-C data add -A", "start": 1797788846.441876671, "end": 1797788846.473333238, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788846.479950460, "end": 1797788846.485752025, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:47", "start": 1797788846.494913679, "end": 1797788846.504641986, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788846.511182287, "end": 1797788846.515088478, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788846.521376942, "end": 1797788847.981263882, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788847.988020214, "end": 1797788848.012279959, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788848.019015268, "end": 1797788848.026644823, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:47", "start": 1797788848.036127711, "end": 1797788848.044680153, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788848.051590048, "end": 1797788848.055913317, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788848.062616323, "end": 1797788849.470505273, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788880.486774777, "end": 1797788880.725423710, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797788940.245333605, "end": 1797788940.487024182, "rc": 0}
+{"git": "-C data add -A", "start": 1797788966.892130821, "end": 1797788966.924102280, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797788966.930568481, "end": 1797788966.936282809, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:49", "start": 1797788966.945077854, "end": 1797788966.954764476, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797788966.961220235, "end": 1797788966.965055486, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797788966.971163918, "end": 1797788968.588014499, "rc": 0}
+{"git": "-C odds add -A", "start": 1797788968.594362007, "end": 1797788968.615354456, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797788968.621489081, "end": 1797788968.629013864, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:49", "start": 1797788968.637567095, "end": 1797788968.644967576, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797788968.651133485, "end": 1797788968.654908355, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797788968.660905229, "end": 1797788970.070305945, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789000.086277380, "end": 1797789000.334390558, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789060.053204683, "end": 1797789060.275798502, "rc": 0}
+{"git": "-C data add -A", "start": 1797789117.705458996, "end": 1797789117.739091195, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789117.745621183, "end": 1797789117.751551391, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:51", "start": 1797789117.760772818, "end": 1797789117.771140545, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789117.777735297, "end": 1797789117.781756377, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789117.788031697, "end": 1797789119.253212213, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789119.259822582, "end": 1797789119.284190746, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789119.290992803, "end": 1797789119.299602215, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:51", "start": 1797789119.309018850, "end": 1797789119.317451041, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789119.324189237, "end": 1797789119.328198639, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789119.334651918, "end": 1797789120.860246751, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789180.876369177, "end": 1797789181.129070962, "rc": 0}
+{"git": "-C data add -A", "start": 1797789251.161174657, "end": 1797789251.195123998, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789251.202052428, "end": 1797789251.208317402, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:54", "start": 1797789251.218226807, "end": 1797789251.228767719, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789251.236040551, "end": 1797789251.240296189, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789251.247081500, "end": 1797789252.947633931, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789252.954233691, "end": 1797789252.979200270, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789252.985684403, "end": 1797789252.994378462, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:54", "start": 1797789253.003422461, "end": 1797789253.011396299, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789253.017921208, "end": 1797789253.021953500, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789253.028301258, "end": 1797789254.508657881, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789300.524640309, "end": 1797789300.745578997, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789420.051935964, "end": 1797789420.264820114, "rc": 0}
+{"git": "-C data add -A", "start": 1797789488.405466093, "end": 1797789488.443537634, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789488.450783707, "end": 1797789488.457422387, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:58", "start": 1797789488.467505040, "end": 1797789488.478119415, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789488.485144115, "end": 1797789488.489326257, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789488.496105529, "end": 1797789490.193288739, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789490.200490427, "end": 1797789490.229232839, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789490.236809095, "end": 1797789490.246559819, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:58", "start": 1797789490.256553052, "end": 1797789490.265221050, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789490.272312651, "end": 1797789490.276722426, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789490.283696265, "end": 1797789491.815991358, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789540.832617934, "end": 1797789541.057651384, "rc": 0}
+{"git": "-C data add -A", "start": 1797789594.055162846, "end": 1797789594.094250455, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789594.101935408, "end": 1797789594.108884700, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 02:59", "start": 1797789594.119446569, "end": 1797789594.129319015, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789594.137006567, "end": 1797789594.141633149, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789594.148991140, "end": 1797789595.837403494, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789595.844710353, "end": 1797789595.874995076, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789595.882081067, "end": 1797789595.892342913, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 02:59", "start": 1797789595.902394608, "end": 1797789595.911054369, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789595.918284487, "end": 1797789595.922839950, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789595.929915891, "end": 1797789597.443334086, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789600.460673929, "end": 1797789600.694703045, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789720.450245245, "end": 1797789720.694440085, "rc": 0}
+{"git": "-C data add -A", "start": 1797789774.868816028, "end": 1797789774.924634303, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789774.941475753, "end": 1797789774.952877015, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:02", "start": 1797789774.967351817, "end": 1797789774.979027509, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789774.986115633, "end": 1797789774.990303582, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789774.996916016, "end": 1797789776.945153281, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789776.951528270, "end": 1797789776.983069963, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789776.989585817, "end": 1797789776.994109334, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:02", "start": 1797789777.002726879, "end": 1797789777.010517073, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789777.016679241, "end": 1797789777.020368517, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789777.026267669, "end": 1797789778.764556831, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789780.780412817, "end": 1797789781.022668725, "rc": 0}
+{"git": "-C data add -A", "start": 1797789827.174370513, "end": 1797789827.218370975, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789827.225742499, "end": 1797789827.232920607, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:03", "start": 1797789827.243397687, "end": 1797789827.256333056, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789827.263559677, "end": 1797789827.267812260, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789827.274650113, "end": 1797789829.018112636, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789829.025769608, "end": 1797789829.062129879, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789829.069255625, "end": 1797789829.074512602, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:03", "start": 1797789829.084492862, "end": 1797789829.093747554, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789829.101235726, "end": 1797789829.105907381, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789829.112980708, "end": 1797789830.585357854, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789840.600260539, "end": 1797789840.802473457, "rc": 0}
+{"git": "-C data add -A", "start": 1797789868.932757456, "end": 1797789868.975276039, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789868.982244005, "end": 1797789868.988774125, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:04", "start": 1797789868.998600192, "end": 1797789869.009612271, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789869.016222071, "end": 1797789869.020239866, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789869.026603065, "end": 1797789870.665524620, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789870.672470938, "end": 1797789870.709036470, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789870.715762916, "end": 1797789870.720763833, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:04", "start": 1797789870.729797856, "end": 1797789870.738195737, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789870.744591269, "end": 1797789870.748396593, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789870.754337186, "end": 1797789872.154016503, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789900.170571546, "end": 1797789900.394974989, "rc": 0}
+{"git": "-C data add -A", "start": 1797789925.823571198, "end": 1797789925.865285822, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797789925.872076182, "end": 1797789925.878366761, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:05", "start": 1797789925.887683776, "end": 1797789925.898649730, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797789925.905760396, "end": 1797789925.910150153, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797789925.916938133, "end": 1797789927.630193881, "rc": 0}
+{"git": "-C odds add -A", "start": 1797789927.636676639, "end": 1797789927.673373073, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797789927.680137928, "end": 1797789927.691057313, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:05", "start": 1797789927.700713573, "end": 1797789927.709169591, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797789927.716125174, "end": 1797789927.720279377, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797789927.726764449, "end": 1797789929.226215663, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797789960.240958200, "end": 1797789960.463260424, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790020.536548144, "end": 1797790020.758247163, "rc": 0}
+{"git": "-C data add -A", "start": 1797790046.897935252, "end": 1797790046.944834750, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790046.951670902, "end": 1797790046.958308762, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:07", "start": 1797790046.968307273, "end": 1797790046.979592724, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790046.986484304, "end": 1797790046.990669517, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790046.997179715, "end": 1797790048.859846314, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790048.866373498, "end": 1797790048.904051425, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790048.910718544, "end": 1797790048.915673052, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:07", "start": 1797790048.924883626, "end": 1797790048.933935700, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790048.940734802, "end": 1797790048.944767705, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790048.951241424, "end": 1797790050.709122752, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790080.726135066, "end": 1797790080.916012194, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790140.864094218, "end": 1797790141.067741672, "rc": 0}
+{"git": "-C data add -A", "start": 1797790166.826812205, "end": 1797790166.874048825, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790166.880670348, "end": 1797790166.887032551, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:09", "start": 1797790166.896670569, "end": 1797790166.907913506, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790166.914689891, "end": 1797790166.918726012, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790166.925070329, "end": 1797790168.673223570, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790168.679941107, "end": 1797790168.719185286, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790168.725580004, "end": 1797790168.730552451, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:09", "start": 1797790168.739193400, "end": 1797790168.746944334, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790168.753105657, "end": 1797790168.756845733, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790168.762874616, "end": 1797790170.544143724, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790200.559823475, "end": 1797790200.757361625, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790320.906170797, "end": 1797790321.151978508, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790440.640072635, "end": 1797790440.887427051, "rc": 0}
+{"git": "-C data add -A", "start": 1797790494.041526360, "end": 1797790494.093626826, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790494.100936151, "end": 1797790494.108118826, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:14", "start": 1797790494.118547955, "end": 1797790494.127918492, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790494.135293571, "end": 1797790494.139721213, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790494.146607898, "end": 1797790495.955563122, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790495.963096413, "end": 1797790496.006079962, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790496.013072071, "end": 1797790496.025815338, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:14", "start": 1797790496.035808254, "end": 1797790496.044369096, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790496.051492967, "end": 1797790496.055701921, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790496.062426664, "end": 1797790498.120711288, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790500.137757016, "end": 1797790500.357300839, "rc": 0}
+{"git": "-C data add -A", "start": 1797790553.666467731, "end": 1797790553.719013086, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790553.726283978, "end": 1797790553.733184965, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:15", "start": 1797790553.742888284, "end": 1797790553.754597705, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790553.761667204, "end": 1797790553.765800331, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790553.772412571, "end": 1797790555.678898618, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790555.686046890, "end": 1797790555.733589499, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790555.740610873, "end": 1797790555.746148156, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:15", "start": 1797790555.755948852, "end": 1797790555.764919277, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790555.772104266, "end": 1797790555.776595771, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790555.783572342, "end": 1797790557.643324535, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790560.660210298, "end": 1797790560.922410477, "rc": 0}
+{"git": "-C data add -A", "start": 1797790598.864025687, "end": 1797790598.919324113, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790598.927059171, "end": 1797790598.934590188, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:16", "start": 1797790598.945673483, "end": 1797790598.958611956, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790598.966439177, "end": 1797790598.971116644, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790598.978521114, "end": 1797790601.000682852, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790601.007993563, "end": 1797790601.055785651, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790601.062684922, "end": 1797790601.068368992, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:16", "start": 1797790601.078193780, "end": 1797790601.087070232, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790601.094302800, "end": 1797790601.098723419, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790601.106087863, "end": 1797790602.973933103, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790620.990233830, "end": 1797790621.225664706, "rc": 0}
+{"git": "-C data add -A", "start": 1797790646.982637199, "end": 1797790647.035490556, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790647.042844735, "end": 1797790647.050133525, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:17", "start": 1797790647.060776105, "end": 1797790647.070757471, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790647.078480209, "end": 1797790647.083126784, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790647.090329980, "end": 1797790648.877914305, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790648.884569599, "end": 1797790648.926942904, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790648.933697158, "end": 1797790648.947674924, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:17", "start": 1797790648.957511431, "end": 1797790648.965887259, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790648.972647023, "end": 1797790648.976768185, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790648.983229761, "end": 1797790650.889247316, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790680.905864031, "end": 1797790681.135578174, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790740.930692082, "end": 1797790741.158420006, "rc": 0}
+{"git": "-C data add -A", "start": 1797790766.755017966, "end": 1797790766.809510659, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790766.816211908, "end": 1797790766.822822669, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:19", "start": 1797790766.832188405, "end": 1797790766.843727195, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790766.850529001, "end": 1797790766.854658423, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790766.861186434, "end": 1797790768.649509288, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790768.656277408, "end": 1797790768.705690028, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790768.712467546, "end": 1797790768.718000379, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:19", "start": 1797790768.727410481, "end": 1797790768.735954190, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790768.742691848, "end": 1797790768.746758936, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790768.753261424, "end": 1797790770.562368487, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790800.578002617, "end": 1797790800.819585966, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790860.578864469, "end": 1797790860.779071904, "rc": 0}
+{"git": "-C data add -A", "start": 1797790886.203759448, "end": 1797790886.256564594, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797790886.262682310, "end": 1797790886.268923361, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:21", "start": 1797790886.277450749, "end": 1797790886.287880062, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797790886.293902144, "end": 1797790886.297609551, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797790886.303455849, "end": 1797790888.076073411, "rc": 0}
+{"git": "-C odds add -A", "start": 1797790888.082576321, "end": 1797790888.132437642, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797790888.138491192, "end": 1797790888.143674213, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:21", "start": 1797790888.152319538, "end": 1797790888.159924499, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797790888.165840356, "end": 1797790888.169456963, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797790888.175214207, "end": 1797790889.942004597, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790920.956353790, "end": 1797790921.187434081, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797790980.381504335, "end": 1797790980.623178424, "rc": 0}
+{"git": "-C data add -A", "start": 1797791006.084772106, "end": 1797791006.139611870, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791006.145824678, "end": 1797791006.152171258, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:23", "start": 1797791006.160778954, "end": 1797791006.171377363, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791006.178072983, "end": 1797791006.182300581, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791006.188944088, "end": 1797791008.044245927, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791008.050476731, "end": 1797791008.102395282, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791008.108673597, "end": 1797791008.114071496, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:23", "start": 1797791008.122956053, "end": 1797791008.130709591, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791008.136964391, "end": 1797791008.140714863, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791008.146696368, "end": 1797791010.003911287, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791040.018077850, "end": 1797791040.243770244, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791100.864168719, "end": 1797791101.127442026, "rc": 0}
+{"git": "-C data add -A", "start": 1797791126.751606077, "end": 1797791126.855076869, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791126.869147677, "end": 1797791126.877950078, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:25", "start": 1797791126.886846270, "end": 1797791126.900370227, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791126.907310633, "end": 1797791126.911722975, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791126.917827227, "end": 1797791128.703061643, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791128.709310992, "end": 1797791128.762883426, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791128.769076631, "end": 1797791128.774359649, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:25", "start": 1797791128.783132787, "end": 1797791128.790784931, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791128.797025312, "end": 1797791128.800780653, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791128.806762090, "end": 1797791130.635681902, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791160.651208684, "end": 1797791160.853572931, "rc": 0}
+{"git": "-C data add -A", "start": 1797791180.961051284, "end": 1797791181.018298903, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791181.024839404, "end": 1797791181.031669174, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:26", "start": 1797791181.040803016, "end": 1797791181.053262584, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791181.059820231, "end": 1797791181.063793711, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791181.070072297, "end": 1797791183.067082922, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791183.073557187, "end": 1797791183.126615013, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791183.133025462, "end": 1797791183.138375825, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:26", "start": 1797791183.146999227, "end": 1797791183.154905827, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791183.161043426, "end": 1797791183.164742870, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791183.170753369, "end": 1797791184.961880641, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791220.977613069, "end": 1797791221.190267031, "rc": 0}
+{"git": "-C data add -A", "start": 1797791246.646458980, "end": 1797791246.702169096, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791246.709144034, "end": 1797791246.716813389, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:27", "start": 1797791246.726160614, "end": 1797791246.737569174, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791246.744209899, "end": 1797791246.748199980, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791246.754479543, "end": 1797791248.602592932, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791248.609226237, "end": 1797791248.658392248, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791248.665006834, "end": 1797791248.679577571, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:27", "start": 1797791248.689034500, "end": 1797791248.697092425, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791248.703550291, "end": 1797791248.707421954, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791248.713539834, "end": 1797791250.481835636, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791280.497704003, "end": 1797791280.679636132, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791340.800587986, "end": 1797791341.037464579, "rc": 0}
+{"git": "-C data add -A", "start": 1797791366.626653209, "end": 1797791366.688280867, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791366.695133846, "end": 1797791366.702330335, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:29", "start": 1797791366.712049400, "end": 1797791366.724824761, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791366.731752066, "end": 1797791366.735891341, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791366.742364772, "end": 1797791368.794902884, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791368.801787909, "end": 1797791368.861549584, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791368.868570547, "end": 1797791368.874554894, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:29", "start": 1797791368.884192445, "end": 1797791368.893037549, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791368.899960721, "end": 1797791368.904176992, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791368.910887757, "end": 1797791370.641610717, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791400.657867384, "end": 1797791400.902300426, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791460.132217218, "end": 1797791460.387360570, "rc": 0}
+{"git": "-C data add -A", "start": 1797791485.900411985, "end": 1797791485.964268621, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791485.971126477, "end": 1797791485.978194599, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:31", "start": 1797791485.987540974, "end": 1797791485.999832216, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791486.006542932, "end": 1797791486.010652206, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791486.017196597, "end": 1797791487.981574586, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791487.988382391, "end": 1797791488.047433264, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791488.054031926, "end": 1797791488.059949741, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:31", "start": 1797791488.069281852, "end": 1797791488.077534314, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791488.084069911, "end": 1797791488.088039224, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791488.094304210, "end": 1797791490.076252046, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791520.091454599, "end": 1797791520.292086380, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791580.882869995, "end": 1797791581.110440958, "rc": 0}
+{"git": "-C data add -A", "start": 1797791606.524503571, "end": 1797791606.585907155, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791606.592596692, "end": 1797791606.599638965, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:33", "start": 1797791606.608916267, "end": 1797791606.620721099, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791606.627288894, "end": 1797791606.631232508, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791606.637528998, "end": 1797791608.375413423, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791608.381794591, "end": 1797791608.439387973, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791608.445752992, "end": 1797791608.451293460, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:33", "start": 1797791608.459869872, "end": 1797791608.467595780, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791608.473721106, "end": 1797791608.477448159, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791608.483443167, "end": 1797791610.164865758, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791640.180369614, "end": 1797791640.409221481, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791700.627001925, "end": 1797791700.850224352, "rc": 0}
+{"git": "-C data add -A", "start": 1797791726.666323202, "end": 1797791726.727984255, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791726.734770323, "end": 1797791726.741810812, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:35", "start": 1797791726.751072852, "end": 1797791726.763080167, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791726.769753408, "end": 1797791726.773742056, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791726.780095470, "end": 1797791728.455171057, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791728.462034515, "end": 1797791728.524465922, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791728.531140169, "end": 1797791728.537166940, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:35", "start": 1797791728.546444406, "end": 1797791728.554816194, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791728.561416293, "end": 1797791728.565357574, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791728.571581424, "end": 1797791730.369495665, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791760.385041702, "end": 1797791760.614743381, "rc": 0}
+{"git": "-C data add -A", "start": 1797791779.609101516, "end": 1797791779.672105666, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791779.679445255, "end": 1797791779.687090162, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:36", "start": 1797791779.696236814, "end": 1797791779.707494517, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791779.713895362, "end": 1797791779.717706909, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791779.723924468, "end": 1797791781.432102173, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791781.438339460, "end": 1797791781.498463215, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791781.504795137, "end": 1797791781.510556749, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:36", "start": 1797791781.519322149, "end": 1797791781.527078384, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791781.533270524, "end": 1797791781.537034399, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791781.542972494, "end": 1797791783.210221852, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791820.225775215, "end": 1797791820.447871874, "rc": 0}
+{"git": "-C data add -A", "start": 1797791845.087502570, "end": 1797791845.146329261, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791845.153029786, "end": 1797791845.160172536, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:37", "start": 1797791845.169417909, "end": 1797791845.180454801, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791845.186817866, "end": 1797791845.190646865, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791845.196742597, "end": 1797791846.969437043, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791846.975685330, "end": 1797791847.029905017, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791847.036162677, "end": 1797791847.051038790, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:37", "start": 1797791847.059770564, "end": 1797791847.067429019, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791847.073884729, "end": 1797791847.077885841, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791847.084199131, "end": 1797791848.945403324, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791880.960729976, "end": 1797791881.215560530, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797791940.564775248, "end": 1797791940.792309519, "rc": 0}
+{"git": "-C data add -A", "start": 1797791966.036369014, "end": 1797791966.100009777, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797791966.106739773, "end": 1797791966.113765350, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:39", "start": 1797791966.123193748, "end": 1797791966.131982598, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797791966.138724792, "end": 1797791966.142790004, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797791966.149144875, "end": 1797791967.855393528, "rc": 0}
+{"git": "-C odds add -A", "start": 1797791967.861888008, "end": 1797791967.926267711, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797791967.932752886, "end": 1797791967.938543140, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:39", "start": 1797791967.947474832, "end": 1797791967.955650569, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797791967.962207272, "end": 1797791967.966080888, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797791967.972289497, "end": 1797791969.791325598, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792000.806563814, "end": 1797792001.042223650, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792060.104018899, "end": 1797792060.318971666, "rc": 0}
+{"git": "-C data add -A", "start": 1797792085.120969684, "end": 1797792085.183899574, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792085.190318486, "end": 1797792085.197096354, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:41", "start": 1797792085.206120706, "end": 1797792085.217871255, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792085.224922650, "end": 1797792085.229432459, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792085.235681030, "end": 1797792087.059371273, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792087.065885258, "end": 1797792087.135218522, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792087.141982028, "end": 1797792087.148226173, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:41", "start": 1797792087.157523911, "end": 1797792087.165765816, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792087.172262756, "end": 1797792087.176305288, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792087.182672308, "end": 1797792088.988301873, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792121.004138867, "end": 1797792121.228475632, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792180.425988620, "end": 1797792180.629756551, "rc": 0}
+{"git": "-C data add -A", "start": 1797792205.145246775, "end": 1797792205.208743309, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792205.215074159, "end": 1797792205.221917690, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:43", "start": 1797792205.230661685, "end": 1797792205.244307068, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792205.250470091, "end": 1797792205.254253124, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792205.260173803, "end": 1797792207.076954293, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792207.083594193, "end": 1797792207.151979942, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792207.158588935, "end": 1797792207.164596820, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:43", "start": 1797792207.173539854, "end": 1797792207.181641540, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792207.188018609, "end": 1797792207.191879299, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792207.198059613, "end": 1797792209.128488364, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792240.144389330, "end": 1797792240.359231192, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792300.275047180, "end": 1797792300.503137058, "rc": 0}
+{"git": "-C data add -A", "start": 1797792324.863337468, "end": 1797792324.931096491, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792324.937897085, "end": 1797792324.945021290, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:45", "start": 1797792324.954102474, "end": 1797792324.966346144, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792324.973048416, "end": 1797792324.977058286, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792324.983511099, "end": 1797792326.879472232, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792326.886081329, "end": 1797792326.954925451, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792326.961702040, "end": 1797792326.968088337, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:45", "start": 1797792326.977220231, "end": 1797792326.985337327, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792326.991776269, "end": 1797792326.995678127, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792327.001964254, "end": 1797792328.903558300, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792360.918957802, "end": 1797792361.127380922, "rc": 0}
+{"git": "-C data add -A", "start": 1797792372.438333527, "end": 1797792372.502624280, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792372.509295639, "end": 1797792372.516360794, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:46", "start": 1797792372.525383538, "end": 1797792372.537254677, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792372.543848449, "end": 1797792372.547796505, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792372.555023363, "end": 1797792374.399543512, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792374.406102653, "end": 1797792374.420343519, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792374.426889860, "end": 1797792374.433047903, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:46", "start": 1797792374.442270041, "end": 1797792374.450740807, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792374.457473076, "end": 1797792374.461562495, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792374.468072136, "end": 1797792375.917620589, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792420.933204949, "end": 1797792421.186703274, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792480.884401666, "end": 1797792481.095905028, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792540.091184563, "end": 1797792540.303658498, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792600.354453726, "end": 1797792600.592747604, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792660.531691525, "end": 1797792660.762491239, "rc": 0}
+{"git": "-C data add -A", "start": 1797792662.524772103, "end": 1797792662.591122010, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792662.597541096, "end": 1797792662.604553492, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:51", "start": 1797792662.613547922, "end": 1797792662.621648922, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792662.628021176, "end": 1797792662.631921907, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792662.638071199, "end": 1797792664.729009981, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792664.735542953, "end": 1797792664.806636566, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792664.812925217, "end": 1797792664.819088903, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:51", "start": 1797792664.827909204, "end": 1797792664.836007133, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792664.842335840, "end": 1797792664.846188462, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792664.852255581, "end": 1797792667.038336060, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792720.053720510, "end": 1797792720.239731531, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792780.646708325, "end": 1797792780.842485342, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792840.627023902, "end": 1797792840.866337870, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792900.928566136, "end": 1797792901.158062537, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797792960.038716613, "end": 1797792960.290682589, "rc": 0}
+{"git": "-C data add -A", "start": 1797792971.343242895, "end": 1797792971.411639758, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797792971.418042897, "end": 1797792971.424936440, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 03:56", "start": 1797792971.433980542, "end": 1797792971.445670497, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797792971.452261689, "end": 1797792971.456131023, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797792971.462308853, "end": 1797792973.314946118, "rc": 0}
+{"git": "-C odds add -A", "start": 1797792973.321402116, "end": 1797792973.336906532, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797792973.343281539, "end": 1797792973.349931405, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 03:56", "start": 1797792973.359212003, "end": 1797792973.367201108, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797792973.373538528, "end": 1797792973.377717208, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797792973.384823117, "end": 1797792974.837480800, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793020.853532425, "end": 1797793021.114875993, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793080.977827501, "end": 1797793081.203577313, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793140.194372038, "end": 1797793140.424533114, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793200.141886996, "end": 1797793200.392491974, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793260.554067093, "end": 1797793260.813539241, "rc": 0}
+{"git": "-C data add -A", "start": 1797793262.593055258, "end": 1797793262.661048885, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797793262.667805886, "end": 1797793262.675011875, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 04:01", "start": 1797793262.684329089, "end": 1797793262.693773148, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797793262.700263789, "end": 1797793262.704278146, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797793262.710472641, "end": 1797793264.496212148, "rc": 0}
+{"git": "-C odds add -A", "start": 1797793264.502482342, "end": 1797793264.518179881, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797793264.524266189, "end": 1797793264.530441391, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 04:01", "start": 1797793264.539010427, "end": 1797793264.546677714, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797793264.552797667, "end": 1797793264.556490973, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797793264.562424216, "end": 1797793266.102807295, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797793320.118462168, "end": 1797793320.331551195, "rc": 0}
+{"git": "-C data add -A", "start": 1797793331.377730588, "end": 1797793331.443776010, "rc": 0}
+{"git": "-C data diff --cached --quiet", "start": 1797793331.450223377, "end": 1797793331.457160620, "rc": 1}
+{"git": "-C data commit -q -m 開催日の取得 12/21 04:02", "start": 1797793331.466116737, "end": 1797793331.478016965, "rc": 0}
+{"git": "-C data branch --show-current", "start": 1797793331.484652459, "end": 1797793331.488710259, "rc": 0}
+{"git": "-C data push -q -u origin trial7m-data", "start": 1797793331.495073706, "end": 1797793333.475670288, "rc": 0}
+{"git": "-C odds add -A", "start": 1797793333.482464851, "end": 1797793333.499487241, "rc": 0}
+{"git": "-C odds diff --cached --quiet", "start": 1797793333.506012766, "end": 1797793333.512794701, "rc": 1}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 04:02", "start": 1797793333.521794373, "end": 1797793333.529824772, "rc": 0}
+{"git": "-C odds branch --show-current", "start": 1797793333.536266065, "end": 1797793333.540137075, "rc": 0}
+{"git": "-C odds push -q -u origin trial7m-odds", "start": 1797793333.546333552, "end": 1797793335.243602401, "rc": 0}
