@@ -1,0 +1,37 @@
+name: 試験7 ワークフローのコマンドと偽の控え（GitHub 実環境試験）
+# 第7回指示書 第3項 3・4。data から来た文字のつもりの文字（改行・::・##[・NUL を含む）を、見張りあり（設定あり）・見張りなしの起動で出し、
+# GitHub がそれをコマンドとして解釈するか（隠す・止める）と、控えを集める手順（prerace-check.yml と同じ grep/sed）が偽の控えを集めるかを確かめる。
+# 見張りなしの起動は別のジョブにする（隠す指示が効いても、ほかのジョブのログに影響しないように）。
+on:
+  push:
+    branches: [trial7-gh]
+    paths: ["trial7/probe/**"]
+permissions:
+  contents: read
+jobs:
+  guard_on:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: trial7-gh }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scraper/requirements.txt
+      - name: 見張りあり（設定あり）
+        env: { APP_PASS: test-only-not-real }
+        run: python trial7/probe.py on
+      - name: 後の行（隠されていないか）
+        run: echo "AFTER ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:50:00+09:00 SECRETWORD-T7"
+  guard_off:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: trial7-gh }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scraper/requirements.txt
+      - name: 見張りなし（KEIYOMI_NO_GUARD=1）
+        env: { APP_PASS: test-only-not-real, KEIYOMI_NO_GUARD: "1" }
+        run: python trial7/probe.py off
+      - name: 後の行（隠されていないか）
+        run: echo "AFTER ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:50:00+09:00 SECRETWORD-T7"
