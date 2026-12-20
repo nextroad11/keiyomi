@@ -377,7 +377,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
     def noted(rid, when):
         return (any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
                 or any(rid in rs and lo_ - dt.timedelta(seconds=1) <= when <= hi_ for rs, lo_, hi_ in errs))
-    # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めからその分の境目までのページは「判定できない」
+    # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動自身の回のページ（台帳でページの後に続く取得の記録の行が extra_only で run_start が始めと同じ）は「判定できない」。始めからその分の境目までの幅は、台帳に無い記録ファイル（書きかけ）の見分けにだけ使う
     # 強制終了の起動として使うのは、実行ログに始めの控え（ANCHOR-EXTRA）があり、終わりの控え（ANCHOR-EXTRA-DONE）が無い始めだけ
     # （印も記録も偽れる：第17回の監査。正常に終わった本物の起動の始めを使い回させない：第18回の監査 指摘1）
     anchored = set(); done_ = set()

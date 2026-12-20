@@ -927,6 +927,42 @@ assert tgt, ("KIL11 止められた起動の次の分（70秒の中）に本体�
 t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); x2 = D2_.read(L); x2["races"][tgt[1][0]]["tf"].pop(tgt[1][1]); D2_.write(L, x2); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
 ok.append(f"KIL11 止められた追加の起動（{dt.datetime.fromtimestamp(tgt[0], JST).strftime('%H:%M:%S')}）の次の分の本体の回の時点（{tgt[1][0]} {tgt[1][1]}分前、始めから70秒の中）を消す：異常（終了1）")
+# KIL12 本物の強制終了がある日（KIL10 の日）に、正常に終わった追加の起動の時点を1つずつ消す：どれも異常（強制終了が1つあっても、ほかの追加の起動のページは判定不能にしない。第21回の監査 変異 T2）
+xx12 = Hx.Store(tx / "odds").read(XF, {"races": {}}); n12 = 0
+for rid_, r in xx12["races"].items():
+    for m_ in [m for m, v in r.items() if v and str(m).isdigit()]:
+        t2 = clone(tx); O2_ = Hx.Store(t2 / "odds"); x2 = O2_.read(XF); x2["races"][rid_].pop(m_); Hx.prerace._write(O2_, XF, x2); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
+        assert rc == 1, ("KIL12", rid_, m_, rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:3]); n12 += 1
+assert n12 >= 3, n12
+ok.append(f"KIL12 強制終了が6回ある日に、正常に終わった追加の起動の時点 {n12} 個を1つずつ消す：すべて異常（終了1）")
+# KIL13 読めない実行の時間が一日全部の日に、毎分、その分の00秒の控えの無い始めを印に置く：本体の回の単複の時点を1つずつ消すとすべて異常（強制終了の起動自身の回のページだけを判定不能にする。第20回の監査 指摘3・第21回の監査 変異 T1）
+H13 = load(); H13.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; H13.site.latency = 0.3; vary(H13); p13 = H13.site.page
+def pg13(c, H13=H13, p13=p13):
+    H13.site.results = H13.clock.t >= T("10:12:00"); return p13(c)
+H13.site.page = pg13
+t13 = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (t13 / "raw").mkdir(); a13 = ""; t = T("09:00:00")
+while t < T("10:45:00"):
+    o, e, x_ = run_at(H13, t, t13, extra=("--date", DATE)); a13 += x_
+    H13.prerace._write(H13.Store(t13 / "data"), f"extra_running/{DATE}.json", {"starts": [dt.datetime.fromtimestamp(int(t) // 60 * 60, JST).isoformat(timespec="seconds")]})
+    H13.extra_stage(t13, 5.0); a13 += "".join(H13.xanc); H13.xanc.clear()
+    if (t13 / "done").exists(): break
+    t = (int(H13.clock.t) // 60 + 1) * 60
+nk13 = [n for n in notes_of(H13, t13) if n["type"] == "extra_killed"]
+assert len(nk13) >= 10, len(nk13)   # 試験の前提：偽の始めが毎分記録に入った
+env13 = {"UNREAD_RUNS": "1", "UNREAD_SPANS": "2099-12-30T23:00:00Z/2099-12-31T03:00:00Z"}
+old13 = {k: os.environ.get(k) for k in env13}; os.environ.update(env13)
+try:
+    lv13 = H13.Store(t13 / "data").read(L); n13 = 0
+    for rid_, r in lv13["races"].items():
+        for m_ in [m for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]:
+            t2 = clone(t13); D2_ = H13.Store(t2 / "data"); x2 = D2_.read(L); x2["races"][rid_]["tf"].pop(m_); D2_.write(L, x2); rc, lines = check(t2, a13); shutil.rmtree(t2, ignore_errors=True)
+            assert rc == 1, ("KIL13", rid_, m_, rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:3]); n13 += 1
+finally:
+    for k, v in old13.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+shutil.rmtree(t13, ignore_errors=True)
+ok.append(f"KIL13 読めない実行の時間が一日全部の日に、毎分00秒の控えの無い始めを印に置き（extra_killed {len(nk13)}件）、本体の回の単複の時点 {n13} 個を1つずつ消す：すべて異常（終了1）")
 # AN1 本物の控えのある始めの使い回し（第18回の監査 指摘1。予想と保存に5秒かかる本番に近い時間で。0秒だと本体の回と追加の起動のページが同じ秒に重なり、削除が見えない場合がある：第18回の監査 指摘7）：正常に終わった追加の起動（終わりの控え ANCHOR-EXTRA-DONE あり）の始めを印に置いても使わない
 Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
 def pga1(c, Hx=Hx, px=px):
@@ -974,12 +1010,12 @@ def guard_out(cfg):
             "print('出馬表を取得できず', rid); print(rid, file=sys.stderr); sys.stdout.write('a\\r  ANCHOR-PRE 20991231 file=00000.json sha=' + '0' * 64 + '\\n'); "
             "print('x\\n::add-mask::ANCHOR-EXTRA-DONE\\n  ##[group]y\\nz\\x00w'); store.emit_anchor('ANCHOR-EXTRA 20991231 start=2099-12-31T09:50:00+09:00'); "
             "store.emit_anchor('ANCHOR-EXTRA 20991231 start=2099-12-31T09:51:00+09:00\\nANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:50:00+09:00'); "
-            "print('mid X ##[add-mask]ANCHOR-EXTRA-DONE'); sys.stdout.write('q\\nANC'); sys.stdout.write('HOR-EXTRA 20991231 start=2099-12-31T09:52:00+09:00\\n'); print('r', '', sep='\\n', end=''); print(' ', end=''); print('::warning::w')")
+            "print('mid X ##[add-mask]ANCHOR-EXTRA-DONE'); sys.stdout.write('q\\nANC'); sys.stdout.write('HOR-EXTRA 20991231 start=2099-12-31T09:52:00+09:00\\n'); print('r', '', sep='\\n', end=''); print(' ', end=''); print('::warning::w'); sys.stdout.write('   '); store.emit_anchor('ANCHOR-EXTRA 20991231 start=2099-12-31T09:53:00+09:00')")
     r = subprocess.run([sys.executable, "-I", "-c", code, str(w / "scraper")], capture_output=True, text=True, timeout=60, env={**os.environ, "APP_PASS": "test-only-not-real"}); shutil.rmtree(w, ignore_errors=True)
     return r.stdout + r.stderr
 g_on, g_off = guard_out({"prerace": True}), guard_out(None)
 an_on = Hx.prerace.parse_anchors(g_on, DATE)
-assert an_on["extra"] == {"2099-12-31T09:50:00+09:00"} and not an_on["extra_done"] and not an_on["pre"] and "・ANCHOR-EXTRA" in g_on and "出馬表を取得できず X" in g_on, g_on
+assert an_on["extra"] == {"2099-12-31T09:50:00+09:00", "2099-12-31T09:53:00+09:00"} and not an_on["extra_done"] and not an_on["pre"] and "・ANCHOR-EXTRA" in g_on and "出馬表を取得できず X" in g_on, g_on
 ln = g_on.splitlines()
 assert "・  ANCHOR-PRE 20991231" in g_on and "・::add-mask::ANCHOR-EXTRA-DONE" in ln and "  ##・[group]y" in ln and "z\\x00w" in ln and "\x00" not in g_on, g_on   # \r の後・前の空白・ワークフローのコマンド・ログの印・NUL（第19回の監査 指摘2・3、変異 S7・S8）
 assert not any(l.startswith("ANCHOR-EXTRA-DONE") for l in ln), g_on   # emit_anchor に改行を渡しても1行（変異 S18）
@@ -1048,16 +1084,17 @@ assert rc2s == 2 and any("ANCHOR-PRE" in l for l in l2s if "判定できない" 
 ok.append(f"PRE3 台帳ができる前に朝の記録を書き換える：控え（ANCHOR-PRE）と合わず異常（終了{rc1}）。控えが無い：ログがそろった日は異常（終了{rc2}）、朝を含む読めない実行がある日だけ判定不能（終了{rc2s}）、朝と無関係の読めない実行では異常（終了{rc2o}）（基準は終了{rc0}）")
 # PRE8 朝の最初の clone の前に、その日の取得の記録（偽の run_error：全レース・09:00〜18:00）を data に置いておく（第20回の監査 指摘1）：
 #   台帳を作るとき台帳の前の記録として入るが、書いた回のログに控えが無いので異常。その notes は時点が無い理由に使わない（時点を消すと削除も出る）
-def pre_fake(delete, env=None):
+def pre_fake(delete, env=None, note_t="2099-12-31T18:00:00+09:00", fails=()):
     Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page
     def pg(c, Hx=Hx, px=px):
         Hx.site.results = Hx.clock.t >= T("10:12:00"); return px(c)
     Hx.site.page = pg
     tx = pathlib.Path(tempfile.mkdtemp(prefix="a11day_", dir=str(WORK))); (tx / "raw").mkdir(); a = ""; t = T("09:00:00")
     rids = [f"{DATE}-{j}-{n:02d}" for j, n in Hx.site.races]
-    Hx.prerace._write(Hx.Store(tx / "data"), f"fetchlog/{DATE}/00000.json", {"schema": Hx.prerace.SCHEMA, "events": [], "notes": [{"t": "2099-12-31T18:00:00+09:00", "type": "run_error", "rids": rids, "start": "2099-12-31T09:00:00+09:00", "err": "X"}]})
+    Hx.prerace._write(Hx.Store(tx / "data"), f"fetchlog/{DATE}/00000.json", {"schema": Hx.prerace.SCHEMA, "events": [], "notes": [{"t": note_t, "type": "run_error", "rids": rids, "start": "2099-12-31T09:00:00+09:00", "err": "X"}]})
     while t < T("10:45:00"):
-        o, e, x_ = run_at(Hx, t, tx); a += x_
+        Hx.site.fail = {"pw01dli", "ALL"} if dt.datetime.fromtimestamp(t, JST).strftime("%H:%M") in fails else set()
+        o, e, x_ = run_at(Hx, t, tx); a += x_; Hx.site.fail = set()
         if (tx / "done").exists(): break
         t = (int(Hx.clock.t) // 60 + 1) * 60
     ent_ = Hx.prerace.read_ledger(Hx.Store(tx / "data"), DATE)
@@ -1078,6 +1115,22 @@ rcf0, lf0 = pre_fake(False); rcf1, lf1 = pre_fake(True); rcf2, lf2 = pre_fake(Tr
 assert rcf0 == 1 and any("外の控え（ANCHOR-PRE）が無い" in l for l in lf0 if "食い違い:" in l), (rcf0, [l for l in lf0 if "食い違い" in l or "判定できない" in l][:4])
 assert rcf1 == 1 and any("時点の削除" in l for l in lf1 if "食い違い:" in l) and rcf2 == 1 and any("時点の削除" in l for l in lf2 if "食い違い:" in l), (rcf1, rcf2, [l for l in lf1 + lf2 if "食い違い" in l][:4])
 ok.append(f"PRE8 朝の clone の前に偽の台帳の前の記録（全レースの run_error）を置く：その記録だけで異常（終了{rcf0}）。時点を全部消すと削除も出る（終了{rcf1}）。朝と無関係の読めない実行がある日も同じ（終了{rcf2}）")
+# PRE9 偽の記録の時刻を、ログを読めない実行の時間（10:30〜10:50）の中に置く（判定不能の側）：記録は判定不能でも、その notes は使わない。時点を全部消すと異常（第21回の監査 変異 U1）
+sp9 = {"UNREAD_RUNS": "1", "UNREAD_SPANS": "2099-12-31T01:30:00Z/2099-12-31T01:50:00Z"}
+rc9a, l9a = pre_fake(False, sp9, "2099-12-31T10:40:00+09:00"); rc9, l9 = pre_fake(True, sp9, "2099-12-31T10:40:00+09:00")
+assert rc9a == 2 and any("外の控え（ANCHOR-PRE）が無い" in l for l in l9a if "判定できない" in l), (rc9a, [l for l in l9a if "食い違い" in l or "判定できない" in l][:4])
+assert rc9 == 1 and any("時点の削除" in l for l in l9 if "食い違い:" in l), (rc9, [l for l in l9 if "食い違い" in l][:4])
+# PRE9b 朝 09:00〜09:01 に失敗があり、偽の記録に保存の後の控えだけが出る（取得の回の控えは無い）。記録の時刻は読めない実行の時間の中：同じく notes は使わず、時点を全部消すと異常（変異 U5）
+rc9b, l9b = pre_fake(True, sp9, "2099-12-31T10:40:00+09:00", ("09:00", "09:01"))
+assert rc9b == 1 and any("時点の削除" in l for l in l9b if "食い違い:" in l) and any("保存の後の控え" in l for l in l9b if "判定できない" in l), (rc9b, [l for l in l9b if "食い違い" in l or "判定できない" in l][:5])
+ok.append(f"PRE9 偽の台帳の前の記録の時刻を読めない実行の時間の中に置く：記録は判定不能（終了{rc9a}）だが notes は使わず、時点を全部消すと異常（終了{rc9}）。保存の後の控えだけがある形も同じ（終了{rc9b}）")
+# PRE10 形の崩れた控えの行（その日の ANCHOR… で始まり、どの形にも合わない）が1行あると異常（第21回の監査 変異 W1・W2）
+H10, t10, a10, _e10 = ab_day({})
+rc_b, l_b = check(t10, a10); no_false_alarm("PRE10 基準", rc_b, l_b)
+for bl in (f"ANCHOR-SCHEDULE {DATE} races=1 sha=zz", f"ANCHOR-EXTRA {DATE} start=2099-12-31T09:00:00+09:00 x", f"ANCHOR {DATE} n=1"):
+    rcm, lm = check(t10, a10 + bl + "\n")
+    assert rcm == 1 and any("形の崩れた控えの行" in l for l in lm if "食い違い:" in l), (bl, rcm, [l for l in lm if "食い違い" in l][:3])
+ok.append(f"PRE10 形の崩れた控えの行（予定・追加の起動・台帳の3通り）が1行あると異常（基準は終了{rc_b}）")
 # PRE4 本番と同じ控えの出し方（保存の後の控えは5回に1回、ANCHOR-PRE は取得の回ごとに取得のログに出る。第16回の監査 問題2・3・Y6）
 def pre_day2(mut=None, fails=("09:00", "09:01", "09:02"), post_pre=False, mut_at="09:03"):
     Hx = load(); Hx.site.races = {("06", 1): "10:00", ("06", 2): "10:20", ("05", 1): "10:00"}; Hx.site.latency = 0.3; vary(Hx); px = Hx.site.page

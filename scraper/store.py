@@ -79,7 +79,7 @@ class _AnchorGuard:
     _BR = ("\r\n", "\r", "\n")
 
     def __init__(self, s):
-        self._s = s; self._bol = True
+        self._s = s; self._bol = True; self._dirty = False   # _bol：行の始めの印の判定用（空白だけなら続く）、_dirty：その行に何か書いたか（空白も含む）
 
     def write(self, x):
         if not isinstance(x, str):
@@ -87,7 +87,7 @@ class _AnchorGuard:
         out = []
         for part in re.split(r"(\r\n|\r|\n)", x):
             if part in self._BR:
-                out.append(part); self._bol = True; continue
+                out.append(part); self._bol = True; self._dirty = False; continue
             if part:   # 制御文字（NUL など）は見える形に替える（控えを集める grep にログを捨てさせない。第19回の監査 指摘3）
                 part = _CTRL.sub(lambda m_: "\\x%02x" % ord(m_.group()), part)
             if part:   # 行の途中の旧形式のコマンド（##[）も崩す（第20回の監査 指摘4）
@@ -97,13 +97,15 @@ class _AnchorGuard:
                 part = "・" + part
             if st_:   # 空白だけの断片では、行の始めの状態を消さない
                 self._bol = False
+            if part:
+                self._dirty = True
             out.append(part)
         return self._s.write("".join(out))
 
     def write_anchor(self, line: str):
-        if not self._bol:
+        if self._dirty:   # 空白だけを書いた行でも改行してから出す（控えの行は必ず行の始めから。第21回の監査 指摘3）
             self._s.write("\n")
-        self._s.write(line + "\n"); self._s.flush(); self._bol = True
+        self._s.write(line + "\n"); self._s.flush(); self._bol = True; self._dirty = False
 
     def __getattr__(self, n):
         return getattr(self._s, n)
