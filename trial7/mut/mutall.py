@@ -27,13 +27,13 @@ from pathlib import Path
 
 BASE = Path(os.environ.get("MUT_BASE", "/tmp/mut18/pr"))   # a6d1611d の写し
 WORK = Path(os.environ.get("TMPDIR", "/tmp")) / "mutall"
-TESTS = ["scripts/test_prerace_check.py", "scripts/test_prerace_points.py", "scripts/test_prerace_timing.py", "scripts/test_save_shell.sh",
+TESTS = ["scripts/test_collect_anchors.py", "scripts/test_prerace_check.py", "scripts/test_prerace_points.py", "scripts/test_prerace_timing.py", "scripts/test_save_shell.sh",
          "scripts/test_predict_extra.py", "scripts/test_snapshot.py", "scripts/test_prerace_extra.py", "scripts/test_prerace.py"]
 _S = os.environ.get("MUT_SRC_DIR")
 SRCS = {"DEV": "/tmp/mut18/t22_mut.py", "A18": "/tmp/audit23/work/mut18.py", "A19": "/tmp/audit24/work/mut19.py",
-        "A20": "/tmp/audit25/work/mut20.py", "A23": "/tmp/audit28/work/tools/mut23.py"}
+        "A20": "/tmp/audit25/work/mut20.py", "A23": "/tmp/audit28/work/tools/mut23.py", "D7": "/home/claude/ev7/tools/d7_collect_mut.py"}
 if _S:   # GitHub の実行機の上：試験用ブランチに写した同じファイル（SHA256SUMS で同じことを確かめる）
-    SRCS = {"DEV": f"{_S}/dev_t22_mut.py", "A18": f"{_S}/a18_mut18.py", "A19": f"{_S}/a19_mut19.py", "A20": f"{_S}/a20_mut20.py", "A23": f"{_S}/a23_mut23.py"}
+    SRCS = {"DEV": f"{_S}/dev_t22_mut.py", "A18": f"{_S}/a18_mut18.py", "A19": f"{_S}/a19_mut19.py", "A20": f"{_S}/a20_mut20.py", "A23": f"{_S}/a23_mut23.py", "D7": f"{_S}/d7_collect_mut.py"}
 
 
 def load_all():
@@ -45,9 +45,9 @@ def load_all():
             spec.loader.exec_module(m)
         finally:
             sys.argv = argv
-        if ns == "DEV":
+        if ns in ("DEV", "D7"):
             for k, (desc, edits) in m.MUT.items():
-                if k != "M0": out[f"DEV:{k}"] = (desc, list(edits))
+                if k != "M0": out[f"{ns}:{k}"] = (desc, list(edits))
         else:
             for k, edits in m.M.items():
                 out[f"{ns}:{k}"] = ("（監査人の変異。内容は元の道具の注記と置き換え）", list(edits))
@@ -67,7 +67,8 @@ def prep(mid, edits):
 
 
 def order(edits):
-    files = {f for f, _, _ in edits}; t = list(TESTS)
+    files = {f for f, _, _ in edits}; t = [x for x in TESTS if (BASE / x).exists()]   # その版に無いテストは流さない（a6d1611d には test_collect_anchors.py が無い）
+    if "scripts/collect_anchors.py" in files: t.remove("scripts/test_collect_anchors.py"); t.insert(0, "scripts/test_collect_anchors.py")
     if "scripts/save.sh" in files or any(f.endswith(".sh") for f in files): t.remove("scripts/test_save_shell.sh"); t.insert(0, "scripts/test_save_shell.sh")
     elif files & {"scraper/daily.py", "scraper/prerace.py"}: t.remove("scripts/test_prerace_extra.py"); t.insert(1, "scripts/test_prerace_extra.py")
     return t

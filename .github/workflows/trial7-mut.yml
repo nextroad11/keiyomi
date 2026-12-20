@@ -4,7 +4,7 @@ name: 試験7 変異テストの流し直し（最終候補 a6d1611d、第7回�
 on:
   push:
     branches: [trial7-gh]
-    paths: ["trial7/mut/**"]
+    paths: ["trial7/mut1.go"]   # 4回目（50660647118）の後、mutall.py に D7 を足したので、この a6d1611d 用は自動では動かさない
 permissions:
   contents: write
 concurrency:
