@@ -62,24 +62,37 @@ def main(argv, root=ROOT, out=print) -> int:
     unread_runs = int(os.environ.get("UNREAD_RUNS", "0") or 0)
     if unread_runs:
         cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている")
+    if int(os.environ.get("CANCELLED_RUNS", "0") or 0):
+        cant.append(f"取り消されてログの無い実行が {os.environ.get('CANCELLED_RUNS')} 回ある：途中まで動いていれば、その分の控えが欠けている")
     if not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
     # 台帳ができる前に書かれた取得の記録（before_ledger）：そのとき実行ログに出した控え（ANCHOR-PRE）と台帳の行のハッシュを照合する（第6回指示書 第3項）
     # 控え（ANCHOR-PRE）に出た朝の記録のファイルは、台帳ができたとき台帳に入っているはず（台帳ができる前に消すと、ここで見つかる。第16回の監査 問題2）
     in_ledger = {e.get("file") for e in ent or [] if e.get("type") == "fetchlog"}
+    # 控え（ANCHOR-PRE）は2種類：取得の回が保存の前に出すもの（src=run）と、保存の後に出すもの。data に置かれた（保存された）記録だけが外から書き換えられるので、
+    # 保存の後の控えの値は、必ずどれかの取得の回の控えにあり（その回が書いた値）、1つだけで、台帳の行と合うこと。保存の前の控えにしか無い値は、保存されないまま
+    # ランナーが落ちた回のものでありうるので、2つあっても異常にしない（第18回の監査 指摘4。書き換えは保存の後の控えで見つかる）
+    logs_gap0 = int(os.environ.get("UNREAD_RUNS", "0") or 0) + int(os.environ.get("CANCELLED_RUNS", "0") or 0)
+    pr_run = anch.get("pre_run") or {}; pr_post = anch.get("pre_post") or {}
     for f_ in sorted((anch.get("pre") or {})):
         if ent and f_ not in in_ledger:
             bad0.append(f"台帳の前の取得の記録 {f_} は控え（ANCHOR-PRE）にあるのに、台帳に無い（台帳ができる前の削除）")
-    for e in ent or []:   # 控えのあるファイルは、台帳ができた後に同じ番号で書かれた行でも、控えのハッシュと合うこと（台帳の直前の削除と番号の使い回し。第17回の監査 問題4）
-        if e.get("type") == "fetchlog" and not e.get("before_ledger") and e.get("file") in (anch.get("pre") or {}) and e.get("sha256") not in anch["pre"][e["file"]]:
-            bad0.append(f"台帳の前の取得の記録 {e.get('file')} の控え（ANCHOR-PRE）と、同じ番号の台帳の行のハッシュが合わない（台帳ができる前の削除・書き換え）")
+        P_, R_ = pr_post.get(f_, set()), pr_run.get(f_, set())
+        if len(P_) > 1:
+            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）が {len(P_)} 通りある（保存された後の書き換え）")
+        elif P_ and not P_ <= R_:
+            (cant if logs_gap0 else bad0).append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）の値が、どの取得の回の控えにも無い（保存された後の書き換え）" + ("。ただし実行ログが欠けた日なので判定できない" if logs_gap0 else ""))
     for e in ent or []:
-        if e.get("type") == "fetchlog" and e.get("before_ledger"):
-            hs = (anch.get("pre") or {}).get(e.get("file"))
-            if not hs:
-                cant.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い：台帳ができる前の書き換えは判定できない")
-            elif e.get("sha256") not in hs or len(hs) > 1:
-                bad0.append(f"台帳の前の取得の記録 {e.get('file')} が、台帳ができる前の控え（ANCHOR-PRE）と合わない（台帳ができる前の書き換え）")
+        if e.get("type") != "fetchlog" or e.get("file") not in (anch.get("pre") or {}):
+            continue
+        f_ = e["file"]; P_, R_ = pr_post.get(f_, set()), pr_run.get(f_, set())
+        if P_ and e.get("sha256") not in P_:   # 保存された記録（控えあり）と、台帳の行（台帳の前の行でも、番号を使い回した後の行でも）が合わない（第17回の監査 問題4）
+            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）と、同じ番号の台帳の行のハッシュが合わない（台帳ができる前の削除・書き換え）")
+        elif not P_ and e.get("before_ledger") and e.get("sha256") not in R_:
+            bad0.append(f"台帳の前の取得の記録 {f_} が、取得の回の控え（ANCHOR-PRE）のどれとも合わない（台帳ができる前の書き換え）")
+    for e in ent or []:
+        if e.get("type") == "fetchlog" and e.get("before_ledger") and not (anch.get("pre") or {}).get(e.get("file")):
+            cant.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い：台帳ができる前の書き換えは判定できない")
     if any(e.get("file") for e in pages) and R is None:
         cant.append("元データのフォルダが無い：元データの書き換え・削除は判定できない")
     bad = prerace.verify(D, R, date, anch, check_raw=R is not None)
@@ -92,7 +105,7 @@ def main(argv, root=ROOT, out=print) -> int:
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
     bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant, anch)
     kc = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
-    if kc:   # 強制終了された追加の起動の書きかけ：その起動の取得の記録のファイル（中の時刻がすべてその起動の70秒の中）と、その記録の成功の数までの「台帳に無い元データ」だけを判定不能に回す
+    if kc:   # 強制終了された追加の起動の書きかけ：その起動の取得の記録のファイル（中の時刻がすべてその起動の分の中）と、その記録の成功の数までの「台帳に無い元データ」だけを判定不能に回す
         names = {nm for nm, _, _ in kc}; n_ok = sum(k for _, k, _ in kc); moved = []
         sigs = [x for _, _, sg in kc for x in sg]
         def orphans_match():
@@ -338,20 +351,33 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
     def noted(rid, when):
         return (any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
                 or any(rid in rs and lo_ - dt.timedelta(seconds=1) <= when <= hi_ for rs, lo_, hi_ in errs))
-    # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めから70秒のページは「判定できない」
-    # 強制終了の起動として使うのは、その起動の実行ログの控え（ANCHOR-EXTRA）のある始めだけ（印も記録も偽れるので。第17回の監査）
-    anchored = set()
+    # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めからその分の境目までのページは「判定できない」
+    # 強制終了の起動として使うのは、実行ログに始めの控え（ANCHOR-EXTRA）があり、終わりの控え（ANCHOR-EXTRA-DONE）が無い始めだけ
+    # （印も記録も偽れる：第17回の監査。正常に終わった本物の起動の始めを使い回させない：第18回の監査 指摘1）
+    anchored = set(); done_ = set()
     for x in (anch or {}).get("extra") or ():
         try: anchored.add(t(x).timestamp())
         except Exception: pass  # noqa: E701
-    def ok_start(x):
-        try: return t(x).timestamp() in anchored
-        except Exception: return False  # noqa: E701
+    for x in (anch or {}).get("extra_done") or ():
+        try: done_.add(t(x).timestamp())
+        except Exception: pass  # noqa: E701
+    anchored -= done_
+    # その日の実行ログが欠けている（読めない・取り消された実行がある）ときは、控えの無い記録も使い、判定不能の理由に出す（本物の強制終了を誤報にしない。第18回の監査 指摘3）
+    logs_gap = int(os.environ.get("UNREAD_RUNS", "0") or 0) + int(os.environ.get("CANCELLED_RUNS", "0") or 0)
+    def ok_start(x, note=False):
+        try:
+            ts_ = t(x).timestamp()
+        except Exception:
+            return False
+        return ts_ in anchored or (note and logs_gap > 0 and ts_ not in done_)
     kn = [n for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
-    kills = [t(n["start"]) for n in kn if ok_start(n["start"])]
+    kills = [t(n["start"]) for n in kn if ok_start(n["start"], True)]
+    nog = [n for n in kn if ok_start(n["start"], True) and not ok_start(n["start"])]
+    if nog:
+        cant.append(f"強制終了の記録 {len(nog)} 件は、実行ログが欠けた日なので控え（ANCHOR-EXTRA）が無くても使った：その起動の分の時点は判定できない")
     if len(kills) < len(kn):
-        info.append(f"強制終了の記録 {len(kn) - len(kills)} 件は、実行ログの控え（ANCHOR-EXTRA）が無いので使わない（偽造か、ログの欠け）")
-    try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の70秒のページにだけ使う
+        info.append(f"強制終了の記録 {len(kn) - len(kills)} 件は、実行ログの控え（始めの ANCHOR-EXTRA が無い、または終わりの ANCHOR-EXTRA-DONE がある）に合わないので使わない（偽造か、ログの欠け）")
+    try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の分のページにだけ使う
         mk = D.read(f"extra_running/{date}.json", None)
         # 印には、まだ記録に残せていない起動の始めが入る（強制終了が続いた場合）。印は台帳で守られないので、使うのは
         # 「記録を台帳に書けた最後の追加の起動（台帳の extra_only の行の run_start）」以後に始まった起動だけ、新しい方から5つまで（偽の印でその日の削除を判定不能に下げさせない。第16回の監査 問題1）
@@ -362,8 +388,10 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
                 kills.append(t(x))
     except Exception:  # noqa: BLE001
         pass
-    # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の70秒に入るものだけを「書き込みの途中で止まった」とみなす
-    def in_kill(ts): return any(k <= t(ts) <= k + dt.timedelta(seconds=70) for k in kills)
+    # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の分に入るものだけを「書き込みの途中で止まった」とみなす
+    # 強制終了の起動の幅は、その起動の始めから、その分の境目まで（ワークフローは境目の2秒前に止める。次の分の本体の回のページは入れない。第18回の監査 指摘1）
+    def _edge(k): return k.replace(second=0, microsecond=0) + dt.timedelta(seconds=60)
+    def in_kill(ts): return any(k <= t(ts) < _edge(k) for k in kills)
     kill_chunks = []
     for nm in unlisted:
         c = _read_quiet(D, f"fetchlog/{date}/{nm}") or {}
@@ -372,7 +400,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
             oks = [e for e in c.get("events", []) if e.get("ok")]
             kill_chunks.append((nm, len(oks), [(prerace.kind_of(e.get("cname") or ""), e.get("bytes")) for e in oks]))
     def killed(when):
-        return any(k <= when <= k + dt.timedelta(seconds=70) for k in kills)
+        return any(k <= when < _edge(k) for k in kills)
     tf_at = {}; ex_at = {}; ex_span = {}
     for rid, r in races.items():
         tf_at[rid] = [t(v["at"]) for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]

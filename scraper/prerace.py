@@ -175,7 +175,7 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
         if notes or events:
             lg0 = save_log()
             if lg0:   # 台帳ができる前の記録のハッシュを、その回の実行ログにも出す（保存の後の控えを待たない。第16回の監査 問題3）
-                print(f"ANCHOR-PRE {date} file={lg0[0]} sha={hashlib.sha256(_canon(lg0[1])).hexdigest()}", flush=True)
+                _emit(f"ANCHOR-PRE {date} file={lg0[0]} sha={hashlib.sha256(_canon(lg0[1])).hexdigest()} src=run")   # 取得の回が出す控え（保存の前）。保存の後の控えと分けて読む（第18回の監査 指摘4）
         return {"n": 0, "head": "", "added": 0}
     # 元データを書く前に、この回の取得の記録を先に書いておく（元データを書いている途中で強制終了されても、書きかけの元データの数の上限が記録に残る。第14回の監査 問題1）。
     # 元データを書き終えたら、同じファイルに書き直す（元データの書き込みの失敗の記録を足すため）。台帳に入るのは書き直した後のハッシュ
@@ -221,8 +221,10 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 ANCHOR_RE = re.compile(r"ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SNAP_RE = re.compile(r"ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SCHED_RE = re.compile(r"ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)")
-EXTRA_RE = re.compile(r"ANCHOR-EXTRA (\d{8}) start=(\S+)")   # 追加の起動の始め（その起動の実行ログ。第17回の監査）
-PRE_RE = re.compile(r"ANCHOR-PRE (\d{8}) file=([0-9]{5}\.json) sha=([0-9a-f]{64})")   # 台帳ができる前の取得の記録のファイル（第6回指示書 第3項）
+# 追加の起動の控えと台帳の前の記録の控えは、行の始めから終わりまでが控えの形の行だけを読む（行の途中に作られた偽の控えを読まない。第18回の監査 指摘2）
+EXTRA_RE = re.compile(r"(?m)^ANCHOR-EXTRA (\d{8}) start=(\S+)[ \t]*$")
+DONE_RE = re.compile(r"(?m)^ANCHOR-EXTRA-DONE (\d{8}) start=(\S+)[ \t]*$")   # 追加の起動が後始末と印の片づけまで終えた控え（第18回の監査 指摘1）   # 追加の起動の始め（その起動の実行ログ。第17回の監査）
+PRE_RE = re.compile(r"(?m)^ANCHOR-PRE (\d{8}) file=([0-9]{5}\.json) sha=([0-9a-f]{64})( src=run)?[ \t]*$")   # 台帳ができる前の取得の記録のファイル（第6回指示書 第3項）
 
 
 def parse_anchors(text: str, date: str) -> dict:
@@ -231,11 +233,14 @@ def parse_anchors(text: str, date: str) -> dict:
     a = sorted({(int(n), h) for d, n, h in ANCHOR_RE.findall(text) if d == date})
     sn = sorted({(int(n), h) for d, n, h in SNAP_RE.findall(text) if d == date})
     s = sorted({(int(n), h, tuple(x.split("@")[0] for x in rest.split())) for d, n, h, rest in SCHED_RE.findall(text) if d == date})
-    pre = {}
-    for d, f, h in PRE_RE.findall(text):
-        if d == date: pre.setdefault(f, set()).add(h)
+    text = "\n".join(l.rstrip("\r") for l in text.split("\n"))
+    pre = {}; pre_run = {}; pre_post = {}
+    for d, f, h, src in PRE_RE.findall(text):
+        if d == date:
+            pre.setdefault(f, set()).add(h); (pre_run if src else pre_post).setdefault(f, set()).add(h)
     extra = {x for d, x in EXTRA_RE.findall(text) if d == date}
-    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre, "extra": extra}
+    done = {x for d, x in DONE_RE.findall(text) if d == date}
+    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre, "pre_run": pre_run, "pre_post": pre_post, "extra": extra, "extra_done": done}
 
 
 def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list:
@@ -332,9 +337,18 @@ def coverage(live: dict, ex_live: dict, tf_marks, ex_marks) -> dict:
     return out
 
 
-def print_anchors(data_dir: str, date: str | None = None, out=print) -> None:
+def _emit(line):
+    try:
+        from store import emit_anchor
+    except Exception:  # noqa: BLE001
+        emit_anchor = None
+    (emit_anchor or (lambda l: print(l, flush=True)))(line)
+
+
+def print_anchors(data_dir: str, date: str | None = None, out=None) -> None:
     """保存（push）が成功した直後にワークフローから呼ぶ：その開催日の台帳と予測時点の記録の、行数と先頭ハッシュを実行ログに出す"""
     from store import Store
+    out = out or _emit
     D = Store(Path(data_dir)); date = date or dt.datetime.now(JST).strftime("%Y%m%d")
     e = read_ledger(D, date) or []
     if not e:   # 台帳がまだ無い（予定が読めない朝）：その間に書かれた取得の記録のファイルのハッシュを、外の控えとして実行ログに出す。台帳ができた後、台帳の行と照合する

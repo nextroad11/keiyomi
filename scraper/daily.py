@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import jra  # noqa: E402
 import odds_codec  # noqa: E402
 import prerace  # noqa: E402
-from store import Store  # noqa: E402
+from store import Store, emit_anchor  # noqa: E402
 
 JST = ZoneInfo("Asia/Tokyo")
 ENTRY = ("/JRADB/accessD.html", "pw01dli00/F3")  # 出馬表 開催選択（固定）
@@ -241,6 +241,8 @@ def _cleanup(ctx):
         prerace._write(O_, rel_, ex_)
     if ctx.get("running_mark") and st is not None:   # 追加の起動が最後まで終わり、記録も書けた：「実行中」の印を消す（強制終了・記録の失敗では印が残り、次の起動が記録する）
         Path(ctx["running_mark"]).unlink(missing_ok=True)
+        if ctx.get("anchor_date"):   # 後始末（記録・台帳・追加の時点のファイル）と印の片づけまで終えた控え。確認の道具は、始めの控えがあって終わりの控えが無い起動だけを強制終了の起動として使う（第18回の監査 指摘1）
+            emit_anchor(f"ANCHOR-EXTRA-DONE {ctx['anchor_date']} start={ctx['start']}")
     return st
 
 
@@ -323,7 +325,7 @@ def _run(ctx):
                     _note(ctx, "extra_killed", start=old)
             prerace._write(D, rel_m, {"starts": [x for x in pend if x] + [ctx["start"]]}); ctx["running_mark"] = str(mark)
             # この起動の始めを実行ログに出す（外の控え）。確認の道具は、控えのある始めだけを強制終了の起動として使う（印や記録の偽造で判定不能に下げさせない。第17回の監査）
-            print(f"ANCHOR-EXTRA {date} start={ctx['start']}", flush=True)
+            emit_anchor(f"ANCHOR-EXTRA {date} start={ctx['start']}"); ctx["anchor_date"] = date
             try:
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す

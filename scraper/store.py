@@ -9,6 +9,8 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import re
+import sys
 from pathlib import Path
 
 from crypt import _pass, data_key, decrypt_bytes, encrypt_bytes, seal
@@ -64,3 +66,49 @@ def _atomic_from_config() -> bool:
 
 
 Store.ATOMIC = _atomic_from_config()
+
+
+class _AnchorGuard:
+    """設定ありのときの標準出力・標準エラーの見張り（第18回の監査 指摘2）。
+    行の始めに「ANCHOR」で始まる文字が来たら、控えの出し方（emit_anchor）でない限り「・」を前に付ける。
+    data から読んだ文字（レースID など）に改行と偽の控えを入れて、実行ログに控えの行を作らせない。中身は変えずに前に1文字足すだけ"""
+    _BR = ("\r\n", "\r", "\n")
+
+    def __init__(self, s):
+        self._s = s; self._bol = True
+
+    def write(self, x):
+        if not isinstance(x, str):
+            return self._s.write(x)
+        out = []
+        for part in re.split(r"(\r\n|\r|\n)", x):
+            if part in self._BR:
+                out.append(part); self._bol = True; continue
+            if part and self._bol and part.lstrip().startswith("ANCHOR"):
+                part = "・" + part
+            if part:
+                self._bol = False
+            out.append(part)
+        return self._s.write("".join(out))
+
+    def write_anchor(self, line: str):
+        if not self._bol:
+            self._s.write("\n")
+        self._s.write(line + "\n"); self._s.flush(); self._bol = True
+
+    def __getattr__(self, n):
+        return getattr(self._s, n)
+
+
+def emit_anchor(line: str) -> None:
+    """控えの行を実行ログに出す（見張りがあれば通す）。控えの行は改行を含まない"""
+    line = str(line).replace("\r", " ").replace("\n", " ")
+    w = getattr(sys.stdout, "write_anchor", None)
+    if w:
+        w(line)
+    else:
+        print(line, flush=True)
+
+
+if Store.ATOMIC and os.environ.get("KEIYOMI_NO_GUARD") != "1":
+    sys.stdout = _AnchorGuard(sys.stdout); sys.stderr = _AnchorGuard(sys.stderr)

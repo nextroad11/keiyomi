@@ -35,13 +35,13 @@ jobs:
           while read -r id concl; do
             [ -z "$id" ] && continue
             n=$((n+1))
-            if gh run view "$id" -R ${{ github.repository }} --log > /tmp/one.log 2>/dev/null; then grep -o "ANCHOR[-A-Z]* .*" /tmp/one.log >> /tmp/anchors.txt || true
+            if gh run view "$id" -R ${{ github.repository }} --log > /tmp/one.log 2>/dev/null; then grep -P '^[^\t]*\t[^\t]*\t\S+ ANCHOR[-A-Z]* ' /tmp/one.log | sed -E 's/^[^\t]*\t[^\t]*\t[^ ]+ //' >> /tmp/anchors.txt || true   # 行の始め（時刻の直後）の控えだけ（行の途中の偽の控えを集めない。第18回の監査 指摘2）
             elif [ "$concl" = "cancelled" ] || [ "$concl" = "skipped" ]; then nc=$((nc+1))   # 待ち行列で取り消された実行はログが無い（控えも出していない）
             else ng=$((ng+1)); fi
           done < /tmp/runs.txt
           echo "その日の実行 $n 回（ログを読めなかった実行 $ng 回、取り消されてログの無い実行 $nc 回）、控えの行数: $(wc -l < /tmp/anchors.txt)"
           [ "$nc" -gt 0 ] && echo "注意：取り消された実行のログは確かめられない。途中まで動いてから取り消された実行なら、その分の控えが欠けている（通知で届いた先頭ハッシュと見比べること）"
-          echo "UNREAD_RUNS=$ng" >> "$GITHUB_ENV"; echo "RUNS=$n" >> "$GITHUB_ENV"
+          echo "UNREAD_RUNS=$ng" >> "$GITHUB_ENV"; echo "CANCELLED_RUNS=$nc" >> "$GITHUB_ENV"; echo "RUNS=$n" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
