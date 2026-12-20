@@ -29,8 +29,11 @@ if os.environ.get("FAKEJRA"):
     ORDER = sorted(site.races)   # (場, R) の順 → CARDS の順
     def card_of(j, n): return CARDS[ORDER.index((j, n)) % len(CARDS)]
     RES_AFTER = 3 * 60
+    # 第4項：比べる2つの版で同じ値・同じ遅れ・同じ失敗になるよう、乱数は「試験の開始（FAKEJRA_T0）からの分」と要求の中身で決める
+    T0S = float(os.environ.get("FAKEJRA_T0", "0") or 0)
+    def mi(): return int((time.time() - T0S) // 60) if T0S else int(time.time() // 60)
     def rnd(j, n, salt):
-        return random.Random(f"{j}-{n}-{salt}-{int(time.time() // 60)}")   # 分ごとに値が変わる
+        return random.Random(f"{j}-{n}-{salt}-{mi()}")   # 分ごとに値が変わる
     def pad(k, body):
         # 本物のページに近い圧縮率（HTML の繰り返しに数字が混じる）にするため、表の行の形の詰め物にする（同じ文字の繰り返しだと圧縮で消えてしまう）
         need = SIZE.get(k, 0) - len(body)
@@ -83,6 +86,7 @@ if os.environ.get("FAKEJRA"):
             body = p0(c)
         return pad(k, body)
     Resp = hz.Resp
+    _seq = {}
     class FakeSession:
         def __init__(self): self.headers = {}
         def post(self, url, data=None, timeout=None):
@@ -91,8 +95,9 @@ if os.environ.get("FAKEJRA"):
                 ctrl = json.load(open(os.environ.get("FAKEJRA_CTRL", "/nonexistent")))
             except Exception:
                 ctrl = {}
-            lat = float(ctrl.get("latency", 0.3)) + float((ctrl.get("slow_kinds") or {}).get(k, 0)) + random.expovariate(1 / float(ctrl.get("jitter", 0.2)))
-            if k in (ctrl.get("fail_kinds") or []) or "ALL" in (ctrl.get("fail_kinds") or []) or random.random() < float(ctrl.get("fail_rate", 0)):
+            rq = random.Random(f"{c}-{mi()}-{_seq.setdefault(c, 0)}"); _seq[c] += 1   # 同じ分・同じページの何回目か で決める（やり直しの回ごとに違う値）
+            lat = float(ctrl.get("latency", 0.3)) + float((ctrl.get("slow_kinds") or {}).get(k, 0)) + rq.expovariate(1 / float(ctrl.get("jitter", 0.2)))
+            if k in (ctrl.get("fail_kinds") or []) or "ALL" in (ctrl.get("fail_kinds") or []) or rq.random() < float(ctrl.get("fail_rate", 0)):
                 time.sleep(min(lat, 1.0)); return Resp(503, b"busy")
             if timeout is not None and lat > timeout and not ctrl.get("ignore_timeout"):
                 time.sleep(timeout); import requests; raise requests.Timeout("試験用の時間切れ")

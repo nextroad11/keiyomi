@@ -7,12 +7,14 @@
 # 使い方（ワークフローの中）：bash trial7/run_day.sh <場面ファイル> <出力先>
 set -u
 SCEN=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd); WS=$(pwd)
+export T7_T0=${T7_T0:-$(python3 -c "import json;print(json.load(open('$SCEN')).get('t0',''))")}
+if [ -n "$T7_T0" ]; then while [ "$(date +%s)" -lt "$T7_T0" ]; do sleep 1; done; fi   # 第4項：比べる版どうしで同じ時刻に始める
 TODAY=$(TZ=Asia/Tokyo date +%Y%m%d)
 log() { echo "$(TZ=Asia/Tokyo date +%H:%M:%S) $*" | tee -a "$OUT/steps.log"; }
 NR=$(python3 -c "import json;print(json.load(open('$SCEN')).get('races',36))")
 RACES=$(python3 -c "
 import json,datetime as dt,time
-t0=time.time(); o={}; n=$NR; st=json.load(open('$SCEN')).get('first_min',30); gap=json.load(open('$SCEN')).get('gap_min',2)
+import os; t0=float(os.environ.get('T7_T0') or time.time()); o={}; n=$NR; st=json.load(open('$SCEN')).get('first_min',30); gap=json.load(open('$SCEN')).get('gap_min',2)
 for i in range(n):
     j=['06','05','09'][i%3]; k=i//3+1; t=t0+(st+gap*i)*60
     o[f'{j}-{k}']=dt.datetime.fromtimestamp(t,dt.timezone(dt.timedelta(hours=9))).strftime('%H:%M')
@@ -32,7 +34,8 @@ import yaml
 y = yaml.safe_load(open("trial7/daily.yml.candidate"))
 st = [s for s in y["jobs"]["daily"]["steps"] if s.get("name") == "1分ごとに取得"][0]["run"]
 st = st.replace("${{ github.event.inputs.force }}", "1").replace("${{ github.event.inputs.force || '0' }}", "1").replace("${{ github.repository }}", "trial/none")
-st = st.replace("git pull -q --ff-only origin main", "git pull -q --ff-only origin trial7-gh")
+import os
+st = st.replace("git pull -q --ff-only origin main", "git pull -q --ff-only origin " + os.environ.get("T7_CODE_BRANCH", "trial7-gh"))
 print(st)
 PY
 [ -s "$OUT/loop.sh" ] || { log "ループの本文を取り出せない（止める）"; exit 1; }
@@ -49,13 +52,14 @@ export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 https_proxy=
 exec "$REALPY" "\$@"
 SH
 chmod +x "$WS/.t7bin/"*
-export PATH="$WS/.t7bin:$PATH" APP_PASS=test-only-not-real KEIYOMI_DEV=0 NTFY_TOPIC= GH_TOKEN= FAKEJRA=1 FAKEJRA_HARNESS="$WS/scripts" FAKEJRA_RACES="$RACES" FAKEJRA_CTRL="$OUT/ctrl.json" \
+export PATH="$WS/.t7bin:$PATH" APP_PASS=test-only-not-real KEIYOMI_DEV=0 NTFY_TOPIC= GH_TOKEN= FAKEJRA=1 FAKEJRA_HARNESS="$WS/trial7/harness" FAKEJRA_RACES="$RACES" FAKEJRA_CTRL="$OUT/ctrl.json" \
        LT_CARDS="$WS/data/cards_synth.json" LT_TIMING="$OUT/py.jsonl" PYTHONPATH="$WS/trial7/site"
+T0=${T7_T0:-$(date +%s)}; export FAKEJRA_T0=$T0   # 第4項：比べる版どうしで同じ開始時刻（分の境目）にそろえる
 echo '{"latency": 0.3, "jitter": 0.2}' > "$OUT/ctrl.json"; rm -f /tmp/daily_done /tmp/keiyomi_save_now /tmp/keiyomi_timing.jsonl /tmp/keiyomi_feat_*
 # 資源の記録（第4項）：1秒ごとの負荷・空きメモリ・ディスク・プロセス数
 ( while true; do echo "{\"t\": $(date +%s.%N), \"load\": \"$(cut -d' ' -f1-3 /proc/loadavg)\", \"mem_avail_kb\": $(awk '/MemAvailable/{print $2}' /proc/meminfo), \"disk_avail_kb\": $(df -k . | awk 'NR==2{print $4}'), \"cpu\": \"$(head -1 /proc/stat | cut -c6-)\"}" >> "$OUT/res.jsonl"; sleep 1; done ) &
 RES=$!
-T0=$(date +%s)
+# （T0 は上で決めた）
 # 場面（scen の "events"：[開始からの分, 種類, 値]）。ループはこのシェルの子として前で動かし、出力を実行ログにも出す（本番と同じく、取り消しの合図がループに届く）
 python3 - "$SCEN" > "$OUT/events.tsv" <<'PY'
 import json,sys

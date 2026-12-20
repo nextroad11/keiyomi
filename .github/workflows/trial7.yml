@@ -23,6 +23,7 @@ jobs:
       - name: 1分ごとに取得（候補のループ）
         env:
           GH_TOKEN_PUSH: ${{ github.token }}
+          T7_CODE_BRANCH: ${{ github.ref_name }}
         run: |
           f=$(git diff --name-only HEAD~1 HEAD -- trial7/trigger | tail -1); [ -n "$f" ] || f=trial7/trigger/default.json
           echo "場面のファイル: $f"; cat "$f"
