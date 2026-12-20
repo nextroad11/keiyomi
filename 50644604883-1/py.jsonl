@@ -1,0 +1,33 @@
+{"argv": ["-", "trial7/ops/o10.json"], "start": 1797780912.29865, "begin": true}
+{"argv": ["-", "trial7/ops/o10.json"], "start": 1797780912.29865, "end": 1797780912.3113506}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797780912.551517, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797780912.551517, "end": 1797780970.389316}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797780970.436501, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797780970.436501, "end": 1797780974.9471908}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797780977.7449014, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797780977.7449014, "end": 1797780977.8243034}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781012"], "start": 1797780980.8590956, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781012"], "start": 1797780980.8590956, "end": 1797780989.2727864}
+{"argv": ["-c"], "start": 1797780989.317093, "begin": true}
+{"argv": ["-c"], "start": 1797780989.317093, "end": 1797780989.326896}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781020.6331058, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781020.6331058, "end": 1797781051.0920527}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781051.1420262, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781051.1420262, "end": 1797781051.8403912}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781053.3989222, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781053.3989222, "end": 1797781053.4775512}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781072"], "start": 1797781056.2807333, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781072"], "start": 1797781056.2807333, "end": 1797781056.552965}
+{"argv": ["-c"], "start": 1797781056.5964277, "begin": true}
+{"argv": ["-c"], "start": 1797781056.5964277, "end": 1797781056.6064434}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781080.8850884, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781080.8850884, "end": 1797781088.263255}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781088.305953, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781088.305953, "end": 1797781089.0120838}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781090.6586366, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781090.6586366, "end": 1797781090.7382925}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781132"], "start": 1797781093.4816067, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781132"], "start": 1797781093.4816067, "end": 1797781093.7553234}
+{"argv": ["-c"], "start": 1797781093.7981749, "begin": true}
+{"argv": ["-c"], "start": 1797781093.7981749, "end": 1797781093.8080082}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781141.1146464, "begin": true}
