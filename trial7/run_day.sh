@@ -19,8 +19,9 @@ for i in range(n):
 print(json.dumps(o))")
 log "開始 コード=$(git rev-parse HEAD) 場面=$SCEN レース数=$NR 実行=${GITHUB_RUN_ID:-}/${GITHUB_RUN_ATTEMPT:-}"
 url="${T7_URL:-https://x-access-token:${GH_TOKEN_PUSH:-}@github.com/${GITHUB_REPOSITORY:-}}"
-git clone -q --depth 1 --branch trial7-data "$url" data; git clone -q --depth 1 --branch trial7-odds "$url" odds
-rb="trial7-raw-$TODAY"
+BR=${T7_BR:-trial7}   # 試験の組ごとに別のブランチ（trial7・trial7b など）
+git clone -q --depth 1 --branch $BR-data "$url" data; git clone -q --depth 1 --branch $BR-odds "$url" odds
+rb="$BR-raw-$TODAY"
 if git ls-remote --exit-code "$url" "refs/heads/$rb" >/dev/null; then git clone -q --depth 1 --branch "$rb" "$url" raw; else mkdir raw && git -C raw init -q -b "$rb" && git -C raw remote add origin "$url"; fi
 for d in data odds raw; do git -C $d config user.name "keiyomi-trial7"; git -C $d config user.email "41898282+github-actions[bot]@users.noreply.github.com"; done
 # 本番のループの本文を、候補の daily.yml から取り出す（置き換えは force・repository・コードの更新元のブランチだけ）
@@ -68,6 +69,7 @@ while IFS=$'\t' read -r m k v; do
     killmain)  # 取得の本体（--extra-only でない daily.py）を、動き始めて v 秒後に SIGKILL（第7項）
       for i in $(seq 1 120); do p=$(pgrep -f "scraper/daily.py --data data --odds odds" | while read q; do grep -qa -- "--extra-only" /proc/$q/cmdline || echo $q; done | head -1); [ -n "$p" ] && break; sleep 0.5; done
       if [ -n "${p:-}" ]; then sleep "$(echo $v | tr -d '"')"; kill -9 "$p" 2>/dev/null && log "場面：取得の本体 pid=$p を SIGKILL" || log "取得の本体は止める前に終わった"; else log "取得の本体が見つからない"; fi ;;
+    killrunner) log "場面：実行機の作業プロセス（Runner.Worker）を SIGKILL（ログの途中の欠け）"; sudo pkill -9 -f Runner.Worker || log "Runner.Worker が見つからない" ;;
     cancel) log "場面：ワークフローの取り消しと同じ順（SIGINT→7.5秒→SIGTERM→2.5秒→SIGKILL）"; kill -INT -$LOOP 2>/dev/null; sleep 7.5; kill -TERM -$LOOP 2>/dev/null; sleep 2.5; kill -KILL -$LOOP 2>/dev/null ;;
   esac
 done < "$OUT/events.tsv"
