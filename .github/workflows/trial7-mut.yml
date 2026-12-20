@@ -11,7 +11,25 @@ concurrency:
   group: trial7-mut
   cancel-in-progress: false
 jobs:
+  baseline:
+    # 変異なし（基準）を先に全部のテストで流し、合格しなければ変異は流さない（3回目は pyyaml が無く基準が失敗し、全部が見かけの「検出」になった）
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}", path: tools }
+      - uses: actions/checkout@v4
+        with: { ref: a6d1611de852d257cc5ad122a92b0b147089d82f, path: base }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt pyyaml
+      - name: 基準
+        run: |
+          test "$(git -C base rev-parse HEAD)" = a6d1611de852d257cc5ad122a92b0b147089d82f; rm -rf base/.git; mkdir -p out
+          MUT_BASE=$PWD/base MUT_SRC_DIR=$PWD/tools/trial7/mut/src EV7_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial7/mut/mutall.py run DEV:M0
+          grep -q '"result": "基準の合格"' out/results.jsonl
   shard:
+    needs: baseline
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -26,7 +44,7 @@ jobs:
         with: { ref: a6d1611de852d257cc5ad122a92b0b147089d82f, path: base }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt
+      - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt pyyaml
       - name: 変異（担当 ${{ matrix.i }}/24）
         run: |
           test "$(git -C base rev-parse HEAD)" = a6d1611de852d257cc5ad122a92b0b147089d82f
