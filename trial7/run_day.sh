@@ -19,7 +19,7 @@ for i in range(n):
 print(json.dumps(o))")
 log "開始 コード=$(git rev-parse HEAD) 場面=$SCEN レース数=$NR 実行=${GITHUB_RUN_ID:-}/${GITHUB_RUN_ATTEMPT:-}"
 url="${T7_URL:-https://x-access-token:${GH_TOKEN_PUSH:-}@github.com/${GITHUB_REPOSITORY:-}}"
-BR=${T7_BR:-trial7}   # 試験の組ごとに別のブランチ（trial7・trial7b など）
+BR=${T7_BR:-$(python3 -c "import json;print(json.load(open('$SCEN')).get('br','trial7'))")}   # 試験の組ごとに別のブランチ（trial7・trial7b など）
 git clone -q --depth 1 --branch $BR-data "$url" data; git clone -q --depth 1 --branch $BR-odds "$url" odds
 rb="$BR-raw-$TODAY"
 if git ls-remote --exit-code "$url" "refs/heads/$rb" >/dev/null; then git clone -q --depth 1 --branch "$rb" "$url" raw; else mkdir raw && git -C raw init -q -b "$rb" && git -C raw remote add origin "$url"; fi
@@ -53,28 +53,30 @@ echo '{"latency": 0.3, "jitter": 0.2}' > "$OUT/ctrl.json"; rm -f /tmp/daily_done
 # 資源の記録（第4項）：1秒ごとの負荷・空きメモリ・ディスク・プロセス数
 ( while true; do echo "{\"t\": $(date +%s.%N), \"load\": \"$(cut -d' ' -f1-3 /proc/loadavg)\", \"mem_avail_kb\": $(awk '/MemAvailable/{print $2}' /proc/meminfo), \"disk_avail_kb\": $(df -k . | awk 'NR==2{print $4}'), \"cpu\": \"$(head -1 /proc/stat | cut -c6-)\"}" >> "$OUT/res.jsonl"; sleep 1; done ) &
 RES=$!
-setsid bash "$OUT/loop.sh" > "$OUT/loop.log" 2>&1 &
-LOOP=$!
 T0=$(date +%s)
-# 場面（scen の "events"：[開始からの分, 種類, 値]）
+# 場面（scen の "events"：[開始からの分, 種類, 値]）。ループはこのシェルの子として前で動かし、出力を実行ログにも出す（本番と同じく、取り消しの合図がループに届く）
 python3 - "$SCEN" > "$OUT/events.tsv" <<'PY'
 import json,sys
 for m,k,v in json.load(open(sys.argv[1])).get("events",[]): print(f"{m}\t{k}\t{json.dumps(v)}")
 PY
+alive() { pgrep -f "$OUT/loop.sh" >/dev/null; }
+( sleep 5
 while IFS=$'\t' read -r m k v; do
-  while [ "$(date +%s)" -lt $((T0 + m*60)) ]; do sleep 2; kill -0 $LOOP 2>/dev/null || break 2; done
+  while [ "$(date +%s)" -lt $((T0 + m*60)) ]; do sleep 2; alive || exit 0; done
   case "$k" in
     ctrl) echo "$v" > "$OUT/ctrl.json"; log "場面：通信 $v" ;;
     rawro) mkdir -p "$WS/raw/enc/raw/$TODAY"; chmod a-w "$WS/raw/enc/raw/$TODAY"; log "場面：元データの書き込みができない" ;;
     rawrw) chmod u+w "$WS/raw/enc/raw/$TODAY"; log "元データの書き込みを戻す" ;;
     killmain)  # 取得の本体（--extra-only でない daily.py）を、動き始めて v 秒後に SIGKILL（第7項）
-      for i in $(seq 1 120); do p=$(pgrep -f "scraper/daily.py --data data --odds odds" | while read q; do grep -qa -- "--extra-only" /proc/$q/cmdline || echo $q; done | head -1); [ -n "$p" ] && break; sleep 0.5; done
-      if [ -n "${p:-}" ]; then sleep "$(echo $v | tr -d '"')"; kill -9 "$p" 2>/dev/null && log "場面：取得の本体 pid=$p を SIGKILL" || log "取得の本体は止める前に終わった"; else log "取得の本体が見つからない"; fi ;;
+      p=""; for i in $(seq 1 120); do p=$(pgrep -f "scraper/daily.py --data data --odds odds" | while read q; do grep -qa -- "--extra-only" /proc/$q/cmdline || echo $q; done | head -1); [ -n "$p" ] && break; sleep 0.5; done
+      if [ -n "$p" ]; then sleep "$(echo $v | tr -d '"')"; kill -9 "$p" 2>/dev/null && log "場面：取得の本体 pid=$p を SIGKILL" || log "取得の本体は止める前に終わった"; else log "取得の本体が見つからない"; fi ;;
     killrunner) log "場面：実行機の作業プロセス（Runner.Worker）を SIGKILL（ログの途中の欠け）"; sudo pkill -9 -f Runner.Worker || log "Runner.Worker が見つからない" ;;
-    cancel) log "場面：ワークフローの取り消しと同じ順（SIGINT→7.5秒→SIGTERM→2.5秒→SIGKILL）"; kill -INT -$LOOP 2>/dev/null; sleep 7.5; kill -TERM -$LOOP 2>/dev/null; sleep 2.5; kill -KILL -$LOOP 2>/dev/null ;;
   esac
-done < "$OUT/events.tsv"
-wait $LOOP; log "ループ終了 $?"
+done < "$OUT/events.tsv" ) &
+INJ=$!
+bash "$OUT/loop.sh" 2>&1 | tee "$OUT/loop.log"
+log "ループ終了 ${PIPESTATUS[0]}"
+kill $INJ 2>/dev/null
 kill $RES 2>/dev/null
 cp /tmp/keiyomi_timing.jsonl "$OUT/timing.jsonl" 2>/dev/null
 log "終わり"
