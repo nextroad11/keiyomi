@@ -836,7 +836,7 @@ ok.append(f"MK6 控えのある古い始めを +14:00 で書いて印に置き�
 t2 = clone(tx); D2_ = Hx.Store(t2 / "data"); lv = D2_.read(L); lr = dt.datetime.fromisoformat(rs_l).timestamp(); anc_ts = {dt.datetime.fromisoformat(x).timestamp() for x in xs}
 cand = sorted((dt.datetime.fromisoformat(v["at"]).timestamp(), rid_, m_) for rid_, r in lv["races"].items() for m_, v in (r.get("tf") or {}).items() if v and str(m_).isdigit() and dt.datetime.fromisoformat(v["at"]).timestamp() > lr + 80)
 assert cand, ("MK7 最後の追加の起動より後の時点が無い", rs_l)
-at_, rid_, m_ = cand[0]; fs = dt.datetime.fromtimestamp(at_ - 5, JST).isoformat(timespec="seconds"); assert at_ - 5 not in anc_ts
+at_, rid_, m_ = cand[0]; fs = dt.datetime.fromtimestamp(int(at_), JST).isoformat(timespec="seconds"); assert int(at_) not in anc_ts   # 消す時点と同じ秒の始め（強制終了の幅＝始めからその分の境目まで に入る）
 Hx.prerace._write(D2_, f"extra_running/{DATE}.json", {"starts": [fs]}); lv["races"][rid_]["tf"].pop(m_); D2_.write(L, lv); rc, lines = check(t2, a); shutil.rmtree(t2, ignore_errors=True)
 assert rc == 1 and any("時点の削除" in l for l in lines if "食い違い:" in l), (rc, [l for l in lines if "食い違い" in l or "判定できない" in l][:4])
 ok.append(f"MK7 最後の追加の起動より後の控えの無い始め（{fs[11:19]}）を印に置き、{rid_} {m_}分前を消す：異常（終了1）")
