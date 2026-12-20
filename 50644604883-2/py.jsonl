@@ -1,0 +1,184 @@
+{"argv": ["-", "trial7/ops/o10.json"], "start": 1797781218.210564, "begin": true}
+{"argv": ["-", "trial7/ops/o10.json"], "start": 1797781218.210564, "end": 1797781218.228568}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781218.450224, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781218.450224, "end": 1797781234.1157138}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781234.1691139, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781234.1691139, "end": 1797781242.3003259}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781243.9560173, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781243.9560173, "end": 1797781244.0591042}
+{"argv": ["-c"], "start": 1797781245.6608393, "begin": true}
+{"argv": ["-c"], "start": 1797781245.6608393, "end": 1797781245.674654}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781260.939658, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781260.939658, "end": 1797781283.7853756}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781283.8461668, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781283.8461668, "end": 1797781284.8888662}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781286.3961537, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781286.3961537, "end": 1797781286.5023513}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781312"], "start": 1797781289.3678584, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781312"], "start": 1797781289.3678584, "end": 1797781289.7400649}
+{"argv": ["-c"], "start": 1797781289.7876446, "begin": true}
+{"argv": ["-c"], "start": 1797781289.7876446, "end": 1797781289.801391}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781321.0719547, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781321.0719547, "end": 1797781321.4422586}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781321.4908311, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781321.4908311, "end": 1797781322.524888}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781372"], "start": 1797781322.6312323, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781372"], "start": 1797781322.6312323, "end": 1797781322.9991705}
+{"argv": ["-c"], "start": 1797781323.0509677, "begin": true}
+{"argv": ["-c"], "start": 1797781323.0509677, "end": 1797781323.0648713}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781380.3345826, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781380.3345826, "end": 1797781403.5893488}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781403.6540473, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781403.6540473, "end": 1797781404.7066832}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781406.2705398, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781406.2705398, "end": 1797781406.3751092}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781432"], "start": 1797781409.1621094, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781432"], "start": 1797781409.1621094, "end": 1797781409.532178}
+{"argv": ["-c"], "start": 1797781409.5830698, "begin": true}
+{"argv": ["-c"], "start": 1797781409.5830698, "end": 1797781409.597034}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781440.9174907, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781440.9174907, "end": 1797781441.287248}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781441.3349788, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781441.3349788, "end": 1797781442.3656635}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781443.7743273, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781443.7743273, "end": 1797781443.8778665}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781492"], "start": 1797781443.9748175, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781492"], "start": 1797781443.9748175, "end": 1797781444.3480349}
+{"argv": ["-c"], "start": 1797781444.3970134, "begin": true}
+{"argv": ["-c"], "start": 1797781444.3970134, "end": 1797781444.4108593}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781500.704009, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781500.704009, "end": 1797781516.3872392}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781516.446459, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781516.446459, "end": 1797781517.484564}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781552"], "start": 1797781517.5965652, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781552"], "start": 1797781517.5965652, "end": 1797781517.9677594}
+{"argv": ["-c"], "start": 1797781518.0178764, "begin": true}
+{"argv": ["-c"], "start": 1797781518.0178764, "end": 1797781518.0318646}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781560.3240755, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781560.3240755, "end": 1797781560.6932223}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781560.74159, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781560.74159, "end": 1797781561.78159}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781612"], "start": 1797781561.8902705, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781612"], "start": 1797781561.8902705, "end": 1797781562.265575}
+{"argv": ["-c"], "start": 1797781562.3144588, "begin": true}
+{"argv": ["-c"], "start": 1797781562.3144588, "end": 1797781562.3282328}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781620.610669, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781620.610669, "end": 1797781628.2219322}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781628.2731845, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781628.2731845, "end": 1797781629.3180258}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781672"], "start": 1797781629.4257905, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781672"], "start": 1797781629.4257905, "end": 1797781629.8020785}
+{"argv": ["-c"], "start": 1797781629.8505948, "begin": true}
+{"argv": ["-c"], "start": 1797781629.8505948, "end": 1797781629.8642812}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781681.1573024, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781681.1573024, "end": 1797781681.5302353}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781681.5789804, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781681.5789804, "end": 1797781682.637027}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781732"], "start": 1797781682.7545276, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781732"], "start": 1797781682.7545276, "end": 1797781683.1330447}
+{"argv": ["-c"], "start": 1797781683.1834946, "begin": true}
+{"argv": ["-c"], "start": 1797781683.1834946, "end": 1797781683.1973882}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781740.4705875, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781740.4705875, "end": 1797781740.847291}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781740.8976305, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781740.8976305, "end": 1797781741.9602897}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781743.4550667, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797781743.4550667, "end": 1797781743.5627613}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781792"], "start": 1797781746.3372445, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781792"], "start": 1797781746.3372445, "end": 1797781746.7168703}
+{"argv": ["-c"], "start": 1797781746.7667577, "begin": true}
+{"argv": ["-c"], "start": 1797781746.7667577, "end": 1797781746.781016}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781801.0841763, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781801.0841763, "end": 1797781810.8092442}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781810.8610818, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781810.8610818, "end": 1797781811.9369457}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781852"], "start": 1797781812.062764, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781852"], "start": 1797781812.062764, "end": 1797781812.442253}
+{"argv": ["-c"], "start": 1797781812.4934177, "begin": true}
+{"argv": ["-c"], "start": 1797781812.4934177, "end": 1797781812.5075843}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781860.8318088, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781860.8318088, "end": 1797781861.2041247}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781861.2527597, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781861.2527597, "end": 1797781862.3011591}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781912"], "start": 1797781862.412292, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781912"], "start": 1797781862.412292, "end": 1797781862.788366}
+{"argv": ["-c"], "start": 1797781862.8372872, "begin": true}
+{"argv": ["-c"], "start": 1797781862.8372872, "end": 1797781862.8510468}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781921.121939, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781921.121939, "end": 1797781930.6338727}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781930.684815, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781930.684815, "end": 1797781931.7284431}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781972"], "start": 1797781931.8418174, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797781972"], "start": 1797781931.8418174, "end": 1797781932.2211704}
+{"argv": ["-c"], "start": 1797781932.2682679, "begin": true}
+{"argv": ["-c"], "start": 1797781932.2682679, "end": 1797781932.281963}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781980.5643888, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797781980.5643888, "end": 1797781980.9375048}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781980.9855063, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797781980.9855063, "end": 1797781982.017053}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782032"], "start": 1797781982.1247866, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782032"], "start": 1797781982.1247866, "end": 1797781982.497986}
+{"argv": ["-c"], "start": 1797781982.5468972, "begin": true}
+{"argv": ["-c"], "start": 1797781982.5468972, "end": 1797781982.5606372}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782040.827344, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782040.827344, "end": 1797782050.3646472}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782050.4162638, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782050.4162638, "end": 1797782051.4669735}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782053.0473177, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782053.0473177, "end": 1797782053.1522937}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782092"], "start": 1797782055.8688617, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782092"], "start": 1797782055.8688617, "end": 1797782056.249047}
+{"argv": ["-c"], "start": 1797782056.2995777, "begin": true}
+{"argv": ["-c"], "start": 1797782056.2995777, "end": 1797782056.3134406}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782100.5984955, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782100.5984955, "end": 1797782100.9717984}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782101.0188298, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782101.0188298, "end": 1797782102.0544357}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782152"], "start": 1797782102.1617854, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782152"], "start": 1797782102.1617854, "end": 1797782102.548498}
+{"argv": ["-c"], "start": 1797782102.5967793, "begin": true}
+{"argv": ["-c"], "start": 1797782102.5967793, "end": 1797782102.6104507}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782160.882381, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782160.882381, "end": 1797782170.4025156}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782170.454837, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782170.454837, "end": 1797782171.532877}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782212"], "start": 1797782171.646184, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782212"], "start": 1797782171.646184, "end": 1797782172.038597}
+{"argv": ["-c"], "start": 1797782172.0874937, "begin": true}
+{"argv": ["-c"], "start": 1797782172.0874937, "end": 1797782172.1021247}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782220.4507697, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782220.4507697, "end": 1797782220.822481}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782220.8703911, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782220.8703911, "end": 1797782221.9096026}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782272"], "start": 1797782222.0201578, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782272"], "start": 1797782222.0201578, "end": 1797782222.3945093}
+{"argv": ["-c"], "start": 1797782222.4434042, "begin": true}
+{"argv": ["-c"], "start": 1797782222.4434042, "end": 1797782222.4572227}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782280.7323508, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782280.7323508, "end": 1797782290.337146}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782290.3910017, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782290.3910017, "end": 1797782291.441166}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782332"], "start": 1797782291.5483778, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782332"], "start": 1797782291.5483778, "end": 1797782291.920454}
+{"argv": ["-c"], "start": 1797782291.9691749, "begin": true}
+{"argv": ["-c"], "start": 1797782291.9691749, "end": 1797782291.9830236}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782341.2769866, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782341.2769866, "end": 1797782341.6467087}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782341.6954613, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782341.6954613, "end": 1797782342.7345388}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782344.3332853, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782344.3332853, "end": 1797782344.4380631}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782392"], "start": 1797782347.103099, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782392"], "start": 1797782347.103099, "end": 1797782347.4796116}
+{"argv": ["-c"], "start": 1797782347.5284433, "begin": true}
+{"argv": ["-c"], "start": 1797782347.5284433, "end": 1797782347.5428424}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782400.8241694, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--done-flag", "/tmp/daily_done"], "start": 1797782400.8241694, "end": 1797782410.514707}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782410.5685349, "begin": true}
+{"argv": ["model/predict.py", "--data", "data", "--odds", "odds"], "start": 1797782410.5685349, "end": 1797782411.6316435}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782452"], "start": 1797782411.7521267, "begin": true}
+{"argv": ["scraper/daily.py", "--data", "data", "--odds", "odds", "--raw", "raw", "--extra-only", "--until", "1797782452"], "start": 1797782411.7521267, "end": 1797782412.1260562}
+{"argv": ["-c"], "start": 1797782412.1762178, "begin": true}
+{"argv": ["-c"], "start": 1797782412.1762178, "end": 1797782412.1904335}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782413.6941395, "begin": true}
+{"argv": ["scraper/prerace.py", "anchor", "data"], "start": 1797782413.6941395, "end": 1797782413.8004277}
