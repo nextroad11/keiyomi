@@ -42,7 +42,10 @@ data = {
              {"databaseId": 15, "attempt": 1, "conclusion": "success", "status": "completed", "event": "pull_request", "headBranch": "main"},
              {"databaseId": 16, "attempt": 1, "conclusion": "success", "status": "completed", "event": "schedule", "headBranch": "x"},
              {"databaseId": 17, "attempt": 1, "conclusion": "success", "status": "completed", "_noevent": True},
-             {"databaseId": 18, "attempt": 1, "conclusion": "success", "status": "completed"}],
+             {"databaseId": 18, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 19, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 20, "attempt": 1, "conclusion": "success", "status": "completed", "event": "push"},
+             {"databaseId": 21, "attempt": 1, "conclusion": "success", "status": "completed", "event": "workflow_dispatch"}],
     "jobs": {"1/1": [{"started_at": "2099-12-31T00:04:25Z", "completed_at": "2099-12-31T00:10:36Z", "status": "completed"}],
              "1/2": [{"started_at": "2099-12-31T00:18:48Z", "completed_at": "2099-12-31T00:31:12Z", "status": "completed"}],
              "2/1": [],
@@ -60,7 +63,10 @@ data = {
              "15/1": [{"started_at": "2099-12-31T09:00:00Z", "completed_at": "2099-12-31T09:30:00Z", "status": "completed"}],
              "16/1": [{"started_at": "2099-12-31T10:00:00Z", "completed_at": "2099-12-31T10:30:00Z", "status": "completed"}],
              "17/1": [{"started_at": "2099-12-31T11:00:00Z", "completed_at": "2099-12-31T11:30:00Z", "status": "completed"}],
-             "18/1": [{"started_at": "2099-12-31T12:00:00Z", "completed_at": "2099-12-31T12:30:00Z", "status": "completed"}]},
+             "18/1": [{"started_at": "2099-12-31T12:00:00Z", "completed_at": "2099-12-31T12:30:00Z", "status": "completed"}],
+             "19/1": [{"started_at": "2099-12-31T13:00:00Z", "completed_at": "2099-12-31T13:30:00Z", "status": "completed"}],
+             "20/1": [{"started_at": "2099-12-31T13:40:00Z", "completed_at": "2099-12-31T13:45:00Z", "status": "completed"}],
+             "21/1": [{"started_at": "2099-12-31T13:50:00Z", "completed_at": "2099-12-31T13:55:00Z", "status": "completed"}]},
     "logs": {"1/1": "day\tstep\t\ufeff2099-12-31T00:05:00.1Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00\nday\tstep\t2099-12-31T00:05:01Z x ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:05:00+09:00\n",
              "1/2": "day\tstep\t2099-12-31T00:20:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00\r\nday\tstep\t2099-12-31T00:20:01Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00\n",
              "2/1": "", "3/1": None, "4/1": "",
@@ -81,7 +87,10 @@ data = {
              "15/1": "day\tstep\t2099-12-31T09:05:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T18:01:00+09:00\n",   # フォークからの PR（集めない）
              "16/1": "day\tstep\t2099-12-31T10:05:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T19:01:00+09:00\n",   # 別のブランチ（集めない）
              "17/1": "day\tstep\t2099-12-31T11:05:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T20:01:00+09:00\n",   # きっかけの欄が無い（集めない）
-             "18/1": "day\tstep\t2099-12-31T12:05:00Z \x1b[36;1m*** 20991231 start=2099-12-31T21:01:00+09:00\x1b[0m\n"}}   # 色の符号のついた隠された控え
+             "18/1": "day\tstep\t2099-12-31T12:05:00Z \x1b[36;1m*** 20991231 start=2099-12-31T21:01:00+09:00\x1b[0m\n",   # 色の符号のついた隠された控え
+             "19/1": "day\tstep\t2099-12-31T13:05:00Z ANCH***-EXTRA-DONE 20991231 start=2099-12-31T22:01:00+09:00\n",   # ANCHOR の途中から隠された
+             "20/1": "day\tstep\t2099-12-31T13:41:00Z ANCHOR-SNAP 20991231 n=1 head=ab\n",   # main への push で動いた実行（集める）
+             "21/1": "day\tstep\t2099-12-31T13:51:00Z ANCHOR-SNAP 20991231 n=2 head=cd\n"}}   # 起動係（workflow_dispatch）で動いた実行（集める）
 (W / "data.json").write_text(json.dumps(data))
 gh = W / "gh"
 gh.write_text(textwrap.dedent(f"""\
@@ -116,23 +125,24 @@ assert anc == ["ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00", "ANCHOR-
                "ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00",
                "ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00",
                "ANCHOR-EXTRA 20991231 start=2099-12-31T13:01:00+09:00",
-               "ANCHOR-EXTRA-DONE *** start=2099-12-31T17:01:00+09:00"], anc
+               "ANCHOR-EXTRA-DONE *** start=2099-12-31T17:01:00+09:00",
+               "ANCHOR-SNAP 20991231 n=1 head=ab", "ANCHOR-SNAP 20991231 n=2 head=cd"], anc
 ok.append("12 時刻の後に空白が2つの行・中身にタブを含む行の偽の控えは集めない")
 ok.append("1・5 やり直した実行の試行1・2の両方の控えを集め、行の途中の偽の控えは集めない（BOM・\\r の行も読み、控えのファイルに \\r を残さない）")
 ok.append("6 ジョブの一覧を取れない試行でも、ログを読めれば控えを集める")
 ok.append("8 ログの取得が失敗した試行（途中まで出力あり）の控えは使わない")
-assert kv["UNREAD_RUNS"] == "11" and kv["ATTEMPTS"] == "16" and kv["RUNS"] == "15" and kv["MASKED_RUNS"] == "6", kv
-assert all(f"控えが隠された疑いのある試行: 実行 {n} 試行 1" in p.stdout for n in (10, 11, 12, 13, 14, 18)), p.stdout
+assert kv["UNREAD_RUNS"] == "12" and kv["ATTEMPTS"] == "19" and kv["RUNS"] == "18" and kv["MASKED_RUNS"] == "7", kv
+assert all(f"控えが隠された疑いのある試行: 実行 {n} 試行 1" in p.stdout for n in (10, 11, 12, 13, 14, 18, 19)), p.stdout
 assert "実行 14 試行 1（*** で始まる行・add-mask の行 1）" in p.stdout, p.stdout   # token: *** の行は数えない
 assert "集めない実行（きっかけ・ブランチが違う）: 15:pull_request 16:schedule 17:None" in p.stdout, p.stdout
-ok.append("15 控えの一部（A***）・日付が隠された試行も、隠された疑いに数える。checkout の「token: ***」の行は数えない")
-ok.append("16 フォークからの PR・別のブランチ・きっかけの欄が無い実行は集めない")
+ok.append("15 控えの一部（A***・ANCH***）・日付が隠された試行も、隠された疑いに数える。checkout の「token: ***」の行は数えない")
+ok.append("16 フォークからの PR・別のブランチ・きっかけの欄が無い実行は集めない。予約・起動係（workflow_dispatch）・main への push の実行は集める")
 ok.append("11 動いてから取り消され、ログも読めない試行は読めない試行に数える")
 ok.append("13 *** で始まる行・add-mask の行がある試行は読めない試行に数え、隠された疑いとして出す（両方ある試行・*** だけの試行・add-mask だけの試行）")
 ok.append("14 一覧は main のブランチの実行だけ")
-ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8・9〜14・18 の11）")
+ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8・9〜14・18・19 の12）")
 sp = kv["UNREAD_SPANS"].split()
-assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and "2099-12-31T03:00:00Z/2099-12-31T03:04:00Z" in sp and "2099-12-31T04:00:00Z/2099-12-31T04:30:00Z" in sp and "2099-12-31T05:00:00Z/2099-12-31T05:30:00Z" in sp and "2099-12-31T06:00:00Z/2099-12-31T06:30:00Z" in sp and len(sp) == 11, sp
+assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and "2099-12-31T03:00:00Z/2099-12-31T03:04:00Z" in sp and "2099-12-31T04:00:00Z/2099-12-31T04:30:00Z" in sp and "2099-12-31T05:00:00Z/2099-12-31T05:30:00Z" in sp and "2099-12-31T06:00:00Z/2099-12-31T06:30:00Z" in sp and len(sp) == 12, sp
 assert [x for x in sp if x.startswith("none/")] and len([x for x in sp if x.startswith("none/")]) == 1, sp
 ok.append("3・4・6 ログが「log not found」・空の試行の時間は、ジョブの始め/終わり。ジョブの一覧も取れない試行は none/今（確認の道具は形の崩れた値として使わず、読めない試行の数で判定不能にする）")
 ok.append("9 実行の一覧の範囲は開催日の日本時間の1日（偽の gh は範囲が違えば空を返す）")
