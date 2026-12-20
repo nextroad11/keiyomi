@@ -35,7 +35,10 @@ def main(argv):
     rc, txt, err = gh(["run", "list", "-R", repo, "-w", wf, "--created", f"{lo}..{hi}", "-L", "1000", "--json", "databaseId,attempt,conclusion,status"])
     if rc != 0:
         print("実行の一覧を取れない:", err.strip()[:200]); print("UNREAD_RUNS=1"); print("UNREAD_SPANS="); print("RUNS=0"); return 2
-    runs = json.loads(txt or "[]"); anchors = []; unread = 0; spans = []; n_att = 0; never = 0
+    runs = json.loads(txt or "[]")
+    if "--runs" in argv:   # 試験用：決めた実行だけ（同じ日に別の試験用ブランチの実行がある場合）
+        keep = {int(x) for x in argv[argv.index("--runs") + 1].split(",")}; runs = [r for r in runs if r["databaseId"] in keep]
+    anchors = []; unread = 0; spans = []; n_att = 0; never = 0
     for r in runs:
         rid = r["databaseId"]
         for a in range(1, int(r.get("attempt") or 1) + 1):
