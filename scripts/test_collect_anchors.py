@@ -4,7 +4,13 @@ GitHub にはアクセスしない。場面：
  2 待ちの間に取り消された実行（ジョブなし・ログ空）：読めない試行に数えない
  3 実行機の作業プロセスが落ちた実行（ログ "log not found"）：読めない試行に数え、時間はジョブの始め/終わり（実行の startedAt ではない）
  4 ジョブは動いたのにログが空：読めない試行に数える
- 5 行の途中の偽の控え・BOM 付きの行・\\r：行の始めの控えだけ
+ 5 行の途中の偽の控え・BOM 付きの行・\\r：行の始めの控えだけ（控えのファイルに \\r を残さない）
+ 6 ジョブの一覧（API）を取れない試行：ログを読めれば控えを集め、読めなければ読めない試行に数えて時間を「none/今」にする
+ 7 待ち行列のままのジョブ（started_at なし）だけの試行：動いていない試行に数える
+ 8 ログの取得が失敗した試行の途中までの出力は、控えに使わない
+ 9 実行の一覧の範囲は、開催日の日本時間 0:00〜23:59:59（前日 15:00Z〜当日 14:59:59Z）
+10 実行の一覧を取れない：終了コード 2、UNREAD_RUNS=1（判定に進ませない）
+（第7回 開発担当の変異 D7:C1〜C12 で見逃した C2・C6・C8〜C12 を受けて 6〜10 と \\r の確かめを足した）
 """
 import json, os, subprocess, sys, tempfile, pathlib, textwrap
 
@@ -16,27 +22,43 @@ data = {
     "list": [{"databaseId": 1, "attempt": 2, "conclusion": "success", "status": "completed"},
              {"databaseId": 2, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
              {"databaseId": 3, "attempt": 1, "conclusion": "failure", "status": "completed"},
-             {"databaseId": 4, "attempt": 1, "conclusion": "success", "status": "completed"}],
+             {"databaseId": 4, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 5, "attempt": 1, "conclusion": "success", "status": "completed"},
+             {"databaseId": 6, "attempt": 1, "conclusion": "failure", "status": "completed"},
+             {"databaseId": 7, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
+             {"databaseId": 8, "attempt": 1, "conclusion": "failure", "status": "completed"}],
     "jobs": {"1/1": [{"started_at": "2099-12-31T00:04:25Z", "completed_at": "2099-12-31T00:10:36Z", "status": "completed"}],
              "1/2": [{"started_at": "2099-12-31T00:18:48Z", "completed_at": "2099-12-31T00:31:12Z", "status": "completed"}],
              "2/1": [],
              "3/1": [{"started_at": "2099-12-31T00:10:44Z", "completed_at": "2099-12-31T00:16:02Z", "status": "completed"}],
-             "4/1": [{"started_at": "2099-12-31T01:00:00Z", "completed_at": "2099-12-31T01:05:00Z", "status": "completed"}]},
+             "4/1": [{"started_at": "2099-12-31T01:00:00Z", "completed_at": "2099-12-31T01:05:00Z", "status": "completed"}],
+             "5/1": None, "6/1": None,   # API の失敗
+             "7/1": [{"started_at": None, "completed_at": None, "status": "queued"}],
+             "8/1": [{"started_at": "2099-12-31T02:00:00Z", "completed_at": "2099-12-31T02:05:00Z", "status": "completed"}]},
     "logs": {"1/1": "day\tstep\t\ufeff2099-12-31T00:05:00.1Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00\nday\tstep\t2099-12-31T00:05:01Z x ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:05:00+09:00\n",
              "1/2": "day\tstep\t2099-12-31T00:20:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00\r\nday\tstep\t2099-12-31T00:20:01Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00\n",
-             "2/1": "", "3/1": None, "4/1": ""}}
+             "2/1": "", "3/1": None, "4/1": "",
+             "5/1": "day\tstep\t2099-12-31T00:40:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00\n", "6/1": None, "7/1": "",
+             "8/1": ["day\tstep\t2099-12-31T02:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T11:01:00+09:00\n"]}}   # 途中まで出して失敗
 (W / "data.json").write_text(json.dumps(data))
 gh = W / "gh"
 gh.write_text(textwrap.dedent(f"""\
     #!{sys.executable}
-    import json, sys
+    import json, os, sys
     d = json.load(open({str(W / 'data.json')!r})); a = sys.argv[1:]
-    if a[:2] == ["run", "list"]: print(json.dumps(d["list"])); sys.exit(0)
+    if a[:2] == ["run", "list"]:
+        if os.environ.get("FAKE_LIST_FAIL"): sys.stderr.write("HTTP 502\\n"); sys.exit(1)
+        # 実際の gh と同じく --created の範囲で絞る（範囲がずれると実行が欠ける）
+        if a[a.index("--created") + 1] != "2099-12-30T15:00:00Z..2099-12-31T14:59:59Z": print("[]"); sys.exit(0)
+        print(json.dumps(d["list"])); sys.exit(0)
     if a[0] == "api":
-        p = a[1].split("/"); k = p[5] + "/" + p[7]; print(json.dumps({{"jobs": d["jobs"][k]}})); sys.exit(0)
+        p = a[1].split("/"); k = p[5] + "/" + p[7]
+        if d["jobs"][k] is None: sys.stderr.write("HTTP 500\\n"); sys.exit(1)
+        print(json.dumps({{"jobs": d["jobs"][k]}})); sys.exit(0)
     if a[:2] == ["run", "view"]:
         k = a[2] + "/" + a[a.index("--attempt") + 1]; v = d["logs"][k]
         if v is None: sys.stderr.write("log not found: 999\\n"); sys.exit(1)
+        if isinstance(v, list): sys.stdout.write(v[0]); sys.stderr.write("stream error\\n"); sys.exit(1)
         sys.stdout.write(v); sys.exit(0)
     sys.exit(2)
     """))
@@ -45,13 +67,23 @@ env = {**os.environ, "PATH": f"{W}:{os.environ['PATH']}"}
 out = W / "anc.txt"
 p = subprocess.run([sys.executable, str(HERE / "collect_anchors.py"), "20991231", "daily.yml", str(out), "--repo", "x/y"], capture_output=True, text=True, env=env)
 assert p.returncode == 0, p.stderr
-anc = out.read_text().splitlines(); kv = dict(l.split("=", 1) for l in p.stdout.splitlines() if "=" in l and l.split("=", 1)[0].isupper())
+raw = out.read_bytes(); assert b"\r" not in raw, raw
+anc = raw.decode().split("\n")[:-1]; kv = dict(l.split("=", 1) for l in p.stdout.splitlines() if "=" in l and l.split("=", 1)[0].isupper())
 assert anc == ["ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00", "ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00",
-               "ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00"], anc
-ok.append("1・5 やり直した実行の試行1・2の両方の控えを集め、行の途中の偽の控えは集めない（BOM・\\r の行も読む）")
-assert kv["UNREAD_RUNS"] == "2" and kv["ATTEMPTS"] == "5" and kv["RUNS"] == "4", kv
-ok.append("2 待ちの間に取り消された実行（ジョブなし）は読めない試行に数えない（読めない試行は 3 と 4 の2つ）")
+               "ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00",
+               "ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00"], anc
+ok.append("1・5 やり直した実行の試行1・2の両方の控えを集め、行の途中の偽の控えは集めない（BOM・\\r の行も読み、控えのファイルに \\r を残さない）")
+ok.append("6 ジョブの一覧を取れない試行でも、ログを読めれば控えを集める")
+ok.append("8 ログの取得が失敗した試行（途中まで出力あり）の控えは使わない")
+assert kv["UNREAD_RUNS"] == "4" and kv["ATTEMPTS"] == "9" and kv["RUNS"] == "8", kv
+ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8 の4つ）")
 sp = kv["UNREAD_SPANS"].split()
-assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and len(sp) == 2, sp
-ok.append("3・4 ログが「log not found」・空の試行の時間は、ジョブの始め/終わり")
+assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and len(sp) == 4, sp
+assert [x for x in sp if x.startswith("none/")] and len([x for x in sp if x.startswith("none/")]) == 1, sp
+ok.append("3・4・6 ログが「log not found」・空の試行の時間は、ジョブの始め/終わり。ジョブの一覧も取れない試行は none/今（確認の道具は形の崩れた値として使わず、読めない試行の数で判定不能にする）")
+ok.append("9 実行の一覧の範囲は開催日の日本時間の1日（偽の gh は範囲が違えば空を返す）")
+p2 = subprocess.run([sys.executable, str(HERE / "collect_anchors.py"), "20991231", "daily.yml", str(W / "anc2.txt"), "--repo", "x/y"], capture_output=True, text=True, env={**env, "FAKE_LIST_FAIL": "1"})
+kv2 = dict(l.split("=", 1) for l in p2.stdout.splitlines() if "=" in l and l.split("=", 1)[0].isupper())
+assert p2.returncode == 2 and kv2.get("UNREAD_RUNS") == "1", (p2.returncode, p2.stdout)
+ok.append("10 実行の一覧を取れないときは終了コード 2・UNREAD_RUNS=1")
 print("\n".join("合格 " + x for x in ok)); print("結果：全項目合格")
