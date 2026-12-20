@@ -17,6 +17,8 @@ for i in range(n):
     j=['06','05','09'][i%3]; k=i//3+1; t=t0+(st+gap*i)*60
     o[f'{j}-{k}']=dt.datetime.fromtimestamp(t,dt.timezone(dt.timedelta(hours=9))).strftime('%H:%M')
 print(json.dumps(o))")
+LAST=$(python3 -c "import json;print(max(json.loads('$RACES').values()))"); FIRST=$(python3 -c "import json;print(min(json.loads('$RACES').values()))")
+if [ "$LAST" \< "$FIRST" ] || [ "$(TZ=Asia/Tokyo date -d "@$(( $(date +%s) + 130*60 ))" +%Y%m%d)" != "$TODAY" ]; then log "日本時間の0時をまたぐので始めない（日付が変わると予定が過去になる。12/20 の4回目の試験はこれで13分で終わった）"; exit 1; fi
 log "開始 コード=$(git rev-parse HEAD) 場面=$SCEN レース数=$NR 実行=${GITHUB_RUN_ID:-}/${GITHUB_RUN_ATTEMPT:-}"
 url="${T7_URL:-https://x-access-token:${GH_TOKEN_PUSH:-}@github.com/${GITHUB_REPOSITORY:-}}"
 BR=${T7_BR:-$(python3 -c "import json;print(json.load(open('$SCEN')).get('br','trial7'))")}   # 試験の組ごとに別のブランチ（trial7・trial7b など）
