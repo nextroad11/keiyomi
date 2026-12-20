@@ -218,22 +218,25 @@ def flush(D, R, date: str, cl, live, notes=None, save_raw=True, now=None, out=pr
 
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-ANCHOR_RE = re.compile(r"ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})")
-SNAP_RE = re.compile(r"ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})")
-SCHED_RE = re.compile(r"ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)")
+ANCHOR_RE = re.compile(r"(?m)^ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})[ \t]*$")   # どの控えも、行の始めから終わりまでが控えの形の行だけ読む（第19回の監査 指摘6）
+SNAP_RE = re.compile(r"(?m)^ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})[ \t]*$")
+SCHED_RE = re.compile(r"(?m)^ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)[ \t]*$")
 # 追加の起動の控えと台帳の前の記録の控えは、行の始めから終わりまでが控えの形の行だけを読む（行の途中に作られた偽の控えを読まない。第18回の監査 指摘2）
 EXTRA_RE = re.compile(r"(?m)^ANCHOR-EXTRA (\d{8}) start=(\S+)[ \t]*$")
 DONE_RE = re.compile(r"(?m)^ANCHOR-EXTRA-DONE (\d{8}) start=(\S+)[ \t]*$")   # 追加の起動が後始末と印の片づけまで終えた控え（第18回の監査 指摘1）   # 追加の起動の始め（その起動の実行ログ。第17回の監査）
 PRE_RE = re.compile(r"(?m)^ANCHOR-PRE (\d{8}) file=([0-9]{5}\.json) sha=([0-9a-f]{64})( src=run)?[ \t]*$")   # 台帳ができる前の取得の記録のファイル（第6回指示書 第3項）
 
 
+_TSP = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.]+Z ")
+
+
 def parse_anchors(text: str, date: str) -> dict:
     """実行ログなどの文字から、その開催日の控えを取り出す（色の制御文字は外す）"""
     text = _ANSI.sub("", text)
+    text = "\n".join(_TSP.sub("", l.rstrip("\r")) for l in text.split("\n"))   # 行の始めの GitHub の時刻（あれば）だけを外す
     a = sorted({(int(n), h) for d, n, h in ANCHOR_RE.findall(text) if d == date})
     sn = sorted({(int(n), h) for d, n, h in SNAP_RE.findall(text) if d == date})
     s = sorted({(int(n), h, tuple(x.split("@")[0] for x in rest.split())) for d, n, h, rest in SCHED_RE.findall(text) if d == date})
-    text = "\n".join(l.rstrip("\r") for l in text.split("\n"))
     pre = {}; pre_run = {}; pre_post = {}
     for d, f, h, src in PRE_RE.findall(text):
         if d == date:

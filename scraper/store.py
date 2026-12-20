@@ -68,6 +68,10 @@ def _atomic_from_config() -> bool:
 Store.ATOMIC = _atomic_from_config()
 
 
+_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_MARKED = ("ANCHOR", "::", "##[")
+
+
 class _AnchorGuard:
     """設定ありのときの標準出力・標準エラーの見張り（第18回の監査 指摘2）。
     行の始めに「ANCHOR」で始まる文字が来たら、控えの出し方（emit_anchor）でない限り「・」を前に付ける。
@@ -84,7 +88,9 @@ class _AnchorGuard:
         for part in re.split(r"(\r\n|\r|\n)", x):
             if part in self._BR:
                 out.append(part); self._bol = True; continue
-            if part and self._bol and part.lstrip().startswith("ANCHOR"):
+            if part:   # 制御文字（NUL など）は見える形に替える（控えを集める grep にログを捨てさせない。第19回の監査 指摘3）
+                part = _CTRL.sub(lambda m_: "\\x%02x" % ord(m_.group()), part)
+            if part and self._bol and part.lstrip().startswith(_MARKED):   # 控え・ワークフローのコマンド（::）・ログの印（##[）の形の行（第19回の監査 指摘2）
                 part = "・" + part
             if part:
                 self._bol = False
@@ -102,7 +108,7 @@ class _AnchorGuard:
 
 def emit_anchor(line: str) -> None:
     """控えの行を実行ログに出す（見張りがあれば通す）。控えの行は改行を含まない"""
-    line = str(line).replace("\r", " ").replace("\n", " ")
+    line = _CTRL.sub(" ", str(line).replace("\r", " ").replace("\n", " "))
     w = getattr(sys.stdout, "write_anchor", None)
     if w:
         w(line)

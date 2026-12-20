@@ -62,8 +62,6 @@ def main(argv, root=ROOT, out=print) -> int:
     unread_runs = int(os.environ.get("UNREAD_RUNS", "0") or 0)
     if unread_runs:
         cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている")
-    if int(os.environ.get("CANCELLED_RUNS", "0") or 0):
-        cant.append(f"取り消されてログの無い実行が {os.environ.get('CANCELLED_RUNS')} 回ある：途中まで動いていれば、その分の控えが欠けている")
     if not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
     # 台帳ができる前に書かれた取得の記録（before_ledger）：そのとき実行ログに出した控え（ANCHOR-PRE）と台帳の行のハッシュを照合する（第6回指示書 第3項）
@@ -72,7 +70,7 @@ def main(argv, root=ROOT, out=print) -> int:
     # 控え（ANCHOR-PRE）は2種類：取得の回が保存の前に出すもの（src=run）と、保存の後に出すもの。data に置かれた（保存された）記録だけが外から書き換えられるので、
     # 保存の後の控えの値は、必ずどれかの取得の回の控えにあり（その回が書いた値）、1つだけで、台帳の行と合うこと。保存の前の控えにしか無い値は、保存されないまま
     # ランナーが落ちた回のものでありうるので、2つあっても異常にしない（第18回の監査 指摘4。書き換えは保存の後の控えで見つかる）
-    logs_gap0 = int(os.environ.get("UNREAD_RUNS", "0") or 0) + int(os.environ.get("CANCELLED_RUNS", "0") or 0)
+    logs_gap0 = int(os.environ.get("UNREAD_RUNS", "0") or 0)
     pr_run = anch.get("pre_run") or {}; pr_post = anch.get("pre_post") or {}
     for f_ in sorted((anch.get("pre") or {})):
         if ent and f_ not in in_ledger:
@@ -80,8 +78,8 @@ def main(argv, root=ROOT, out=print) -> int:
         P_, R_ = pr_post.get(f_, set()), pr_run.get(f_, set())
         if len(P_) > 1:
             bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）が {len(P_)} 通りある（保存された後の書き換え）")
-        elif P_ and not P_ <= R_:
-            (cant if logs_gap0 else bad0).append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）の値が、どの取得の回の控えにも無い（保存された後の書き換え）" + ("。ただし実行ログが欠けた日なので判定できない" if logs_gap0 else ""))
+        elif P_ and not P_ <= R_:   # 取得の回の控えが1つも無いのは、その回のログが読めない日だけ判定不能（取得の回の控えがあるのに合わなければ異常。第19回の監査）
+            (cant if (logs_gap0 and not R_) else bad0).append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）の値が、どの取得の回の控えにも無い（保存された後の書き換え）" + ("。ただし取得の回のログが読めない日なので判定できない" if (logs_gap0 and not R_) else ""))
     for e in ent or []:
         if e.get("type") != "fetchlog" or e.get("file") not in (anch.get("pre") or {}):
             continue
@@ -363,18 +361,24 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
         except Exception: pass  # noqa: E701
     anchored -= done_
     # その日の実行ログが欠けている（読めない・取り消された実行がある）ときは、控えの無い記録も使い、判定不能の理由に出す（本物の強制終了を誤報にしない。第18回の監査 指摘3）
-    logs_gap = int(os.environ.get("UNREAD_RUNS", "0") or 0) + int(os.environ.get("CANCELLED_RUNS", "0") or 0)
+    # 欠けとして扱うのは、動いたのにログを読めない実行（UNREAD_SPANS：その実行の始め/終わり）の時間の中の始めだけ（取り消されて一度も動いていない実行は数えない。第19回の監査 指摘1）
+    spans = []
+    for sp in (os.environ.get("UNREAD_SPANS") or "").split():
+        try:
+            a_, b_ = sp.split("/"); spans.append((dt.datetime.fromisoformat(a_.replace("Z", "+00:00")).timestamp(), dt.datetime.fromisoformat(b_.replace("Z", "+00:00")).timestamp()))
+        except Exception:  # noqa: BLE001  形の崩れた時間は使わない
+            pass
     def ok_start(x, note=False):
         try:
             ts_ = t(x).timestamp()
         except Exception:
             return False
-        return ts_ in anchored or (note and logs_gap > 0 and ts_ not in done_)
+        return ts_ in anchored or (note and ts_ not in done_ and any(a_ <= ts_ <= b_ for a_, b_ in spans))
     kn = [n for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
     kills = [t(n["start"]) for n in kn if ok_start(n["start"], True)]
     nog = [n for n in kn if ok_start(n["start"], True) and not ok_start(n["start"])]
     if nog:
-        cant.append(f"強制終了の記録 {len(nog)} 件は、実行ログが欠けた日なので控え（ANCHOR-EXTRA）が無くても使った：その起動の分の時点は判定できない")
+        cant.append(f"強制終了の記録 {len(nog)} 件は、ログを読めない実行の時間の中の始めなので、控え（ANCHOR-EXTRA）が無くても使った（実行ログが欠けた日）：その起動の分の時点は判定できない")
     if len(kills) < len(kn):
         info.append(f"強制終了の記録 {len(kn) - len(kills)} 件は、実行ログの控え（始めの ANCHOR-EXTRA が無い、または終わりの ANCHOR-EXTRA-DONE がある）に合わないので使わない（偽造か、ログの欠け）")
     try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の分のページにだけ使う
@@ -390,7 +394,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
         pass
     # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の分に入るものだけを「書き込みの途中で止まった」とみなす
     # 強制終了の起動の幅は、その起動の始めから、その分の境目まで（ワークフローは境目の2秒前に止める。次の分の本体の回のページは入れない。第18回の監査 指摘1）
-    def _edge(k): return k.replace(second=0, microsecond=0) + dt.timedelta(seconds=60)
+    def _edge(k): return dt.datetime.fromtimestamp((int(k.timestamp()) // 60 + 1) * 60, prerace.JST)   # 時差の書き方に依らず、エポック秒で分の境目を求める（第19回の監査 指摘5）
     def in_kill(ts): return any(k <= t(ts) < _edge(k) for k in kills)
     kill_chunks = []
     for nm in unlisted:
