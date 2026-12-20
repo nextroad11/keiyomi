@@ -138,6 +138,8 @@ def load(src):
             try: daily.main()
             except SystemExit as e: end = f"SystemExit({e.code})"
             except BaseException as e: end = f"{type(e).__name__}: {e}"
+        if "--extra-only" in extra:   # 追加の起動が実行ログに出す控え（ANCHOR-EXTRA）。ワークフローでは実行ログに残る。試験ではここに集め、控えの文字に足す
+            H.xanc += [l + "\n" for l in buf.getvalue().splitlines() if l.startswith("ANCHOR-EXTRA")]
         return buf.getvalue(), end
 
     def run(hms, tmp, extra=(), raw=True, date=True):
@@ -161,7 +163,7 @@ def load(src):
         o, e = once(tmp, ["--extra-only", "--until", str(int(clock.t) + left - 8)], raw, date)
         if clock.t > bnd - 2: H.overrun.append((clock.t, bnd))
         return o + ("" if e == "ok" else f"[追加の起動 {e}]")
-    H.run = run; H.extra_stage = extra_stage; H.auto_extra = True; H.post = 0.0; H.overrun = []
+    H.run = run; H.extra_stage = extra_stage; H.auto_extra = True; H.post = 0.0; H.overrun = []; H.xanc = []
 
     def newtmp():
         t = pathlib.Path(tempfile.mkdtemp(prefix="prerace_")); (t / "raw").mkdir(); return t

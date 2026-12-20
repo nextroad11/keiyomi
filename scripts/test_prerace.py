@@ -59,7 +59,8 @@ def anchors_after_push(H, tmp):
     """ワークフローが保存（push）の後に出す控えの行"""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf): H.prerace.print_anchors(str(tmp / "data"), DATE)
-    return buf.getvalue()
+    x = "".join(getattr(H, "xanc", [])); getattr(H, "xanc", []).clear()
+    return buf.getvalue() + x
 
 
 RACES = {("06", 1): "10:05", ("06", 2): "10:35", ("05", 1): "10:05", ("05", 2): None}
@@ -107,7 +108,9 @@ for e in pages:
 assert "試験馬" not in "".join(f.read_text() for f in list((tmp / "raw").rglob("*.json")) + list((tmp / "data" / "enc" / "ledger").rglob("*.json")))
 assert all(e["rid"] is None for e in pages if e["kind"] in ("pw01dli", "pw01drl")) and all(e["rid"] for e in pages if e["kind"] == "pw151ou")
 A = P.parse_anchors(log + anc, DATE)
-assert "ANCHOR" not in log                                   # 取得の実行そのものは控えを出さない（保存の成功後にワークフローが出す）
+# 取得の実行そのものは、台帳・予定の控えを出さない（保存の成功後にワークフローが出す）。追加の起動の始めの控え（ANCHOR-EXTRA）だけは、止められても残るよう起動のはじめに出す（第17回の監査を受けた仕様の変更）
+assert not [l for l in log.splitlines() if "ANCHOR" in l and not l.startswith("ANCHOR-EXTRA ")], [l for l in log.splitlines() if "ANCHOR" in l][:3]
+assert [l for l in log.splitlines() if l.startswith("ANCHOR-EXTRA ")], "追加の起動の始めの控えが無い"
 assert len(A["schedules"]) == 1 and A["anchors"][-1] == (len(ent), ent[-1]["h"]) and len(A["anchors"]) >= 8
 assert P.verify(D, R, DATE, A) == [], P.verify(D, R, DATE, A)
 ok.append(f"3 元データ：{len(pages)}ページすべて台帳のハッシュと一致して読み戻せる。台帳 {len(ent)}行（追記のファイル {len(P._chunks(D, 'ledger', DATE))}個）、控え {len(A['anchors'])}個。検査は問題なし")
@@ -294,7 +297,8 @@ assert not list((tn / "raw").rglob("*.json"))
 Hp = load(FULL); tp = Hp.newtmp()
 for hms in ("20:00:00", "20:31:00"): Hp.run(hms, tp, ["--preview"])
 assert not (tp / "data" / "enc" / "ledger").exists() and not (tp / "data" / "enc" / "fetchlog").exists() and not list((tp / "raw").rglob("*.json"))
-assert "ANCHOR" not in "".join(Hn.run(h, tn)[0] for h in ("10:30:00",))
+_o9 = "".join(Hn.run(h, tn)[0] for h in ("10:30:00",))   # 開催の無い日は台帳・予定の控えを出さない（追加の起動の始めの控え ANCHOR-EXTRA は、起動のはじめに必ず出す。第17回の監査を受けた仕様）
+assert not [l for l in _o9.splitlines() if "ANCHOR" in l and not l.startswith("ANCHOR-EXTRA ")], _o9[-300:]
 ok.append("9 開催の無い日（3回の起動）は何も書かない。前日の取得（--preview）は台帳の対象外。全レース終了後に3回起動し直しても通知は1回")
 
 # ---------- 10：保存の処理が失敗しても本体は止まらない

@@ -207,7 +207,7 @@ for hms, kw in [("09:00:00", {}), ("09:36:00", {}), ("09:51:00", {}), ("09:56:00
     for k, v in kw.items(): setattr(H.site, k, v)
     H.run(hms, tmp); buf = io.StringIO()
     with contextlib.redirect_stdout(buf): H.prerace.print_anchors(str(tmp / "data"), DATE)
-    anc += buf.getvalue()
+    anc += buf.getvalue() + "".join(H.xanc); H.xanc.clear()
 
 
 def check(root, text=None):

@@ -221,6 +221,7 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 ANCHOR_RE = re.compile(r"ANCHOR (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SNAP_RE = re.compile(r"ANCHOR-SNAP (\d{8}) n=(\d+) head=([0-9a-f]{64})")
 SCHED_RE = re.compile(r"ANCHOR-SCHEDULE (\d{8}) races=(\d+) sha=([0-9a-f]{64})((?: \S+@\S+)*)")
+EXTRA_RE = re.compile(r"ANCHOR-EXTRA (\d{8}) start=(\S+)")   # 追加の起動の始め（その起動の実行ログ。第17回の監査）
 PRE_RE = re.compile(r"ANCHOR-PRE (\d{8}) file=([0-9]{5}\.json) sha=([0-9a-f]{64})")   # 台帳ができる前の取得の記録のファイル（第6回指示書 第3項）
 
 
@@ -233,7 +234,8 @@ def parse_anchors(text: str, date: str) -> dict:
     pre = {}
     for d, f, h in PRE_RE.findall(text):
         if d == date: pre.setdefault(f, set()).add(h)
-    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre}
+    extra = {x for d, x in EXTRA_RE.findall(text) if d == date}
+    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre, "extra": extra}
 
 
 def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list:

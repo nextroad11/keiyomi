@@ -70,6 +70,9 @@ def main(argv, root=ROOT, out=print) -> int:
     for f_ in sorted((anch.get("pre") or {})):
         if ent and f_ not in in_ledger:
             bad0.append(f"台帳の前の取得の記録 {f_} は控え（ANCHOR-PRE）にあるのに、台帳に無い（台帳ができる前の削除）")
+    for e in ent or []:   # 控えのあるファイルは、台帳ができた後に同じ番号で書かれた行でも、控えのハッシュと合うこと（台帳の直前の削除と番号の使い回し。第17回の監査 問題4）
+        if e.get("type") == "fetchlog" and not e.get("before_ledger") and e.get("file") in (anch.get("pre") or {}) and e.get("sha256") not in anch["pre"][e["file"]]:
+            bad0.append(f"台帳の前の取得の記録 {e.get('file')} の控え（ANCHOR-PRE）と、同じ番号の台帳の行のハッシュが合わない（台帳ができる前の削除・書き換え）")
     for e in ent or []:
         if e.get("type") == "fetchlog" and e.get("before_ledger"):
             hs = (anch.get("pre") or {}).get(e.get("file"))
@@ -87,7 +90,7 @@ def main(argv, root=ROOT, out=print) -> int:
     if ch and ch.get("entries") and not anch["snap"]:
         cant.append("予測時点の記録の控え（ANCHOR-SNAP の行）が無い：末尾の削除・計算し直しは判定できない")
     out(f"予測時点の記録：固定 {len(frozen)}レース、記録 {len((ch or {}).get('entries', []))}件")
-    bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant)
+    bad3, info3 = coverage_check(D, O, R, date, live, exl, ent or [], cant, anch)
     kc = [x for b_ in bad3 if isinstance(b_, tuple) for x in b_[1]]; bad3 = [b_ for b_ in bad3 if not isinstance(b_, tuple)]
     if kc:   # 強制終了された追加の起動の書きかけ：その起動の取得の記録のファイル（中の時刻がすべてその起動の70秒の中）と、その記録の成功の数までの「台帳に無い元データ」だけを判定不能に回す
         names = {nm for nm, _, _ in kc}; n_ok = sum(k for _, k, _ in kc); moved = []
@@ -155,7 +158,7 @@ def _norm(x):
     return json.loads(json.dumps(x, ensure_ascii=False, sort_keys=True))
 
 
-def coverage_check(D, O, R, date, live, exl, ent, cant):
+def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
     """予定レースと保存件数の照合、読み取り結果と元データの照合、発走後に受け取ったページの数（第3回指示書 第2項の7・2・3）。
     戻り値：(食い違い, 表示する行)。元データが無いときは照合できない項目を cant に足す"""
     bad, info = [], []
@@ -336,15 +339,27 @@ def coverage_check(D, O, R, date, live, exl, ent, cant):
         return (any(n.get("rid") == rid and n.get("type") == "failed" and abs((t(n["t"]) - when).total_seconds()) <= 90 for n in fl_notes if n.get("t"))
                 or any(rid in rs and lo_ - dt.timedelta(seconds=1) <= when <= hi_ for rs, lo_, hi_ in errs))
     # 強制終了された追加の起動（次の起動が記録した extra_killed、または残った「実行中」の印）：その起動の始めから70秒のページは「判定できない」
-    kills = [t(n["start"]) for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
+    # 強制終了の起動として使うのは、その起動の実行ログの控え（ANCHOR-EXTRA）のある始めだけ（印も記録も偽れるので。第17回の監査）
+    anchored = set()
+    for x in (anch or {}).get("extra") or ():
+        try: anchored.add(t(x).timestamp())
+        except Exception: pass  # noqa: E701
+    def ok_start(x):
+        try: return t(x).timestamp() in anchored
+        except Exception: return False  # noqa: E701
+    kn = [n for n in fl_notes if n.get("type") == "extra_killed" and n.get("start")]
+    kills = [t(n["start"]) for n in kn if ok_start(n["start"])]
+    if len(kills) < len(kn):
+        info.append(f"強制終了の記録 {len(kn) - len(kills)} 件は、実行ログの控え（ANCHOR-EXTRA）が無いので使わない（偽造か、ログの欠け）")
     try:   # 残った「実行中」の印（その日の最後の追加の起動が強制終了された場合）。印は台帳で守られないので、その起動の70秒のページにだけ使う
         mk = D.read(f"extra_running/{date}.json", None)
         # 印には、まだ記録に残せていない起動の始めが入る（強制終了が続いた場合）。印は台帳で守られないので、使うのは
         # 「記録を台帳に書けた最後の追加の起動（台帳の extra_only の行の run_start）」以後に始まった起動だけ、新しい方から5つまで（偽の印でその日の削除を判定不能に下げさせない。第16回の監査 問題1）
-        last_run = max(((e.get("run_start") or "") for e in ent if e.get("type") == "fetchlog" and e.get("extra_only")), default="")
-        xs = [x for x in (mk or {}).get("starts") or ([mk["start"]] if (mk or {}).get("start") else []) if isinstance(x, str) and x >= last_run]
-        for x in sorted(xs)[-5:]:
-            kills.append(t(x))
+        rs_ = [t(e["run_start"]).timestamp() for e in ent if e.get("type") == "fetchlog" and e.get("extra_only") and e.get("run_start")]
+        last_run = max(rs_) if rs_ else None
+        for x in (mk or {}).get("starts") or ([mk["start"]] if (mk or {}).get("start") else []):
+            if isinstance(x, str) and ok_start(x) and (last_run is None or t(x).timestamp() >= last_run):   # 時刻で比べる（文字列では比べない）
+                kills.append(t(x))
     except Exception:  # noqa: BLE001
         pass
     # 台帳に無い取得の記録のファイルのうち、中の時刻がすべて強制終了の起動の70秒に入るものだけを「書き込みの途中で止まった」とみなす

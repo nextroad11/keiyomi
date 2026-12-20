@@ -306,15 +306,24 @@ def _run(ctx):
                     pend = [x for x in (mk.get("starts") or ([mk["start"]] if mk.get("start") else [])) if isinstance(x, str)]
                 except Exception:  # noqa: BLE001  読めない印：始めの時刻は分からないが、強制終了があったことは残す
                     pend = [None]
-                # 印は台帳で守られないので、記録に移すのは「記録を台帳に書けた最後の追加の起動」の始め以後に始まった起動だけ、新しい方から5つまで（偽の印で多くの起動を記録させない。第16回の監査 問題1）
+                # 印は台帳で守られないので、記録に移すのは「記録を台帳に書けた最後の追加の起動」の始め以後（時刻で比べる）に始まった起動だけ。
+                # 確認の道具は、さらに実行ログの控え（ANCHOR-EXTRA）のある始めだけを使う（第16回・第17回の監査）
                 try:
                     ent_ = prerace.read_ledger(D, date) or []; last_ = max(((e.get("run_start") or "") for e in ent_ if e.get("type") == "fetchlog" and e.get("extra_only")), default="")
                 except Exception:  # noqa: BLE001
                     last_ = ""
-                pend = [x for x in pend if x is None or (isinstance(x, str) and x >= last_ and x <= ctx["start"])][-5:]
+                def _ts(x):
+                    try:
+                        return dt.datetime.fromisoformat(x).timestamp()
+                    except Exception:  # noqa: BLE001
+                        return None
+                lo_, hi_ = (_ts(last_) if last_ else None), _ts(ctx["start"])
+                pend = [x for x in pend if x is None or (isinstance(x, str) and _ts(x) is not None and (lo_ is None or _ts(x) >= lo_) and hi_ is not None and _ts(x) <= hi_)][-60:]
                 for old in pend:
                     _note(ctx, "extra_killed", start=old)
             prerace._write(D, rel_m, {"starts": [x for x in pend if x] + [ctx["start"]]}); ctx["running_mark"] = str(mark)
+            # この起動の始めを実行ログに出す（外の控え）。確認の道具は、控えのある始めだけを強制終了の起動として使う（印や記録の偽造で判定不能に下げさせない。第17回の監査）
+            print(f"ANCHOR-EXTRA {date} start={ctx['start']}", flush=True)
             try:
                 _extra_only(ctx, cl, D, O, live, date, a.until)
             except Exception as e:  # noqa: BLE001  別の起動なので、これまでの取得には影響しない。記録だけ残す
