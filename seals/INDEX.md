@@ -1,6 +1,6 @@
 # 証拠一覧（evindex.py が自動で作る。手で書き換えない）
 
-件数 62。照合が合わないもの 4。封の台帳 SEALS.log：59 行、連鎖の問題 0、先頭の行の SHA-256 `2d2385a7e7fd668fb406cf6a0dcf50b5765e5c3cbf9e2872a2c10cb2c9a6ae3b`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 55 行（それより後ろの 4 行は、まだ外の基準が無い）。
+件数 66。照合が合わないもの 4。封の台帳 SEALS.log：63 行、連鎖の問題 0、先頭の行の SHA-256 `fda05a23702edc53549122246113979429daabcff0765d0f1588d7c3972e5227`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 59 行（それより後ろの 4 行は、まだ外の基準が無い）。
 
 「包みの終了コード」は evrun が包んだコマンドの終了コード（確認の道具の判定ではない）。「判定」は stdout.txt の最後の「結果:」の行。
 
@@ -56,10 +56,14 @@
 | runs | 20261221T045201-cmut7-e47b51ff-d9fe75 | cmut7-e47b51ff | 成功 | 0 |  | 2026-12-21T04:52:01 | e47b51ff | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | runs | 20261221T045255-selftest-interrupt-ignore-143802 | selftest-interrupt-ignore | 中断（SIGTERM を受けて止めた。終了コード -9） | -9 |  | 2026-12-21T04:52:55 | e47b51ff | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | runs | 20261221T045337-final-e47b51ff-test_collect_anchors-42443a | final-e47b51ff-test_collect_anchors | 成功 | 0 | 全項目合格 | 2026-12-21T04:53:37 | e47b51ff | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
-| runs | 20261221T045339-final-e47b51ff-test_prerace-5b7124 | final-e47b51ff-test_prerace | （記録なし） | None |  | 2026-12-21T04:53:39 | e47b51ff | 封なし | 欠損・不一致あり | MANIFEST なし |
+| runs | 20261221T045339-final-e47b51ff-test_prerace-5b7124 | final-e47b51ff-test_prerace | 成功 | 0 | 全項目合格 | 2026-12-21T04:53:39 | e47b51ff | 封と合う | 照合一致 |  |
 | runs | 20261221T045659-analyze2-day2-50653744935-3366eb | analyze2-day2-50653744935 | 成功 | 0 |  | 2026-12-21T04:56:59 | e47b51ff | 封と合う | 照合一致 |  |
 | runs | 20261221T045701-analyze2-day2-50653749513-9549a6 | analyze2-day2-50653749513 | 成功 | 0 |  | 2026-12-21T04:57:01 | e47b51ff | 封と合う | 照合一致 |  |
 | runs | 20261221T045708-analyze2-day1e-4ce039 | analyze2-day1e | 成功 | 0 |  | 2026-12-21T04:57:08 | e47b51ff | 封と合う | 照合一致 |  |
+| runs | 20261221T052236-final-e47b51ff-test_prerace_check-5a0b9f | final-e47b51ff-test_prerace_check | 中断（SIGTERM を受けて止めた。終了コード -9） | -9 |  | 2026-12-21T05:22:36 | e47b51ff | 封と合う | 照合一致 |  |
+| runs | 20261221T052300-cmut7-c77f52a3-3cd9a1 | cmut7-c77f52a3 | 成功 | 0 |  | 2026-12-21T05:23:00 | c77f52a3 | 封と合う | 照合一致 |  |
+| runs | 20261221T052422-final-c77f52a3-test_collect_anchors-98fb09 | final-c77f52a3-test_collect_anchors | 成功 | 0 | 全項目合格 | 2026-12-21T05:24:22 | c77f52a3 | 封と合う | 照合一致 |  |
+| runs | 20261221T052423-final-c77f52a3-test_prerace-a244e6 | final-c77f52a3-test_prerace | （記録なし） | None |  | 2026-12-21T05:24:23 | c77f52a3 | 封なし | 欠損・不一致あり | MANIFEST なし |
 | imported | audit7d_20261221 | 第7回 独立監査（領域D）の報告書全文と監査人の作業フォルダ（/tmp/audit7d の写し） | 条件つき合格 | None |  |  |  | 封と合う | 欠損・不一致あり | 不一致:work/ev/root/runs/T-symlink/stdout.txt; リンク:work/ev/root/runs/T-symlink/stdout.txt |
 | imported | audit_eval_v2_20261220 | 第9項 評価仕様v2の独立監査（全文と監査人の道具・出力） | 条件つき合格 | None |  |  |  | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | imported | correction_20261221_final3f926da2 | 訂正：final-3f926da2-test_prerace の状態（開発担当が途中で止めた） | 訂正 | None |  |  |  | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
