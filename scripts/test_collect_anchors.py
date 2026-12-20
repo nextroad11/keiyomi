@@ -10,7 +10,11 @@ GitHub にはアクセスしない。場面：
  8 ログの取得が失敗した試行の途中までの出力は、控えに使わない
  9 実行の一覧の範囲は、開催日の日本時間 0:00〜23:59:59（前日 15:00Z〜当日 14:59:59Z）
 10 実行の一覧を取れない：終了コード 2、UNREAD_RUNS=1（判定に進ませない）
-（第7回 開発担当の変異 D7:C1〜C12 で見逃した C2・C6・C8〜C12 を受けて 6〜10 と \\r の確かめを足した）
+11 動いてから取り消され、ログも読めない試行：読めない試行に数える（第7回の独立監査の変異 A2）
+12 時刻の後に空白が2つ以上ある行・中身にタブを含む行の偽の控えは集めない（同 A4・A6）
+13 時刻の直後が *** の行（隠された控え）・add-mask の行がある試行：読めない試行に数え、控えが隠された疑いとして出す（同 所見 2-A）
+14 一覧は main のブランチの実行だけ（同 所見 1-B。偽の gh は -b main でなければ空を返す）
+（第7回 開発担当の変異 D7:C1〜C12 で見逃した C2・C6・C8〜C12 を受けて 6〜10 と \\r の確かめを足した。11〜14 は独立監査の所見を受けて足した）
 """
 import json, os, subprocess, sys, tempfile, pathlib, textwrap
 
@@ -26,7 +30,9 @@ data = {
              {"databaseId": 5, "attempt": 1, "conclusion": "success", "status": "completed"},
              {"databaseId": 6, "attempt": 1, "conclusion": "failure", "status": "completed"},
              {"databaseId": 7, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
-             {"databaseId": 8, "attempt": 1, "conclusion": "failure", "status": "completed"}],
+             {"databaseId": 8, "attempt": 1, "conclusion": "failure", "status": "completed"},
+             {"databaseId": 9, "attempt": 1, "conclusion": "cancelled", "status": "completed"},
+             {"databaseId": 10, "attempt": 1, "conclusion": "success", "status": "completed"}],
     "jobs": {"1/1": [{"started_at": "2099-12-31T00:04:25Z", "completed_at": "2099-12-31T00:10:36Z", "status": "completed"}],
              "1/2": [{"started_at": "2099-12-31T00:18:48Z", "completed_at": "2099-12-31T00:31:12Z", "status": "completed"}],
              "2/1": [],
@@ -34,12 +40,20 @@ data = {
              "4/1": [{"started_at": "2099-12-31T01:00:00Z", "completed_at": "2099-12-31T01:05:00Z", "status": "completed"}],
              "5/1": None, "6/1": None,   # API の失敗
              "7/1": [{"started_at": None, "completed_at": None, "status": "queued"}],
-             "8/1": [{"started_at": "2099-12-31T02:00:00Z", "completed_at": "2099-12-31T02:05:00Z", "status": "completed"}]},
+             "8/1": [{"started_at": "2099-12-31T02:00:00Z", "completed_at": "2099-12-31T02:05:00Z", "status": "completed"}],
+             "9/1": [{"started_at": "2099-12-31T03:00:00Z", "completed_at": "2099-12-31T03:04:00Z", "status": "completed", "conclusion": "cancelled"}],
+             "10/1": [{"started_at": "2099-12-31T04:00:00Z", "completed_at": "2099-12-31T04:30:00Z", "status": "completed"}]},
     "logs": {"1/1": "day\tstep\t\ufeff2099-12-31T00:05:00.1Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00\nday\tstep\t2099-12-31T00:05:01Z x ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:05:00+09:00\n",
              "1/2": "day\tstep\t2099-12-31T00:20:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00\r\nday\tstep\t2099-12-31T00:20:01Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00\n",
              "2/1": "", "3/1": None, "4/1": "",
              "5/1": "day\tstep\t2099-12-31T00:40:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00\n", "6/1": None, "7/1": "",
-             "8/1": ["day\tstep\t2099-12-31T02:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T11:01:00+09:00\n"]}}   # 途中まで出して失敗
+             "8/1": ["day\tstep\t2099-12-31T02:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T11:01:00+09:00\n"],   # 途中まで出して失敗
+             "9/1": None,
+             "10/1": "day\tstep\t2099-12-31T04:01:00Z ANCHOR-EXTRA 20991231 start=2099-12-31T13:01:00+09:00\n"
+                     "day\tstep\t2099-12-31T04:02:00Z  ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T13:01:00+09:00\n"   # 空白2つ（偽）
+                     "day\tstep\t2099-12-31T04:03:00Z x\t2099-12-31T04:03:00Z ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T13:01:00+09:00\n"   # 中身にタブ（偽）
+                     "day\tstep\t2099-12-31T04:04:00Z git: ##[add-mask]ANCHOR-EXTRA-DONE\n"
+                     "day\tstep\t2099-12-31T04:05:00Z *** 20991231 start=2099-12-31T13:01:00+09:00\n"}}
 (W / "data.json").write_text(json.dumps(data))
 gh = W / "gh"
 gh.write_text(textwrap.dedent(f"""\
@@ -50,6 +64,7 @@ gh.write_text(textwrap.dedent(f"""\
         if os.environ.get("FAKE_LIST_FAIL"): sys.stderr.write("HTTP 502\\n"); sys.exit(1)
         # 実際の gh と同じく --created の範囲で絞る（範囲がずれると実行が欠ける）
         if a[a.index("--created") + 1] != "2099-12-30T15:00:00Z..2099-12-31T14:59:59Z": print("[]"); sys.exit(0)
+        if "-b" not in a or a[a.index("-b") + 1] != "main": print("[]"); sys.exit(0)
         print(json.dumps(d["list"])); sys.exit(0)
     if a[0] == "api":
         p = a[1].split("/"); k = p[5] + "/" + p[7]
@@ -71,14 +86,20 @@ raw = out.read_bytes(); assert b"\r" not in raw, raw
 anc = raw.decode().split("\n")[:-1]; kv = dict(l.split("=", 1) for l in p.stdout.splitlines() if "=" in l and l.split("=", 1)[0].isupper())
 assert anc == ["ANCHOR-EXTRA 20991231 start=2099-12-31T09:05:00+09:00", "ANCHOR-EXTRA 20991231 start=2099-12-31T09:20:00+09:00",
                "ANCHOR-EXTRA-DONE 20991231 start=2099-12-31T09:20:00+09:00",
-               "ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00"], anc
+               "ANCHOR-EXTRA 20991231 start=2099-12-31T09:40:00+09:00",
+               "ANCHOR-EXTRA 20991231 start=2099-12-31T13:01:00+09:00"], anc
+ok.append("12 時刻の後に空白が2つの行・中身にタブを含む行の偽の控えは集めない")
 ok.append("1・5 やり直した実行の試行1・2の両方の控えを集め、行の途中の偽の控えは集めない（BOM・\\r の行も読み、控えのファイルに \\r を残さない）")
 ok.append("6 ジョブの一覧を取れない試行でも、ログを読めれば控えを集める")
 ok.append("8 ログの取得が失敗した試行（途中まで出力あり）の控えは使わない")
-assert kv["UNREAD_RUNS"] == "4" and kv["ATTEMPTS"] == "9" and kv["RUNS"] == "8", kv
-ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8 の4つ）")
+assert kv["UNREAD_RUNS"] == "6" and kv["ATTEMPTS"] == "11" and kv["RUNS"] == "10" and kv["MASKED_RUNS"] == "1", kv
+assert "控えが隠された疑いのある試行: 実行 10 試行 1" in p.stdout, p.stdout
+ok.append("11 動いてから取り消され、ログも読めない試行は読めない試行に数える")
+ok.append("13 *** で始まる行・add-mask の行がある試行は読めない試行に数え、隠された疑いとして出す（MASKED_RUNS=1）")
+ok.append("14 一覧は main のブランチの実行だけ")
+ok.append("2・7 待ちの間に取り消された実行（ジョブなし・待ち行列のままのジョブ）は読めない試行に数えない（読めない試行は 3・4・6・8・9・10 の6つ）")
 sp = kv["UNREAD_SPANS"].split()
-assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and len(sp) == 4, sp
+assert "2099-12-31T00:10:44Z/2099-12-31T00:16:02Z" in sp and "2099-12-31T01:00:00Z/2099-12-31T01:05:00Z" in sp and "2099-12-31T02:00:00Z/2099-12-31T02:05:00Z" in sp and "2099-12-31T03:00:00Z/2099-12-31T03:04:00Z" in sp and "2099-12-31T04:00:00Z/2099-12-31T04:30:00Z" in sp and len(sp) == 6, sp
 assert [x for x in sp if x.startswith("none/")] and len([x for x in sp if x.startswith("none/")]) == 1, sp
 ok.append("3・4・6 ログが「log not found」・空の試行の時間は、ジョブの始め/終わり。ジョブの一覧も取れない試行は none/今（確認の道具は形の崩れた値として使わず、読めない試行の数で判定不能にする）")
 ok.append("9 実行の一覧の範囲は開催日の日本時間の1日（偽の gh は範囲が違えば空を返す）")

@@ -29,8 +29,11 @@ jobs:
         run: |
           # 試行ごとに集める（gh run view --log は最後の試行だけを返す）。読めない試行の時間はジョブの始め/終わり（実行の startedAt は待ち行列を含む）。
           # 第7回指示書 第3項：GitHub の試験用ブランチの実際の実行で確かめた（scripts/collect_anchors.py の説明）
-          python3 scripts/collect_anchors.py "$DAY" daily.yml /tmp/anchors.txt --repo ${{ github.repository }} | tee /tmp/collect.txt
-          grep -E '^(UNREAD_RUNS|UNREAD_SPANS|RUNS|ATTEMPTS)=' /tmp/collect.txt >> "$GITHUB_ENV"
+          # 控え集めが失敗しても（終了コード 0 以外）判定には進み、必ず「判定不能」以上にする（tee で終了コードを消さない。第7回の独立監査 所見 1-A）
+          rc=0; python3 scripts/collect_anchors.py "$DAY" daily.yml /tmp/anchors.txt --repo ${{ github.repository }} > /tmp/collect.txt 2>&1 || rc=$?
+          cat /tmp/collect.txt; echo "控え集めの終了コード: $rc"
+          grep -E '^(UNREAD_RUNS|UNREAD_SPANS|RUNS|ATTEMPTS|MASKED_RUNS)=' /tmp/collect.txt >> "$GITHUB_ENV" || true
+          if [ "$rc" != 0 ]; then echo "UNREAD_RUNS=1" >> "$GITHUB_ENV"; touch /tmp/anchors.txt; fi
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: scraper/requirements.txt }
       - run: pip install -r scraper/requirements.txt -r model/requirements.txt
