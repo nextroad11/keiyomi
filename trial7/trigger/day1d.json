@@ -1,0 +1,5 @@
+{"br": "trial7c", "races": 36, "first_min": 30, "gap_min": 2,
+ "note": "第3項 1・2・7、第4項、第7項：本番と同じループ（候補 a6d1611d）を GitHub の実行機で実時間に動かす。場面は第6回の負荷試験と同じ（遅い通信・通信の失敗・元データの書き込み不可・3連単70秒による追加の起動の連続した強制終了）に、取得の本体の SIGKILL を3回足した",
+ "events": [[40, "ctrl", {"latency": 2.0, "jitter": 0.5}], [45, "ctrl", {"latency": 0.3, "jitter": 0.2, "fail_rate": 0.3}], [49, "ctrl", {"latency": 0.3, "jitter": 0.2}],
+            [49, "rawro", 0], [51, "rawrw", 0], [60, "ctrl", {"latency": 0.3, "jitter": 0.2, "slow_kinds": {"pw158ou": 70}, "ignore_timeout": true}],
+            [64, "ctrl", {"latency": 0.3, "jitter": 0.2}], [70, "killmain", 5], [80, "killmain", 1], [90, "killmain", 15]]}
