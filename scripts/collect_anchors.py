@@ -24,7 +24,19 @@ import subprocess
 import sys
 
 LINE = re.compile(rb"^[^\t]*\t[^\t]*\t\S+ (ANCHOR[-A-Z]* .*)$")   # 行の始め（時刻の直後）の控えだけ（第18回の監査）
-MASKED = re.compile(rb"^[^\t]*\t[^\t]*\t\S+ \*\*\*")   # 時刻の直後が *** の行（控えが隠された印。第7回の独立監査 所見 2-A）
+BODY = re.compile(rb"^[^\t]*\t[^\t]*\t\S+ (.*)$")
+ANSI = re.compile(rb"\x1b\[[0-9;]*m")
+MPRE = re.compile(rb"(?:A(?:N(?:C(?:H(?:O(?:R)?)?)?)?)?)?\*\*\*")   # 行の始め（時刻の直後）が「ANCHOR の頭の部分＋***」
+
+
+def is_masked(l):
+    """控えが隠された印（第7回の独立監査 所見 2-A、再監査 所見1）：時刻の直後が *** か ANCHOR の頭の部分＋***（A***-EXTRA など）、
+    または ANCHOR と *** の両方を含む行（ANCHOR-EXTRA *** start=… など）。本番の daily のログにある url="***github.com…" の行は数えない"""
+    m = BODY.match(l)
+    if not m:
+        return False
+    b = ANSI.sub(b"", m.group(1))
+    return bool(MPRE.match(b)) or (b"ANCHOR" in b and b"***" in b)
 ADDMASK = re.compile(rb"add-mask", re.I)
 
 
@@ -48,10 +60,15 @@ def main(argv):
     branch = argv[argv.index("--branch") + 1] if "--branch" in argv else "main"
     d = dt.date(int(day[:4]), int(day[4:6]), int(day[6:]))
     lo = f"{(d - dt.timedelta(days=1)).isoformat()}T15:00:00Z"; hi = f"{d.isoformat()}T14:59:59Z"
-    rc, txt, err = gh(["run", "list", "-R", repo, "-w", wf, "--created", f"{lo}..{hi}", "-b", branch, "-L", "1000", "--json", "databaseId,attempt,conclusion,status"])
+    rc, txt, err = gh(["run", "list", "-R", repo, "-w", wf, "--created", f"{lo}..{hi}", "-b", branch, "-L", "1000", "--json", "databaseId,attempt,conclusion,status,event,headBranch"])
     if rc != 0:
         print("実行の一覧を取れない:", err.strip()[:200]); print("UNREAD_RUNS=1"); print("UNREAD_SPANS="); print("RUNS=0"); return 2
     runs = json.loads(txt or "[]")
+    EVENTS = {"schedule", "workflow_dispatch", "push"}   # daily.yml が動くきっかけ（予約・起動係・main への push）。フォークからの PR などは集めない（再監査 所見3）
+    other = [r for r in runs if r.get("event") not in EVENTS or r.get("headBranch") != branch]
+    runs = [r for r in runs if r not in other]
+    if other:
+        print(f"集めない実行（きっかけ・ブランチが違う）: {' '.join(str(r['databaseId']) + ':' + str(r.get('event')) for r in other)}")
     if "--runs" in argv:   # 試験用：決めた実行だけ（同じ日に別の試験用ブランチの実行がある場合）
         keep = {int(x) for x in argv[argv.index("--runs") + 1].split(",")}; runs = [r for r in runs if r["databaseId"] in keep]
     anchors = []; unread = 0; spans = []; n_att = 0; never = 0; masked = 0
@@ -67,7 +84,7 @@ def main(argv):
             rcl, lg, el = gh(["run", "view", str(rid), "-R", repo, "--log", "--attempt", str(a)], binary=True)
             lines = [l.rstrip(b"\r") for l in lg.split(b"\n")] if rcl == 0 else []
             got = [m.group(1).decode("utf-8", "replace") for m in (LINE.match(l) for l in lines) if m]
-            hid = sum(1 for l in lines if MASKED.match(l) or ADDMASK.search(l))
+            hid = sum(1 for l in lines if is_masked(l) or ADDMASK.search(l))
             if hid:
                 masked += 1; anchors += got
                 print(f"控えが隠された疑いのある試行: 実行 {rid} 試行 {a}（*** で始まる行・add-mask の行 {hid}）")
