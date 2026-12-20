@@ -1,0 +1,8 @@
+02:10:00 開始 コード=bbc23902e057cc0c38004913f086d3e1ef54d875 場面=trial7/trigger/day2.json レース数=36 実行=50653744935/1
+02:50:00 場面：通信 {"latency": 2.0, "jitter": 0.5}
+02:55:01 場面：通信 {"latency": 0.3, "jitter": 0.2, "fail_rate": 0.3}
+02:59:01 場面：通信 {"latency": 0.3, "jitter": 0.2}
+03:10:01 場面：通信 {"latency": 0.3, "jitter": 0.2, "slow_kinds": {"pw158ou": 70}, "ignore_timeout": true}
+03:14:01 場面：通信 {"latency": 0.3, "jitter": 0.2}
+04:02:19 ループ終了 0
+04:02:19 終わり
