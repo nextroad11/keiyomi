@@ -1,5 +1,5 @@
-name: 試験7 変異テストの流し直し（最終候補 e47b51ff（prerace）、第7回指示書 第6項）
-# trial7/mut2.go に変化を push すると動く。対象のコードは e47b51ff のコミットそのもの（取り出して確かめる）。結果は trial7-evidence の mut/<実行>/ に置く。
+name: 試験7 変異テストの流し直し（最終候補 c77f52a3（prerace）、第7回指示書 第6項）
+# trial7/mut2.go に変化を push すると動く。対象のコードは c77f52a3 のコミットそのもの（取り出して確かめる）。結果は trial7-evidence の mut/<実行>/ に置く。
 # 本番の実行を待たせないよう、同時に動くジョブは8つまで。JRA にはアクセスしない（テストは偽のサイト・試験用の合言葉）。
 on:
   push:
@@ -19,13 +19,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.sha }}", path: tools }
       - uses: actions/checkout@v4
-        with: { ref: e47b51ff55c4a28485ff03759278949710f1e0a8, path: base }
+        with: { ref: c77f52a3a54a47d5d726b770cd3fc03e2fc941d2, path: base }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt pyyaml
       - name: 基準
         run: |
-          test "$(git -C base rev-parse HEAD)" = e47b51ff55c4a28485ff03759278949710f1e0a8; rm -rf base/.git; mkdir -p out
+          test "$(git -C base rev-parse HEAD)" = c77f52a3a54a47d5d726b770cd3fc03e2fc941d2; rm -rf base/.git; mkdir -p out
           MUT_BASE=$PWD/base MUT_SRC_DIR=$PWD/tools/trial7/mut/src EV7_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial7/mut/mutall.py run DEV:M0
           grep -q '"result": "基準の合格"' out/results.jsonl
   shard:
@@ -41,13 +41,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.sha }}", path: tools }
       - uses: actions/checkout@v4
-        with: { ref: e47b51ff55c4a28485ff03759278949710f1e0a8, path: base }
+        with: { ref: c77f52a3a54a47d5d726b770cd3fc03e2fc941d2, path: base }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt pyyaml
       - name: 変異（担当 ${{ matrix.i }}/24）
         run: |
-          test "$(git -C base rev-parse HEAD)" = e47b51ff55c4a28485ff03759278949710f1e0a8
+          test "$(git -C base rev-parse HEAD)" = c77f52a3a54a47d5d726b770cd3fc03e2fc941d2
           (cd tools && sha256sum -c trial7/mut/src/SHA256SUMS)
           mkdir -p out; rm -rf base/.git
           MUT_BASE=$PWD/base MUT_SRC_DIR=$PWD/tools/trial7/mut/src EV7_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial7/mut/mutall.py run ALL --worker ${{ matrix.i }}/24
