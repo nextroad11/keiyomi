@@ -61,7 +61,7 @@ def main(argv, root=ROOT, out=print) -> int:
         cant.append(f"最後の控えは {max(n for n, _ in anch['anchors'])} 行目まで、台帳は {len(ent)} 行：控えより後ろの行は判定できない（最後の保存の控えが集まっていない）")
     unread_runs = int(os.environ.get("UNREAD_RUNS", "0") or 0)
     if unread_runs:
-        cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている")
+        cant.append(f"実行ログを読めなかった実行が {unread_runs} 回ある：その分の控えが欠けている（その時間：{os.environ.get('UNREAD_SPANS') or '渡されていない'}）")
     if not anch["schedules"]:
         cant.append("予定の控え（ANCHOR-SCHEDULE の行）が無い：予定の差し替えは判定できない")
     # 台帳ができる前に書かれた取得の記録（before_ledger）：そのとき実行ログに出した控え（ANCHOR-PRE）と台帳の行のハッシュを照合する（第6回指示書 第3項）
@@ -70,27 +70,43 @@ def main(argv, root=ROOT, out=print) -> int:
     # 控え（ANCHOR-PRE）は2種類：取得の回が保存の前に出すもの（src=run）と、保存の後に出すもの。data に置かれた（保存された）記録だけが外から書き換えられるので、
     # 保存の後の控えの値は、必ずどれかの取得の回の控えにあり（その回が書いた値）、1つだけで、台帳の行と合うこと。保存の前の控えにしか無い値は、保存されないまま
     # ランナーが落ちた回のものでありうるので、2つあっても異常にしない（第18回の監査 指摘4。書き換えは保存の後の控えで見つかる）
-    logs_gap0 = int(os.environ.get("UNREAD_RUNS", "0") or 0)
+    for l_ in (anch.get("malformed") or [])[:5]:
+        bad0.append(f"形の崩れた控えの行がある（data から来た文字で崩れた・偽の行）：{l_[:120]}")
+    spans0 = _unread_spans()
+    def rec_in_spans(f_):   # その記録の中の時刻が全部、ログを読めない実行の時間の中にあるか（その記録を書いた回のログが読めない、と言える場合だけ判定不能にする。第20回の監査 指摘2）
+        c_ = _read_quiet(D, f"fetchlog/{date}/{f_}") or {}
+        ts_ = [x.get("t") for x in (c_.get("events") or []) + (c_.get("notes") or []) if isinstance(x, dict) and x.get("t")]
+        try:
+            return bool(ts_) and bool(spans0) and all(any(a_ <= dt.datetime.fromisoformat(x).timestamp() <= b_ for a_, b_ in spans0) for x in ts_)
+        except Exception:  # noqa: BLE001
+            return False
     pr_run = anch.get("pre_run") or {}; pr_post = anch.get("pre_post") or {}
+    untrusted = set()   # 外の控えで確かめられない台帳の前の記録：その notes は、時点が無い理由に使わない（第20回の監査 指摘1）
     for f_ in sorted((anch.get("pre") or {})):
         if ent and f_ not in in_ledger:
             bad0.append(f"台帳の前の取得の記録 {f_} は控え（ANCHOR-PRE）にあるのに、台帳に無い（台帳ができる前の削除）")
         P_, R_ = pr_post.get(f_, set()), pr_run.get(f_, set())
         if len(P_) > 1:
-            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）が {len(P_)} 通りある（保存された後の書き換え）")
-        elif P_ and not P_ <= R_:   # 取得の回の控えが1つも無いのは、その回のログが読めない日だけ判定不能（取得の回の控えがあるのに合わなければ異常。第19回の監査）
-            (cant if (logs_gap0 and not R_) else bad0).append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）の値が、どの取得の回の控えにも無い（保存された後の書き換え）" + ("。ただし取得の回のログが読めない日なので判定できない" if (logs_gap0 and not R_) else ""))
+            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）が {len(P_)} 通りある（保存された後の書き換え）"); untrusted.add(f_)
+        elif P_ and not P_ <= R_:   # 取得の回の控えが1つも無く、記録の時刻がログを読めない実行の時間の中にあるときだけ判定不能（第19回・第20回の監査）
+            sp_ = not R_ and rec_in_spans(f_); untrusted.add(f_)
+            (cant if sp_ else bad0).append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）の値が、どの取得の回の控えにも無い（保存された後の書き換え）" + ("。ただし記録の時刻がログを読めない実行の時間の中なので判定できない" if sp_ else ""))
     for e in ent or []:
         if e.get("type") != "fetchlog" or e.get("file") not in (anch.get("pre") or {}):
             continue
         f_ = e["file"]; P_, R_ = pr_post.get(f_, set()), pr_run.get(f_, set())
         if P_ and e.get("sha256") not in P_:   # 保存された記録（控えあり）と、台帳の行（台帳の前の行でも、番号を使い回した後の行でも）が合わない（第17回の監査 問題4）
-            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）と、同じ番号の台帳の行のハッシュが合わない（台帳ができる前の削除・書き換え）")
+            bad0.append(f"台帳の前の取得の記録 {f_} の保存の後の控え（ANCHOR-PRE）と、同じ番号の台帳の行のハッシュが合わない（台帳ができる前の削除・書き換え）"); untrusted.add(f_)
         elif not P_ and e.get("before_ledger") and e.get("sha256") not in R_:
-            bad0.append(f"台帳の前の取得の記録 {f_} が、取得の回の控え（ANCHOR-PRE）のどれとも合わない（台帳ができる前の書き換え）")
-    for e in ent or []:
+            bad0.append(f"台帳の前の取得の記録 {f_} が、取得の回の控え（ANCHOR-PRE）のどれとも合わない（台帳ができる前の書き換え）"); untrusted.add(f_)
+    for e in ent or []:   # 控えが1つも無い台帳の前の記録：本物なら、書いた回のログに src=run の控えが必ず出る。ログを読めない実行の時間の中の記録だけ判定不能、ほかは足された記録として異常（第20回の監査 指摘1）
         if e.get("type") == "fetchlog" and e.get("before_ledger") and not (anch.get("pre") or {}).get(e.get("file")):
-            cant.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い：台帳ができる前の書き換えは判定できない")
+            untrusted.add(e.get("file"))
+            if rec_in_spans(e.get("file")):
+                cant.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い（記録の時刻がログを読めない実行の時間の中）：台帳ができる前の書き換え・追加は判定できない")
+            else:
+                bad0.append(f"台帳の前の取得の記録 {e.get('file')} は外の控え（ANCHOR-PRE）が無い：書いた回のログに控えが無い記録（台帳ができる前に足された記録）")
+    anch = {**anch, "untrusted_pre": untrusted}
     if any(e.get("file") for e in pages) and R is None:
         cant.append("元データのフォルダが無い：元データの書き換え・削除は判定できない")
     bad = prerace.verify(D, R, date, anch, check_raw=R is not None)
@@ -167,6 +183,17 @@ def _read_quiet(D, rel):
 
 def _norm(x):
     return json.loads(json.dumps(x, ensure_ascii=False, sort_keys=True))
+
+
+def _unread_spans():
+    """動いたのにログを読めない実行の時間（ワークフローが UNREAD_SPANS に「始め/終わり」を空白で並べて渡す）。形の崩れた値は使わない"""
+    spans = []
+    for sp in (os.environ.get("UNREAD_SPANS") or "").split():
+        try:
+            a_, b_ = sp.split("/"); spans.append((dt.datetime.fromisoformat(a_.replace("Z", "+00:00")).timestamp(), dt.datetime.fromisoformat(b_.replace("Z", "+00:00")).timestamp()))
+        except Exception:  # noqa: BLE001
+            pass
+    return spans
 
 
 def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
@@ -325,7 +352,8 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
     # 取れなかった記録（failed がそのレースに90秒以内）、発走予定以後のページ（結果の段・発走をまたぐ取得）は除く
     # 除外・判定不能の根拠に使う記録は、台帳にハッシュがある取得の記録のファイルのものだけ（台帳に無いファイルの記録は、足された改変でありうる。第13回の監査 A）
     listed = {e["file"] for e in ent if e.get("type") == "fetchlog"}
-    fl_notes = [n for f in prerace._chunks(D, "fetchlog", date) if f.name in listed for n in (_read_quiet(D, f"fetchlog/{date}/{f.name}") or {}).get("notes", [])]
+    untr = (anch or {}).get("untrusted_pre") or set()   # 外の控えで確かめられない台帳の前の記録の notes は使わない（第20回の監査 指摘1）
+    fl_notes = [n for f in prerace._chunks(D, "fetchlog", date) if f.name in listed and f.name not in untr for n in (_read_quiet(D, f"fetchlog/{date}/{f.name}") or {}).get("notes", [])]
     unlisted = [f.name for f in prerace._chunks(D, "fetchlog", date) if f.name not in listed]
     # 取得の記録の書き直しに失敗した回：書き直しで足すはずだった記録（原因）は台帳の行に入っている（台帳で守られる）
     for e in ent:
@@ -362,12 +390,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
     anchored -= done_
     # その日の実行ログが欠けている（読めない・取り消された実行がある）ときは、控えの無い記録も使い、判定不能の理由に出す（本物の強制終了を誤報にしない。第18回の監査 指摘3）
     # 欠けとして扱うのは、動いたのにログを読めない実行（UNREAD_SPANS：その実行の始め/終わり）の時間の中の始めだけ（取り消されて一度も動いていない実行は数えない。第19回の監査 指摘1）
-    spans = []
-    for sp in (os.environ.get("UNREAD_SPANS") or "").split():
-        try:
-            a_, b_ = sp.split("/"); spans.append((dt.datetime.fromisoformat(a_.replace("Z", "+00:00")).timestamp(), dt.datetime.fromisoformat(b_.replace("Z", "+00:00")).timestamp()))
-        except Exception:  # noqa: BLE001  形の崩れた時間は使わない
-            pass
+    spans = _unread_spans()
     def ok_start(x, note=False):
         try:
             ts_ = t(x).timestamp()
@@ -403,8 +426,21 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
         if ts and all(in_kill(x) for x in ts):
             oks = [e for e in c.get("events", []) if e.get("ok")]
             kill_chunks.append((nm, len(oks), [(prerace.kind_of(e.get("cname") or ""), e.get("bytes")) for e in oks]))
-    def killed(when):
-        return any(k <= when < _edge(k) for k in kills)
+    # 台帳のページを、その後に続く取得の記録の行（その回）に結びつける。強制終了の起動のページとみなすのは、その起動自身の回（extra_only・run_start が始めと同じ）のページだけ
+    # （本体の回のページは、どの強制終了でも判定不能に回さない。第20回の監査 指摘3）
+    kill_ts = {k.timestamp() for k in kills}; run_of = {}; buf_ = []
+    for e_ in ent:
+        if e_.get("type") == "page":
+            buf_.append(e_.get("i"))
+        elif e_.get("type") == "fetchlog":
+            rs_ = None
+            if e_.get("extra_only") and e_.get("run_start"):
+                try: rs_ = t(e_["run_start"]).timestamp()
+                except Exception: rs_ = None  # noqa: E701
+            for i_ in buf_: run_of[i_] = rs_
+            buf_ = []
+    def killed(e_):
+        return run_of.get(e_.get("i")) in kill_ts
     tf_at = {}; ex_at = {}; ex_span = {}
     for rid, r in races.items():
         tf_at[rid] = [t(v["at"]) for m, v in (r.get("tf") or {}).items() if v and str(m).isdigit()]
@@ -424,7 +460,7 @@ def coverage_check(D, O, R, date, live, exl, ent, cant, anch=None):
                 used = any(dn - dt.timedelta(seconds=1) <= a <= dn + dt.timedelta(seconds=1) for a in tf_at.get(rid, []) + ex_at.get(rid, []))
             else:
                 used = any(f <= e["t"] <= l for f, l in ex_span.get(rid, []))
-            if not used and not noted(rid, dn) and killed(dn):
+            if not used and not noted(rid, dn) and killed(e):
                 cant.append(f"{rid} {'単複' if kind == 'pw151ou' else '3連複'}：強制終了された追加の起動のページ（{e['t'][11:19]}）が時点に使われていない（書き込みの途中で止まったため。改変かどうか判定できない）")
             elif not used and not noted(rid, dn):
                 n_unused += 1; bad.append(f"{rid} {'単複' if kind == 'pw151ou' else '3連複'}：台帳にある発走前のページ（{e['t'][11:19]}）が、どの時点にも使われていない（時点の削除。ただし、その分の実行ログに「追加の時点を打ち切り」があれば、書き込みの途中で打ち切られた可能性が先）")

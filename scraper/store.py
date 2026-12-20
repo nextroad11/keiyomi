@@ -90,9 +90,12 @@ class _AnchorGuard:
                 out.append(part); self._bol = True; continue
             if part:   # 制御文字（NUL など）は見える形に替える（控えを集める grep にログを捨てさせない。第19回の監査 指摘3）
                 part = _CTRL.sub(lambda m_: "\\x%02x" % ord(m_.group()), part)
-            if part and self._bol and part.lstrip().startswith(_MARKED):   # 控え・ワークフローのコマンド（::）・ログの印（##[）の形の行（第19回の監査 指摘2）
+            if part:   # 行の途中の旧形式のコマンド（##[）も崩す（第20回の監査 指摘4）
+                part = part.replace("##[", "##・[")
+            st_ = part.lstrip()
+            if part and self._bol and st_ and (st_.startswith(_MARKED) or any(m_.startswith(st_) for m_ in _MARKED)):   # 控え・ワークフローのコマンド（::）・ログの印（##[）の形の行。書き込みが分かれて途中で切れた形（ANC・: など）も（第19回・第20回の監査）
                 part = "・" + part
-            if part:
+            if st_:   # 空白だけの断片では、行の始めの状態を消さない
                 self._bol = False
             out.append(part)
         return self._s.write("".join(out))

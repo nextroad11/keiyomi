@@ -31,7 +31,7 @@ jobs:
           prev=$(date -u -d "$day -1 day" +%Y-%m-%d)
           # その開催日（日本時間）に始まった「開催日の取得」の実行を、日付で絞って全部（件数の上限に頼らない）
           nc=0
-          gh run list -R ${{ github.repository }} -w daily.yml --created "${prev}T15:00:00Z..${day}T14:59:59Z" -L 1000 --json databaseId,conclusion,startedAt,updatedAt --jq '.[]|"\(.databaseId) \(.conclusion) \(.startedAt) \(.updatedAt)"' > /tmp/runs.txt; spans=""
+          gh run list -R ${{ github.repository }} -w daily.yml --created "${prev}T15:00:00Z..${day}T14:59:59Z" -L 1000 --json databaseId,conclusion,startedAt,updatedAt --jq '.[]|"\(.databaseId) \(.conclusion // "" | if . == "" then "none" else . end) \(.startedAt // "none") \(.updatedAt // "none")"' > /tmp/runs.txt; spans=""   # 空の欄で read の欄がずれないよう none を入れる（第20回の監査 指摘5）
           while read -r id concl st en; do
             [ -z "$id" ] && continue
             n=$((n+1))
@@ -40,6 +40,7 @@ jobs:
             else ng=$((ng+1)); spans="$spans $st/$en"; fi   # 動いたのにログを読めない実行：その実行の時間（始め/終わり）を確認の道具に渡す（第19回の監査 指摘1）
           done < /tmp/runs.txt
           echo "その日の実行 $n 回（ログを読めなかった実行 $ng 回、取り消されてログの無い実行 $nc 回）、控えの行数: $(wc -l < /tmp/anchors.txt)"
+          echo "ログを読めなかった実行の時間（始め/終わり）:${spans:- なし}"
           [ "$nc" -gt 0 ] && echo "注意：取り消された実行のログは確かめられない。途中まで動いてから取り消された実行なら、その分の控えが欠けている（通知で届いた先頭ハッシュと見比べること）"
           echo "UNREAD_RUNS=$ng" >> "$GITHUB_ENV"; echo "UNREAD_SPANS=$spans" >> "$GITHUB_ENV"; echo "RUNS=$n" >> "$GITHUB_ENV"   # 取り消されてログの無い実行は一度も動いていない（控えも書き込みも無い）ので、欠けとして数えない（第19回の監査 指摘1）
       - uses: actions/setup-python@v5

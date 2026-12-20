@@ -243,7 +243,10 @@ def parse_anchors(text: str, date: str) -> dict:
             pre.setdefault(f, set()).add(h); (pre_run if src else pre_post).setdefault(f, set()).add(h)
     extra = {x for d, x in EXTRA_RE.findall(text) if d == date}
     done = {x for d, x in DONE_RE.findall(text) if d == date}
-    return {"anchors": a, "snap": sn, "schedules": s, "pre": pre, "pre_run": pre_run, "pre_post": pre_post, "extra": extra, "extra_done": done}
+    # その日の控えの行（ANCHOR… 日付 で始まる）なのに、どの形にも合わない行（data から来た文字で崩れた行など）。確認の道具は異常として出す（第20回の監査 指摘7）
+    regs = (ANCHOR_RE, SNAP_RE, SCHED_RE, PRE_RE, EXTRA_RE, DONE_RE)
+    bad_lines = [l for l in text.split("\n") if re.match(r"ANCHOR[-A-Z]* " + re.escape(date) + r"\b", l) and not any(r.match(l) for r in regs)]
+    return {"malformed": bad_lines, "anchors": a, "snap": sn, "schedules": s, "pre": pre, "pre_run": pre_run, "pre_post": pre_post, "extra": extra, "extra_done": done}
 
 
 def verify(D, R, date: str, anchors: dict | None = None, check_raw=True) -> list:
