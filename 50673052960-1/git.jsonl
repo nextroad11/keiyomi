@@ -1,0 +1,1434 @@
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801001.275494308, "end": 1797801001.554424899, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801060.849711124, "end": 1797801061.020109074, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801120.161346071, "end": 1797801120.315596884, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801180.445066414, "end": 1797801180.612046124, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801240.732110743, "end": 1797801240.912760518, "rc": 0}
+{"git": "-C data add -A", "start": 1797801272.038921921, "end": 1797801272.043916051, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797801272.051744609, "end": 1797801272.056414168, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:14", "start": 1797801272.067804567, "end": 1797801272.072417501, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797801272.080343489, "end": 1797801272.085073171, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801272.092812634, "end": 1797801272.097467506, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.105254104, "end": 1797801272.109871546, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801272.117539004, "end": 1797801272.122244571, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.130193993, "end": 1797801272.134827104, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801272.142531491, "end": 1797801272.147211048, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801272.154929963, "end": 1797801272.159608659, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.167787470, "end": 1797801272.172378653, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801272.179985507, "end": 1797801272.184649506, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.192681594, "end": 1797801272.197264882, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801272.205008822, "end": 1797801272.209692478, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801272.217350507, "end": 1797801272.222056935, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.229955034, "end": 1797801272.234613663, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801272.242449164, "end": 1797801272.247223788, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.255032259, "end": 1797801272.259668327, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801272.267355591, "end": 1797801272.272057441, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801272.280008766, "end": 1797801272.284685850, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.292418069, "end": 1797801272.297090344, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801272.304793047, "end": 1797801272.309407232, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801272.317141504, "end": 1797801272.321710706, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801272.329604735, "end": 1797801272.334268654, "rc": 128}
+{"git": "-C odds add -A", "start": 1797801272.342009629, "end": 1797801272.346613416, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797801272.354300029, "end": 1797801272.358917881, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:14", "start": 1797801272.369994695, "end": 1797801272.374605214, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797801272.382492451, "end": 1797801272.387256517, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801272.395012339, "end": 1797801272.399743894, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.407543638, "end": 1797801272.412139210, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801272.419843611, "end": 1797801272.424558429, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.432365366, "end": 1797801272.437004919, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801272.444713765, "end": 1797801272.449386621, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801272.457278437, "end": 1797801272.462041721, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.469816859, "end": 1797801272.474435213, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801272.482179945, "end": 1797801272.486828355, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.494584346, "end": 1797801272.499190318, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801272.506823281, "end": 1797801272.511402592, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801272.519043330, "end": 1797801272.523705144, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.531442282, "end": 1797801272.536054033, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801272.543747778, "end": 1797801272.548369508, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.556164656, "end": 1797801272.560777038, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801272.568721972, "end": 1797801272.573370122, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801272.581119502, "end": 1797801272.585777500, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.593503266, "end": 1797801272.598116921, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801272.605891809, "end": 1797801272.610692964, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801272.618465419, "end": 1797801272.623073764, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801272.630826890, "end": 1797801272.635483455, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801300.654105621, "end": 1797801300.820285763, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801360.942733520, "end": 1797801361.117468267, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801420.241767113, "end": 1797801420.391859718, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801480.515531599, "end": 1797801480.667469569, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801540.790991408, "end": 1797801540.947769683, "rc": 0}
+{"git": "-C data add -A", "start": 1797801572.063532368, "end": 1797801572.068473686, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797801572.076381383, "end": 1797801572.081189859, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:19", "start": 1797801572.092353731, "end": 1797801572.097092732, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797801572.105086009, "end": 1797801572.109779795, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801572.117450157, "end": 1797801572.122165161, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.129992337, "end": 1797801572.134589922, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801572.142323925, "end": 1797801572.146992080, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.154733817, "end": 1797801572.159297969, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801572.167090671, "end": 1797801572.171777144, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801572.179491707, "end": 1797801572.184186144, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.191996710, "end": 1797801572.196581391, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801572.204272200, "end": 1797801572.208950768, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.216891232, "end": 1797801572.221562765, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801572.229328381, "end": 1797801572.234033857, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801572.241810779, "end": 1797801572.246534311, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.254309931, "end": 1797801572.258962759, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801572.266735542, "end": 1797801572.271410904, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.279246822, "end": 1797801572.283817727, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801572.291484416, "end": 1797801572.296139930, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801572.304775169, "end": 1797801572.310475738, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.319320864, "end": 1797801572.323949628, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801572.331597179, "end": 1797801572.336337961, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801572.344190085, "end": 1797801572.348801155, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801572.356490883, "end": 1797801572.361220766, "rc": 128}
+{"git": "-C odds add -A", "start": 1797801572.368944639, "end": 1797801572.373568011, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797801572.381253963, "end": 1797801572.385938230, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:19", "start": 1797801572.397033440, "end": 1797801572.401689584, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797801572.409580721, "end": 1797801572.414233088, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801572.421940199, "end": 1797801572.426586165, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.434710028, "end": 1797801572.439268720, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801572.446946727, "end": 1797801572.451619212, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.459581912, "end": 1797801572.464306866, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801572.472153268, "end": 1797801572.476911893, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801572.484587327, "end": 1797801572.489302121, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.497101534, "end": 1797801572.501721621, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801572.509366327, "end": 1797801572.514022942, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.521746314, "end": 1797801572.526592239, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801572.534219967, "end": 1797801572.538873987, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801572.546506639, "end": 1797801572.551200583, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.559049029, "end": 1797801572.563601820, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801572.571331756, "end": 1797801572.576059733, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.583932657, "end": 1797801572.588545560, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801572.596212316, "end": 1797801572.600963058, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801572.608895670, "end": 1797801572.613657873, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.621485531, "end": 1797801572.626125104, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801572.633846644, "end": 1797801572.638527954, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801572.646352145, "end": 1797801572.650920064, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801572.658590493, "end": 1797801572.663331981, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801600.681756342, "end": 1797801600.869818705, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801661.004489115, "end": 1797801661.168123944, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801720.290610006, "end": 1797801720.439475062, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801780.569870283, "end": 1797801780.729780846, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801840.867352074, "end": 1797801841.028716073, "rc": 0}
+{"git": "-C data add -A", "start": 1797801872.144820622, "end": 1797801872.149655217, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797801872.157510637, "end": 1797801872.162205230, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:24", "start": 1797801872.173389679, "end": 1797801872.178024261, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797801872.185898636, "end": 1797801872.190506555, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801872.198210162, "end": 1797801872.202845193, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.210604383, "end": 1797801872.215185713, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801872.222957526, "end": 1797801872.227590153, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.235386672, "end": 1797801872.239994753, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801872.247749025, "end": 1797801872.252429090, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801872.260169363, "end": 1797801872.264872562, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.272710520, "end": 1797801872.277251115, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801872.284927921, "end": 1797801872.289549046, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.297344712, "end": 1797801872.301987067, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801872.309741378, "end": 1797801872.314376570, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801872.322118206, "end": 1797801872.326861400, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.334750283, "end": 1797801872.339396836, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801872.347267193, "end": 1797801872.351935918, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.359785635, "end": 1797801872.364361887, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801872.372050506, "end": 1797801872.376714471, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797801872.384366200, "end": 1797801872.389044541, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.396846241, "end": 1797801872.401451397, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797801872.409251551, "end": 1797801872.413959800, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797801872.421728698, "end": 1797801872.426292375, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797801872.433976065, "end": 1797801872.438590779, "rc": 128}
+{"git": "-C odds add -A", "start": 1797801872.446270949, "end": 1797801872.450938562, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797801872.458786186, "end": 1797801872.463464839, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:24", "start": 1797801872.474797015, "end": 1797801872.479435784, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797801872.487404916, "end": 1797801872.492125673, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801872.499822240, "end": 1797801872.504428708, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.512186727, "end": 1797801872.516800679, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801872.524473856, "end": 1797801872.529147251, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.536876514, "end": 1797801872.541463676, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801872.549128318, "end": 1797801872.553778067, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801872.561402635, "end": 1797801872.566083842, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.573794662, "end": 1797801872.578353140, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801872.586043581, "end": 1797801872.590794434, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.598556024, "end": 1797801872.603157263, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801872.610957278, "end": 1797801872.615751086, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801872.625381633, "end": 1797801872.630396193, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.638370941, "end": 1797801872.643031871, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801872.650699725, "end": 1797801872.655340345, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.663221769, "end": 1797801872.667841723, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801872.675487114, "end": 1797801872.680230818, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797801872.688003358, "end": 1797801872.692654701, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.700394928, "end": 1797801872.704994563, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797801872.712622143, "end": 1797801872.717265460, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797801872.725075829, "end": 1797801872.729652642, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797801872.737330876, "end": 1797801872.742072111, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801900.760752788, "end": 1797801900.918205433, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797801960.061459492, "end": 1797801960.244415095, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802020.369188437, "end": 1797802020.533227905, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802080.662817624, "end": 1797802080.820195920, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802140.946314445, "end": 1797802141.122379820, "rc": 0}
+{"git": "-C data add -A", "start": 1797802172.241568009, "end": 1797802172.246564796, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797802172.254452394, "end": 1797802172.259195465, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:29", "start": 1797802172.270452565, "end": 1797802172.275274111, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797802172.283428222, "end": 1797802172.288339509, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802172.296209499, "end": 1797802172.300929908, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.308754141, "end": 1797802172.313334959, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802172.321047860, "end": 1797802172.325766845, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.333549642, "end": 1797802172.338159174, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802172.345945933, "end": 1797802172.350608914, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802172.358401715, "end": 1797802172.363153511, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.370988741, "end": 1797802172.375494849, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802172.383172164, "end": 1797802172.387933658, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.395697070, "end": 1797802172.400260364, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802172.407884458, "end": 1797802172.412498597, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802172.420221378, "end": 1797802172.424924974, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.432613260, "end": 1797802172.437240243, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802172.444961110, "end": 1797802172.449727133, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.457571200, "end": 1797802172.462233679, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802172.470110929, "end": 1797802172.474853638, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802172.482744753, "end": 1797802172.487391454, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.495188132, "end": 1797802172.499865615, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802172.507602560, "end": 1797802172.512261039, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802172.520032077, "end": 1797802172.524693431, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802172.532467386, "end": 1797802172.537160800, "rc": 128}
+{"git": "-C odds add -A", "start": 1797802172.544860755, "end": 1797802172.549496361, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797802172.557241102, "end": 1797802172.561954893, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:29", "start": 1797802172.573175034, "end": 1797802172.577880109, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797802172.585805277, "end": 1797802172.590481282, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802172.598242789, "end": 1797802172.602928753, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.610695493, "end": 1797802172.615250703, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802172.622959508, "end": 1797802172.627663741, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.635457123, "end": 1797802172.640034364, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802172.647675829, "end": 1797802172.652287486, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802172.660065964, "end": 1797802172.664752961, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.672542625, "end": 1797802172.677139533, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802172.684868674, "end": 1797802172.689474989, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.697233245, "end": 1797802172.701826105, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802172.709527733, "end": 1797802172.714224828, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802172.721963379, "end": 1797802172.726613545, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.734388227, "end": 1797802172.738996707, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802172.746619820, "end": 1797802172.751278062, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.759010329, "end": 1797802172.763581929, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802172.771321661, "end": 1797802172.775990252, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802172.783613886, "end": 1797802172.788298226, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.796087942, "end": 1797802172.800673599, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802172.808339832, "end": 1797802172.813094824, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802172.820837131, "end": 1797802172.825429470, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802172.833192235, "end": 1797802172.837902384, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802200.856739280, "end": 1797802201.026292737, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802260.176294041, "end": 1797802260.321210021, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802320.460518568, "end": 1797802320.633211772, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802380.756812388, "end": 1797802380.915008981, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802440.046557357, "end": 1797802440.200766642, "rc": 0}
+{"git": "-C data add -A", "start": 1797802471.319175375, "end": 1797802471.324065784, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797802471.331908031, "end": 1797802471.336612298, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:34", "start": 1797802471.347819276, "end": 1797802471.352519701, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797802471.360506268, "end": 1797802471.365192513, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802471.372959158, "end": 1797802471.377596380, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.385450374, "end": 1797802471.390033644, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802471.397726791, "end": 1797802471.402411430, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.410216679, "end": 1797802471.414752740, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802471.422379261, "end": 1797802471.427052781, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802471.434784025, "end": 1797802471.439481164, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.447368505, "end": 1797802471.452036213, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802471.460192832, "end": 1797802471.464996475, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.473137049, "end": 1797802471.477706032, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802471.485479478, "end": 1797802471.490217679, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802471.497933719, "end": 1797802471.502569553, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.510365645, "end": 1797802471.515002045, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802471.522714667, "end": 1797802471.527371896, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.535197293, "end": 1797802471.539798757, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802471.547450635, "end": 1797802471.552130567, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802471.559755721, "end": 1797802471.564419212, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.572245514, "end": 1797802471.576863158, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802471.584689166, "end": 1797802471.589376090, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802471.597187609, "end": 1797802471.601835220, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802471.609603289, "end": 1797802471.614416730, "rc": 128}
+{"git": "-C odds add -A", "start": 1797802471.622289962, "end": 1797802471.626966086, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797802471.634752914, "end": 1797802471.639388883, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:34", "start": 1797802471.650566446, "end": 1797802471.655259411, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797802471.663195536, "end": 1797802471.667878067, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802471.675533383, "end": 1797802471.680246347, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.687995609, "end": 1797802471.692599959, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802471.700278559, "end": 1797802471.705014098, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.712913312, "end": 1797802471.717495230, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802471.725214526, "end": 1797802471.729914752, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802471.737569776, "end": 1797802471.742238919, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.750092487, "end": 1797802471.754677691, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802471.762432187, "end": 1797802471.767233476, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.775002512, "end": 1797802471.779589118, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802471.787296270, "end": 1797802471.791931708, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802471.799590783, "end": 1797802471.804393443, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.812220102, "end": 1797802471.816795066, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802471.824480309, "end": 1797802471.829169758, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.836977931, "end": 1797802471.841851215, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802471.849820316, "end": 1797802471.854544035, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802471.862400048, "end": 1797802471.867097833, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.874922478, "end": 1797802471.879483517, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802471.887247234, "end": 1797802471.891944524, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802471.899734142, "end": 1797802471.904282406, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802471.911960196, "end": 1797802471.916650506, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802500.935447697, "end": 1797802501.093950118, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802560.214315942, "end": 1797802560.367573908, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802620.496848379, "end": 1797802620.645109922, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802680.780220009, "end": 1797802680.959698689, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802740.092843058, "end": 1797802740.248944881, "rc": 0}
+{"git": "-C data add -A", "start": 1797802771.370344076, "end": 1797802771.375207022, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797802771.383140242, "end": 1797802771.387892337, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:39", "start": 1797802771.399131375, "end": 1797802771.403805764, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797802771.411923534, "end": 1797802771.416741442, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802771.424585287, "end": 1797802771.429341500, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.437246015, "end": 1797802771.441872188, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802771.449572537, "end": 1797802771.454299359, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.462220613, "end": 1797802771.466954838, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802771.474954781, "end": 1797802771.479977568, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802771.487814070, "end": 1797802771.492464225, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.500233562, "end": 1797802771.504863232, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802771.512521925, "end": 1797802771.517183985, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.525019986, "end": 1797802771.529571931, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802771.537327775, "end": 1797802771.542026247, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802771.549918166, "end": 1797802771.554791883, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.563770762, "end": 1797802771.568435123, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802771.576214786, "end": 1797802771.580906662, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.588593985, "end": 1797802771.593216622, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802771.600926470, "end": 1797802771.605593409, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797802771.613329781, "end": 1797802771.618050255, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.625866953, "end": 1797802771.630445748, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797802771.638189907, "end": 1797802771.642854342, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797802771.650540245, "end": 1797802771.655119511, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797802771.662858171, "end": 1797802771.667509211, "rc": 128}
+{"git": "-C odds add -A", "start": 1797802771.675224419, "end": 1797802771.679941141, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797802771.687657380, "end": 1797802771.692273335, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:39", "start": 1797802771.703433125, "end": 1797802771.708126593, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797802771.716020173, "end": 1797802771.720710968, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802771.728417169, "end": 1797802771.733170469, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.741032500, "end": 1797802771.745596898, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802771.753309300, "end": 1797802771.757993729, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.765754239, "end": 1797802771.770293480, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802771.777964043, "end": 1797802771.782623348, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802771.790341973, "end": 1797802771.794963436, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.802751509, "end": 1797802771.807368746, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802771.815107158, "end": 1797802771.819728671, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.827763973, "end": 1797802771.832337989, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802771.840057764, "end": 1797802771.844851782, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802771.852714513, "end": 1797802771.857353741, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.865300102, "end": 1797802771.869942926, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802771.877718064, "end": 1797802771.882382569, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.890220276, "end": 1797802771.894890833, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802771.902622981, "end": 1797802771.907402071, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797802771.915249916, "end": 1797802771.919962205, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.927754204, "end": 1797802771.932465677, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797802771.940260384, "end": 1797802771.944974041, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797802771.952803637, "end": 1797802771.957391148, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797802771.965165896, "end": 1797802771.969936153, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802800.988778846, "end": 1797802801.150347027, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802860.282880724, "end": 1797802860.434151830, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802920.550067239, "end": 1797802920.711560697, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797802980.829489902, "end": 1797802980.987182117, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803040.124512080, "end": 1797803040.301235448, "rc": 0}
+{"git": "-C data add -A", "start": 1797803071.418880947, "end": 1797803071.423768704, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797803071.431688625, "end": 1797803071.436344940, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:44", "start": 1797803071.447567335, "end": 1797803071.452341740, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797803071.460344956, "end": 1797803071.465169244, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803071.473105604, "end": 1797803071.477840848, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.485736192, "end": 1797803071.490306216, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803071.498023307, "end": 1797803071.502697926, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.510459495, "end": 1797803071.515075865, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803071.522776895, "end": 1797803071.527500682, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803071.535357895, "end": 1797803071.540084707, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.547856739, "end": 1797803071.552395925, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803071.560302482, "end": 1797803071.565063061, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.572962402, "end": 1797803071.577580264, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803071.585387456, "end": 1797803071.590122217, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803071.597911758, "end": 1797803071.602585606, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.610394864, "end": 1797803071.615060772, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803071.622822406, "end": 1797803071.627452252, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.635318136, "end": 1797803071.639923896, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803071.647598999, "end": 1797803071.652254597, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803071.660111780, "end": 1797803071.664815228, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.672594724, "end": 1797803071.677183613, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803071.684967701, "end": 1797803071.689676850, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803071.697678907, "end": 1797803071.702245879, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803071.709968643, "end": 1797803071.714665803, "rc": 128}
+{"git": "-C odds add -A", "start": 1797803071.722437807, "end": 1797803071.727205359, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797803071.734942698, "end": 1797803071.739566080, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:44", "start": 1797803071.750765899, "end": 1797803071.755369835, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797803071.763312406, "end": 1797803071.768054872, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803071.775880407, "end": 1797803071.780543543, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.788356745, "end": 1797803071.792995100, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803071.800753818, "end": 1797803071.805491751, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.813297599, "end": 1797803071.818259408, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803071.826290532, "end": 1797803071.831019782, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803071.838788320, "end": 1797803071.843428889, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.851298305, "end": 1797803071.855987265, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803071.863848186, "end": 1797803071.868712182, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.878099334, "end": 1797803071.883443712, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803071.891132456, "end": 1797803071.895859382, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803071.903512744, "end": 1797803071.908194275, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.915954949, "end": 1797803071.920522942, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803071.928296997, "end": 1797803071.933028516, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.940797358, "end": 1797803071.945389638, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803071.953141901, "end": 1797803071.957797409, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803071.965720511, "end": 1797803071.970410466, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803071.978240398, "end": 1797803071.982881258, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803071.990619732, "end": 1797803071.995449122, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803072.003546947, "end": 1797803072.008263998, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803072.016192089, "end": 1797803072.021020895, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803100.039826799, "end": 1797803100.228605424, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803160.357060229, "end": 1797803160.513578565, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803220.643354049, "end": 1797803220.797646182, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803280.918485971, "end": 1797803281.090700709, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803340.218079251, "end": 1797803340.372544886, "rc": 0}
+{"git": "-C data add -A", "start": 1797803371.497052199, "end": 1797803371.502156466, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797803371.510092318, "end": 1797803371.514974172, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:49", "start": 1797803371.526209470, "end": 1797803371.530960816, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797803371.538899905, "end": 1797803371.543610780, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803371.551369816, "end": 1797803371.556037716, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.563787559, "end": 1797803371.568389626, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803371.576135233, "end": 1797803371.580891613, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.588725930, "end": 1797803371.593269267, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803371.600952897, "end": 1797803371.605605669, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803371.613349171, "end": 1797803371.618039138, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.625888743, "end": 1797803371.630460944, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803371.638204635, "end": 1797803371.642917008, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.650713566, "end": 1797803371.655328627, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803371.663148957, "end": 1797803371.667914118, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803371.675569385, "end": 1797803371.680282810, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.688111431, "end": 1797803371.692713398, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803371.700361802, "end": 1797803371.705027037, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.712799694, "end": 1797803371.717317713, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803371.725032934, "end": 1797803371.729717666, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803371.737421532, "end": 1797803371.742097729, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.749788853, "end": 1797803371.754328463, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803371.762117510, "end": 1797803371.766816553, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803371.774737773, "end": 1797803371.779291690, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803371.787022536, "end": 1797803371.791701247, "rc": 128}
+{"git": "-C odds add -A", "start": 1797803371.799345053, "end": 1797803371.804097276, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797803371.812467174, "end": 1797803371.817155914, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:49", "start": 1797803371.828216580, "end": 1797803371.832810642, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797803371.840667524, "end": 1797803371.845342629, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803371.853105047, "end": 1797803371.857864032, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803371.865812893, "end": 1797803371.870393800, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803371.878190061, "end": 1797803371.882882642, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803371.890721977, "end": 1797803371.895308405, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803371.902961910, "end": 1797803371.907615827, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803371.915324631, "end": 1797803371.919985788, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803371.927760457, "end": 1797803371.932372232, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803371.940113932, "end": 1797803371.944816497, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803371.952523269, "end": 1797803371.957144692, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803371.964814107, "end": 1797803371.969457651, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803371.977189380, "end": 1797803371.981921026, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803371.989716548, "end": 1797803371.994339635, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803372.002502272, "end": 1797803372.007347231, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803372.015358695, "end": 1797803372.020119178, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803372.027994537, "end": 1797803372.032752485, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803372.040493143, "end": 1797803372.045240059, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803372.052964436, "end": 1797803372.057694454, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803372.065449607, "end": 1797803372.070112246, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803372.077933293, "end": 1797803372.082527435, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803372.090277790, "end": 1797803372.095017125, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803400.114082331, "end": 1797803400.269162982, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803460.405380363, "end": 1797803460.558382277, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803520.687950788, "end": 1797803520.833576405, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803580.963152729, "end": 1797803581.116838229, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803640.246203276, "end": 1797803640.414210965, "rc": 0}
+{"git": "-C data add -A", "start": 1797803671.526483349, "end": 1797803671.531246980, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797803671.539044974, "end": 1797803671.543804998, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:54", "start": 1797803671.555012714, "end": 1797803671.559662567, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797803671.567524756, "end": 1797803671.572189662, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803671.579983836, "end": 1797803671.584657974, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.592488963, "end": 1797803671.597122471, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803671.604902208, "end": 1797803671.609590308, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.617329390, "end": 1797803671.621888969, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803671.629606526, "end": 1797803671.634355575, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803671.642120445, "end": 1797803671.646833786, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.654572503, "end": 1797803671.659218894, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803671.667005946, "end": 1797803671.671674679, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.679483143, "end": 1797803671.684159419, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803671.691871742, "end": 1797803671.696478559, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803671.704201611, "end": 1797803671.708891403, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.716694805, "end": 1797803671.721274220, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803671.729026589, "end": 1797803671.733703547, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.741493945, "end": 1797803671.746116653, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803671.753817052, "end": 1797803671.758457643, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803671.766227521, "end": 1797803671.770896514, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.778729033, "end": 1797803671.783322686, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803671.791072318, "end": 1797803671.795819853, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803671.803792959, "end": 1797803671.808540152, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803671.816316039, "end": 1797803671.821023754, "rc": 128}
+{"git": "-C odds add -A", "start": 1797803671.828720699, "end": 1797803671.833391751, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797803671.841176835, "end": 1797803671.845967991, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:54", "start": 1797803671.857288104, "end": 1797803671.862009627, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797803671.870031558, "end": 1797803671.874792950, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803671.882536926, "end": 1797803671.887162047, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803671.894960572, "end": 1797803671.899537613, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803671.907244114, "end": 1797803671.911878152, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803671.919588761, "end": 1797803671.924215604, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803671.931926023, "end": 1797803671.936538250, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803671.944270550, "end": 1797803671.949176513, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803671.957028152, "end": 1797803671.961906176, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803671.969594923, "end": 1797803671.974279051, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803671.982072079, "end": 1797803671.986648850, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803671.994371500, "end": 1797803671.999114893, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803672.007204522, "end": 1797803672.011998324, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803672.020554423, "end": 1797803672.025470187, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803672.033360183, "end": 1797803672.038045116, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803672.045856753, "end": 1797803672.050545473, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803672.058385224, "end": 1797803672.063167024, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803672.071022579, "end": 1797803672.075771183, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803672.083535972, "end": 1797803672.088160512, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803672.095922017, "end": 1797803672.100572016, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803672.108349799, "end": 1797803672.112971274, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803672.120650866, "end": 1797803672.125346608, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803700.144228419, "end": 1797803700.304239927, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803760.426873910, "end": 1797803760.605907641, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803820.731273611, "end": 1797803820.888951802, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803880.024768473, "end": 1797803880.213989804, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797803940.348338759, "end": 1797803940.521535171, "rc": 0}
+{"git": "-C data add -A", "start": 1797803971.636493457, "end": 1797803971.641420396, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797803971.649307728, "end": 1797803971.654011941, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 06:59", "start": 1797803971.665275884, "end": 1797803971.670016666, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797803971.678013341, "end": 1797803971.682758602, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803971.690535156, "end": 1797803971.695359825, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.703368722, "end": 1797803971.708017752, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803971.715857407, "end": 1797803971.720553312, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.728389018, "end": 1797803971.733005927, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803971.740720538, "end": 1797803971.745380226, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803971.753119773, "end": 1797803971.757835646, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.765596623, "end": 1797803971.770259759, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803971.778379095, "end": 1797803971.783110387, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.791517781, "end": 1797803971.796406619, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803971.805737746, "end": 1797803971.810799236, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803971.818467178, "end": 1797803971.823104776, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.830783924, "end": 1797803971.835303291, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803971.843065444, "end": 1797803971.847820517, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.855695451, "end": 1797803971.860352566, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803971.868180311, "end": 1797803971.872849308, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797803971.880551232, "end": 1797803971.885239622, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.893038163, "end": 1797803971.897529918, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797803971.905235496, "end": 1797803971.909892044, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797803971.917613992, "end": 1797803971.922218919, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797803971.929886454, "end": 1797803971.934522606, "rc": 128}
+{"git": "-C odds add -A", "start": 1797803971.942335163, "end": 1797803971.946964155, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797803971.954657895, "end": 1797803971.959201728, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 06:59", "start": 1797803971.970376555, "end": 1797803971.974962577, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797803971.982847885, "end": 1797803971.987460586, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803971.995238354, "end": 1797803971.999866805, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.007946131, "end": 1797803972.012707480, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803972.020570511, "end": 1797803972.025349599, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.033240683, "end": 1797803972.037781931, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803972.045505541, "end": 1797803972.050145770, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803972.057899398, "end": 1797803972.062538283, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.070359964, "end": 1797803972.074999983, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803972.082722917, "end": 1797803972.087484516, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.095365996, "end": 1797803972.100006326, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803972.107801788, "end": 1797803972.112480410, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803972.120313256, "end": 1797803972.125027414, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.132997089, "end": 1797803972.137602505, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803972.145394040, "end": 1797803972.150107156, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.157888786, "end": 1797803972.162464045, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803972.170179606, "end": 1797803972.174834819, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797803972.182608339, "end": 1797803972.187337731, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.195226055, "end": 1797803972.199912897, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797803972.207675407, "end": 1797803972.212309486, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797803972.220019586, "end": 1797803972.224566191, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797803972.232372193, "end": 1797803972.237076979, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804000.255904977, "end": 1797804000.425028982, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804060.555379298, "end": 1797804060.724858198, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804120.842188905, "end": 1797804121.022019489, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804180.146327322, "end": 1797804180.328798946, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804240.462866171, "end": 1797804240.611491764, "rc": 0}
+{"git": "-C data add -A", "start": 1797804271.753816209, "end": 1797804271.758674099, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797804271.766567172, "end": 1797804271.771319716, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:04", "start": 1797804271.782584217, "end": 1797804271.787434212, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797804271.795456230, "end": 1797804271.800118525, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804271.807932334, "end": 1797804271.812686593, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.820446271, "end": 1797804271.825098905, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804271.832831652, "end": 1797804271.837486914, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.845362578, "end": 1797804271.850001660, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804271.857829334, "end": 1797804271.862568392, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804271.870375980, "end": 1797804271.875107076, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.882876569, "end": 1797804271.887405495, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804271.895129155, "end": 1797804271.899805189, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.907519527, "end": 1797804271.912103906, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804271.919853417, "end": 1797804271.924608946, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804271.932426181, "end": 1797804271.937104053, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.944860196, "end": 1797804271.949440658, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804271.957162275, "end": 1797804271.961870343, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804271.969501101, "end": 1797804271.974135984, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804271.981886737, "end": 1797804271.986525047, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804271.994319009, "end": 1797804271.999155327, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804272.007260785, "end": 1797804272.011934912, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804272.019875945, "end": 1797804272.024598352, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804272.032456093, "end": 1797804272.037146971, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804272.044842439, "end": 1797804272.049450312, "rc": 128}
+{"git": "-C odds add -A", "start": 1797804272.057224787, "end": 1797804272.061916095, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797804272.069674462, "end": 1797804272.074320196, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:04", "start": 1797804272.085515418, "end": 1797804272.090210444, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797804272.098164154, "end": 1797804272.102897441, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804272.110718443, "end": 1797804272.115331255, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.123093318, "end": 1797804272.127793383, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804272.135520510, "end": 1797804272.140219644, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.148043461, "end": 1797804272.152622751, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804272.160365698, "end": 1797804272.165161881, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804272.174146958, "end": 1797804272.179704705, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.187598833, "end": 1797804272.192326463, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804272.200185683, "end": 1797804272.204904062, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.212626642, "end": 1797804272.217263272, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804272.225011866, "end": 1797804272.229694198, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804272.237373695, "end": 1797804272.242104729, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.249909842, "end": 1797804272.254473746, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804272.262234703, "end": 1797804272.266896265, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.274549295, "end": 1797804272.279130007, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804272.286830414, "end": 1797804272.291483330, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804272.299225691, "end": 1797804272.303974597, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.311696701, "end": 1797804272.316290899, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804272.324123002, "end": 1797804272.328880925, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804272.336614124, "end": 1797804272.341197070, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804272.348901468, "end": 1797804272.353469898, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804300.371976156, "end": 1797804300.535617470, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804360.673372582, "end": 1797804360.854737675, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804420.992322394, "end": 1797804421.147434354, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804480.273809784, "end": 1797804480.410528413, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804540.528702247, "end": 1797804540.698059861, "rc": 0}
+{"git": "-C data add -A", "start": 1797804571.822918839, "end": 1797804571.827885024, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797804571.835890302, "end": 1797804571.840608262, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:09", "start": 1797804571.851941251, "end": 1797804571.856570224, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797804571.864612504, "end": 1797804571.869410951, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804571.877242923, "end": 1797804571.881931697, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804571.889682812, "end": 1797804571.894268964, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804571.902140716, "end": 1797804571.906885807, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804571.914746337, "end": 1797804571.919342108, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804571.927027650, "end": 1797804571.931725562, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804571.939392729, "end": 1797804571.944143989, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804571.951969478, "end": 1797804571.956555360, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804571.964333414, "end": 1797804571.969064325, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804571.976920416, "end": 1797804571.981436928, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804571.989143230, "end": 1797804571.993804103, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804572.001609415, "end": 1797804572.006457008, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804572.014532420, "end": 1797804572.019302294, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804572.027152187, "end": 1797804572.031919652, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804572.039785340, "end": 1797804572.044345204, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804572.052199614, "end": 1797804572.056898669, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804572.064568566, "end": 1797804572.069260668, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804572.077276242, "end": 1797804572.081916407, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804572.089564438, "end": 1797804572.094232419, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804572.102070613, "end": 1797804572.106665843, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804572.114374598, "end": 1797804572.119050098, "rc": 128}
+{"git": "-C odds add -A", "start": 1797804572.126845301, "end": 1797804572.131511574, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797804572.139300114, "end": 1797804572.143954595, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:09", "start": 1797804572.155120457, "end": 1797804572.159794273, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797804572.167604406, "end": 1797804572.172287759, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804572.180034175, "end": 1797804572.184744601, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.192498486, "end": 1797804572.197100969, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804572.204818752, "end": 1797804572.209476299, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.217274682, "end": 1797804572.221854984, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804572.229544113, "end": 1797804572.234290501, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804572.242028261, "end": 1797804572.246756586, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.254530284, "end": 1797804572.259217156, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804572.266935568, "end": 1797804572.271607923, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.279417703, "end": 1797804572.284039432, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804572.291748889, "end": 1797804572.296489827, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804572.304282061, "end": 1797804572.308939356, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.316672333, "end": 1797804572.321251223, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804572.328962356, "end": 1797804572.333678728, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.341347459, "end": 1797804572.345884469, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804572.353453783, "end": 1797804572.358163237, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804572.365879519, "end": 1797804572.370512689, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.378253073, "end": 1797804572.382901552, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804572.390751367, "end": 1797804572.395431724, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804572.403193692, "end": 1797804572.407782881, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804572.415376530, "end": 1797804572.420273924, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804600.439023097, "end": 1797804600.631027662, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804660.767365979, "end": 1797804660.929087294, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804720.062078837, "end": 1797804720.205410683, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804780.337419996, "end": 1797804780.530263752, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804840.649828133, "end": 1797804840.830985313, "rc": 0}
+{"git": "-C data add -A", "start": 1797804871.947369571, "end": 1797804871.952285929, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797804871.960184547, "end": 1797804871.964886479, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:14", "start": 1797804871.976080253, "end": 1797804871.980823341, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797804871.988680314, "end": 1797804871.993352472, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804872.001289588, "end": 1797804872.006215649, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.014275831, "end": 1797804872.019032778, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804872.026946571, "end": 1797804872.031720346, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.039543465, "end": 1797804872.044201614, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804872.051967863, "end": 1797804872.056610486, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804872.064376205, "end": 1797804872.069060374, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.076879341, "end": 1797804872.081470997, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804872.089267817, "end": 1797804872.094015523, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.101897501, "end": 1797804872.106501569, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804872.114334954, "end": 1797804872.119111567, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804872.126992201, "end": 1797804872.131707827, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.139471354, "end": 1797804872.144057629, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804872.151808139, "end": 1797804872.156541821, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.164429019, "end": 1797804872.169020043, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804872.176719377, "end": 1797804872.181410530, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797804872.189145360, "end": 1797804872.193825030, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.201586404, "end": 1797804872.206172458, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797804872.213944563, "end": 1797804872.218654396, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797804872.226534330, "end": 1797804872.231184658, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797804872.238947988, "end": 1797804872.243665831, "rc": 128}
+{"git": "-C odds add -A", "start": 1797804872.251350097, "end": 1797804872.256028416, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797804872.263783215, "end": 1797804872.268400788, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:14", "start": 1797804872.279526030, "end": 1797804872.284305026, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797804872.292156955, "end": 1797804872.296806128, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804872.304470694, "end": 1797804872.309192478, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.317038219, "end": 1797804872.321610077, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804872.329397135, "end": 1797804872.334116661, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.342011220, "end": 1797804872.346812347, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804872.354813479, "end": 1797804872.359601910, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804872.367447241, "end": 1797804872.372152337, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.379983861, "end": 1797804872.384575286, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804872.392353718, "end": 1797804872.397054238, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.404803437, "end": 1797804872.409347623, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804872.417094629, "end": 1797804872.421770031, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804872.429482174, "end": 1797804872.434148605, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.441875962, "end": 1797804872.446454252, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804872.454203292, "end": 1797804872.458982281, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.466993595, "end": 1797804872.471728588, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804872.479412317, "end": 1797804872.484120971, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797804872.491778076, "end": 1797804872.496452257, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.504188512, "end": 1797804872.508732117, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797804872.516425981, "end": 1797804872.521146810, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797804872.529017656, "end": 1797804872.533543188, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797804872.541338892, "end": 1797804872.546076341, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804900.564833888, "end": 1797804900.732704650, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797804960.874993565, "end": 1797804961.040159546, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805020.164406817, "end": 1797805020.330104565, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805080.463178468, "end": 1797805080.624214579, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805140.744852674, "end": 1797805140.929100711, "rc": 0}
+{"git": "-C data add -A", "start": 1797805172.051418772, "end": 1797805172.056359460, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797805172.064355957, "end": 1797805172.069038483, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:19", "start": 1797805172.080344481, "end": 1797805172.085016258, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797805172.093010760, "end": 1797805172.097835967, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805172.105722818, "end": 1797805172.110463318, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.118375408, "end": 1797805172.123049729, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805172.130825343, "end": 1797805172.135517295, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.143277723, "end": 1797805172.147871293, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805172.155505130, "end": 1797805172.160186394, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805172.167957812, "end": 1797805172.172861742, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.182074714, "end": 1797805172.187151333, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805172.194890308, "end": 1797805172.199523616, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.207316889, "end": 1797805172.211929656, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805172.219586170, "end": 1797805172.224344408, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805172.232104409, "end": 1797805172.236798140, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.244552331, "end": 1797805172.249166900, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805172.257082405, "end": 1797805172.261800671, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.269569563, "end": 1797805172.274190554, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805172.281952192, "end": 1797805172.286620028, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805172.294382029, "end": 1797805172.299082987, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.306907362, "end": 1797805172.311521721, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805172.319284280, "end": 1797805172.323994051, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805172.331872446, "end": 1797805172.336453844, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805172.344206575, "end": 1797805172.348863193, "rc": 128}
+{"git": "-C odds add -A", "start": 1797805172.356522557, "end": 1797805172.361422132, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797805172.369148841, "end": 1797805172.373831260, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:19", "start": 1797805172.385061376, "end": 1797805172.389761583, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797805172.397556786, "end": 1797805172.402278756, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805172.410006882, "end": 1797805172.414702319, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.422423554, "end": 1797805172.427061097, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805172.434795149, "end": 1797805172.439382281, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.447176079, "end": 1797805172.451761454, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805172.459529089, "end": 1797805172.464292240, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805172.472110730, "end": 1797805172.476819906, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.484495463, "end": 1797805172.489067714, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805172.496688839, "end": 1797805172.501269906, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.508975599, "end": 1797805172.513546500, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805172.521186310, "end": 1797805172.525848148, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805172.533663623, "end": 1797805172.538299165, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.546043300, "end": 1797805172.550597056, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805172.558285026, "end": 1797805172.563013032, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.570799582, "end": 1797805172.575365340, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805172.583057177, "end": 1797805172.587716189, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805172.595324210, "end": 1797805172.599893776, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.607708392, "end": 1797805172.612289810, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805172.620000439, "end": 1797805172.624669190, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805172.632429365, "end": 1797805172.637035779, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805172.644748769, "end": 1797805172.649366023, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805200.667706639, "end": 1797805200.822274928, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805260.955240006, "end": 1797805261.110199456, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805320.232518295, "end": 1797805320.390875015, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805380.515785305, "end": 1797805380.669382460, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805440.799676683, "end": 1797805440.964178619, "rc": 0}
+{"git": "-C data add -A", "start": 1797805472.082871436, "end": 1797805472.087838184, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797805472.095870855, "end": 1797805472.100586338, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:24", "start": 1797805472.111918984, "end": 1797805472.116616284, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797805472.124759179, "end": 1797805472.129458570, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805472.137323076, "end": 1797805472.141994002, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.149709901, "end": 1797805472.154271663, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805472.162009974, "end": 1797805472.166722056, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.174552237, "end": 1797805472.179198668, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805472.187011018, "end": 1797805472.191788804, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805472.199464997, "end": 1797805472.204141404, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.211977929, "end": 1797805472.216554528, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805472.224356156, "end": 1797805472.229030800, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.236801261, "end": 1797805472.241364516, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805472.249083419, "end": 1797805472.253753985, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805472.261462040, "end": 1797805472.266190673, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.274037908, "end": 1797805472.278701590, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805472.286472672, "end": 1797805472.291163924, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.298985421, "end": 1797805472.303560227, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805472.311296756, "end": 1797805472.315974855, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805472.323592509, "end": 1797805472.328259219, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.336006666, "end": 1797805472.340526971, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805472.348275706, "end": 1797805472.352946842, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805472.360742619, "end": 1797805472.365320772, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805472.373030811, "end": 1797805472.377755748, "rc": 128}
+{"git": "-C odds add -A", "start": 1797805472.385432442, "end": 1797805472.390156979, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797805472.398051983, "end": 1797805472.402821754, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:24", "start": 1797805472.414285975, "end": 1797805472.418986696, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797805472.426916805, "end": 1797805472.431662309, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805472.439393627, "end": 1797805472.444108540, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.451938677, "end": 1797805472.456695709, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805472.464653962, "end": 1797805472.469393765, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.477258342, "end": 1797805472.481876239, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805472.489548628, "end": 1797805472.494518833, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805472.503761574, "end": 1797805472.509236816, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.517100606, "end": 1797805472.521757721, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805472.529550846, "end": 1797805472.534253270, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.542022409, "end": 1797805472.546577518, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805472.554295702, "end": 1797805472.558966606, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805472.566742293, "end": 1797805472.571423427, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.579261630, "end": 1797805472.583877102, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805472.591533529, "end": 1797805472.596205326, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.603971018, "end": 1797805472.608611998, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805472.616358135, "end": 1797805472.621053597, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805472.628792438, "end": 1797805472.633473468, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.641277044, "end": 1797805472.645861849, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805472.653543035, "end": 1797805472.658252952, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805472.666052568, "end": 1797805472.670654154, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805472.678426118, "end": 1797805472.683160113, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805500.701568789, "end": 1797805500.847482199, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805560.981563050, "end": 1797805561.144433995, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805620.277365583, "end": 1797805620.446736014, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805680.568394116, "end": 1797805680.731263923, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805740.848733617, "end": 1797805741.029001211, "rc": 0}
+{"git": "-C data add -A", "start": 1797805772.149248797, "end": 1797805772.154176850, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797805772.162147294, "end": 1797805772.167020152, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:29", "start": 1797805772.178220885, "end": 1797805772.182900702, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797805772.190813560, "end": 1797805772.195489651, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805772.203269199, "end": 1797805772.207950129, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.215868726, "end": 1797805772.220444228, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805772.228226864, "end": 1797805772.232903756, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.240785374, "end": 1797805772.245316954, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805772.253021574, "end": 1797805772.257616192, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805772.265345054, "end": 1797805772.270036865, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.277746113, "end": 1797805772.282234993, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805772.289958234, "end": 1797805772.294694078, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.302471332, "end": 1797805772.307068275, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805772.314784794, "end": 1797805772.319460525, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805772.327195761, "end": 1797805772.331830594, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.339674132, "end": 1797805772.344210421, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805772.351972747, "end": 1797805772.356691608, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.364460074, "end": 1797805772.369061555, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805772.376788737, "end": 1797805772.381471971, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797805772.389235628, "end": 1797805772.393973676, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.401723990, "end": 1797805772.406250541, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797805772.414001284, "end": 1797805772.418709085, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797805772.426467217, "end": 1797805772.431054221, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797805772.438779793, "end": 1797805772.443440907, "rc": 128}
+{"git": "-C odds add -A", "start": 1797805772.451205738, "end": 1797805772.455963892, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797805772.463815749, "end": 1797805772.468512806, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:29", "start": 1797805772.479825677, "end": 1797805772.484438839, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797805772.492349844, "end": 1797805772.496975320, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805772.504671071, "end": 1797805772.509291037, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.517022195, "end": 1797805772.521545369, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805772.529259664, "end": 1797805772.533960152, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.541605509, "end": 1797805772.546160714, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805772.553830294, "end": 1797805772.558497540, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805772.566210334, "end": 1797805772.570858395, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.578691470, "end": 1797805772.583306246, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805772.591013279, "end": 1797805772.595699148, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.603495015, "end": 1797805772.608126933, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805772.615804435, "end": 1797805772.620470354, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805772.628144704, "end": 1797805772.632869607, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.640598660, "end": 1797805772.645183640, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805772.652857392, "end": 1797805772.657432373, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.665417234, "end": 1797805772.670052468, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805772.677802583, "end": 1797805772.682421387, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797805772.690138486, "end": 1797805772.694809589, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.702522062, "end": 1797805772.707133505, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797805772.714811980, "end": 1797805772.719496997, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797805772.727384172, "end": 1797805772.731981164, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797805772.739734218, "end": 1797805772.744593045, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805800.763156860, "end": 1797805800.928192575, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805860.070216812, "end": 1797805860.249172895, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805920.375236195, "end": 1797805920.530584306, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797805980.654287737, "end": 1797805980.803524129, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806040.927934671, "end": 1797806041.088488680, "rc": 0}
+{"git": "-C data add -A", "start": 1797806072.209561621, "end": 1797806072.214407518, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797806072.222305509, "end": 1797806072.227016020, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:34", "start": 1797806072.238236635, "end": 1797806072.242914469, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797806072.250774378, "end": 1797806072.255432231, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806072.263147076, "end": 1797806072.267830510, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.275512392, "end": 1797806072.280123747, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806072.287867261, "end": 1797806072.292525414, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.300388074, "end": 1797806072.305057557, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806072.312784398, "end": 1797806072.317448046, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806072.325241338, "end": 1797806072.329936941, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.337761449, "end": 1797806072.342394505, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806072.350231688, "end": 1797806072.354957641, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.362813435, "end": 1797806072.367447322, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806072.375192932, "end": 1797806072.379866664, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806072.387574967, "end": 1797806072.392256748, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.400095623, "end": 1797806072.404714643, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806072.412403904, "end": 1797806072.417105067, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.425070150, "end": 1797806072.429703106, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806072.437507165, "end": 1797806072.442216635, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806072.449974199, "end": 1797806072.454732061, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.462606278, "end": 1797806072.467257007, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806072.475119148, "end": 1797806072.479865088, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806072.487678000, "end": 1797806072.492266743, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806072.500000745, "end": 1797806072.504711439, "rc": 128}
+{"git": "-C odds add -A", "start": 1797806072.512389359, "end": 1797806072.517061087, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797806072.524729195, "end": 1797806072.529417488, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:34", "start": 1797806072.540715821, "end": 1797806072.545381418, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797806072.553296096, "end": 1797806072.557931326, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806072.565721101, "end": 1797806072.570363187, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.578187220, "end": 1797806072.582899856, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806072.590612524, "end": 1797806072.595277261, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.603090519, "end": 1797806072.607665126, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806072.615345233, "end": 1797806072.620063829, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806072.627733179, "end": 1797806072.632408267, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.640233552, "end": 1797806072.644877841, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806072.652568790, "end": 1797806072.657271850, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.665163981, "end": 1797806072.669808900, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806072.677534835, "end": 1797806072.682247232, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806072.690040598, "end": 1797806072.694752511, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.702548288, "end": 1797806072.707186056, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806072.715080370, "end": 1797806072.719833300, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.727646950, "end": 1797806072.732352372, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806072.740626700, "end": 1797806072.745330839, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806072.753012311, "end": 1797806072.757732313, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.765514828, "end": 1797806072.770162111, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806072.777913945, "end": 1797806072.782619730, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806072.790418546, "end": 1797806072.795007359, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806072.802673387, "end": 1797806072.807545094, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806100.826189459, "end": 1797806101.017561441, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806160.143780056, "end": 1797806160.295134470, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806220.419498419, "end": 1797806220.580325596, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806280.716048411, "end": 1797806280.865116783, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806340.983368889, "end": 1797806341.141505431, "rc": 0}
+{"git": "-C data add -A", "start": 1797806372.255282044, "end": 1797806372.260250513, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797806372.268118691, "end": 1797806372.272832153, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:39", "start": 1797806372.283950077, "end": 1797806372.288564181, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797806372.296476250, "end": 1797806372.301145727, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806372.308915508, "end": 1797806372.313557968, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.321429171, "end": 1797806372.326061112, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806372.334295791, "end": 1797806372.339092375, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.347415573, "end": 1797806372.352001868, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806372.359800472, "end": 1797806372.364481941, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806372.372293143, "end": 1797806372.376975324, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.384874546, "end": 1797806372.389502749, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806372.397297129, "end": 1797806372.402013522, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.409818924, "end": 1797806372.414359685, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806372.422093198, "end": 1797806372.426720459, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806372.434448729, "end": 1797806372.439152774, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.447118799, "end": 1797806372.451754502, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806372.460563380, "end": 1797806372.466555109, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.475441839, "end": 1797806372.480097714, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806372.487851495, "end": 1797806372.492458038, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806372.500301353, "end": 1797806372.504952529, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.512699871, "end": 1797806372.517262211, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806372.524966226, "end": 1797806372.529565065, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806372.537287817, "end": 1797806372.541830861, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806372.549508340, "end": 1797806372.554181567, "rc": 128}
+{"git": "-C odds add -A", "start": 1797806372.561888260, "end": 1797806372.566527614, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797806372.574269766, "end": 1797806372.578959872, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:39", "start": 1797806372.590155264, "end": 1797806372.594867090, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797806372.602909961, "end": 1797806372.607547832, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806372.615281849, "end": 1797806372.619926209, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.627603951, "end": 1797806372.632159158, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806372.639793105, "end": 1797806372.644328926, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.652010869, "end": 1797806372.656517596, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806372.664163115, "end": 1797806372.668834136, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806372.676489748, "end": 1797806372.681130881, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.688947922, "end": 1797806372.693558753, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806372.701529358, "end": 1797806372.706274293, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.714183040, "end": 1797806372.718759677, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806372.726947752, "end": 1797806372.731599529, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806372.739209762, "end": 1797806372.743798672, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.751422687, "end": 1797806372.755999474, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806372.763604721, "end": 1797806372.768200735, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.775871811, "end": 1797806372.780379439, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806372.788078888, "end": 1797806372.792612595, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806372.800236072, "end": 1797806372.804938399, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.812682103, "end": 1797806372.817189450, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806372.824867223, "end": 1797806372.829422249, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806372.837231140, "end": 1797806372.841791376, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806372.849449331, "end": 1797806372.854079458, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806400.872831095, "end": 1797806401.036710956, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806460.170790004, "end": 1797806460.328825427, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806520.449398430, "end": 1797806520.608022808, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806580.742334917, "end": 1797806580.909724189, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806640.037056836, "end": 1797806640.178765893, "rc": 0}
+{"git": "-C data add -A", "start": 1797806671.306677246, "end": 1797806671.311618707, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797806671.319507941, "end": 1797806671.324259413, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:44", "start": 1797806671.335414618, "end": 1797806671.340093340, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797806671.347956468, "end": 1797806671.352625057, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806671.360357360, "end": 1797806671.365072179, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.372900552, "end": 1797806671.377473489, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806671.385290143, "end": 1797806671.389931084, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.397622098, "end": 1797806671.402183814, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806671.409906131, "end": 1797806671.414476049, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806671.422245521, "end": 1797806671.426943115, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.434567094, "end": 1797806671.439165389, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806671.446924291, "end": 1797806671.451650292, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.459781793, "end": 1797806671.464402399, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806671.472283290, "end": 1797806671.477137778, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806671.484969945, "end": 1797806671.489698677, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.497432012, "end": 1797806671.502058158, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806671.509822848, "end": 1797806671.514477231, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.522281268, "end": 1797806671.526875745, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806671.534662666, "end": 1797806671.539393750, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806671.547229416, "end": 1797806671.551935697, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.559739470, "end": 1797806671.564333145, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806671.572098951, "end": 1797806671.577033298, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806671.584869055, "end": 1797806671.589430009, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806671.597199899, "end": 1797806671.601870913, "rc": 128}
+{"git": "-C odds add -A", "start": 1797806671.609560091, "end": 1797806671.614185727, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797806671.621913230, "end": 1797806671.626546303, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:44", "start": 1797806671.637783549, "end": 1797806671.642430832, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797806671.650318516, "end": 1797806671.655049573, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806671.662832109, "end": 1797806671.667489802, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.675332231, "end": 1797806671.679925586, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806671.687691875, "end": 1797806671.692389302, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.700236764, "end": 1797806671.704893613, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806671.712931601, "end": 1797806671.717924739, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806671.725724274, "end": 1797806671.730399104, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.738235617, "end": 1797806671.742798982, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806671.750542033, "end": 1797806671.755250639, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.763592124, "end": 1797806671.768762696, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806671.778063401, "end": 1797806671.782879123, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806671.790547773, "end": 1797806671.795250780, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.803039475, "end": 1797806671.807679893, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806671.815428674, "end": 1797806671.820081350, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.827880395, "end": 1797806671.832852245, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806671.840740747, "end": 1797806671.845486500, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806671.853389894, "end": 1797806671.858189663, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.866277282, "end": 1797806671.870958537, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806671.878702488, "end": 1797806671.883388759, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806671.891278367, "end": 1797806671.895890623, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806671.903560893, "end": 1797806671.908225667, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806700.926967219, "end": 1797806701.088965873, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806760.216613061, "end": 1797806760.367979600, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806820.499645735, "end": 1797806820.658662427, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806880.780611182, "end": 1797806880.936606262, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797806940.063400415, "end": 1797806940.214725665, "rc": 0}
+{"git": "-C data add -A", "start": 1797806971.322449955, "end": 1797806971.327418779, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797806971.335348969, "end": 1797806971.340068117, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:49", "start": 1797806971.351247987, "end": 1797806971.355932601, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797806971.363921306, "end": 1797806971.368608767, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806971.376410634, "end": 1797806971.381148518, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.388956618, "end": 1797806971.393455374, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806971.401150522, "end": 1797806971.405829085, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.413529163, "end": 1797806971.418122987, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806971.425916959, "end": 1797806971.430656236, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806971.438384617, "end": 1797806971.443063750, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.450886426, "end": 1797806971.455580828, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806971.463428353, "end": 1797806971.468143584, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.475981698, "end": 1797806971.480621488, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806971.488358747, "end": 1797806971.493033823, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806971.500720614, "end": 1797806971.505406141, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.513167614, "end": 1797806971.517759805, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806971.525482243, "end": 1797806971.530190432, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.537974156, "end": 1797806971.542491447, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806971.550207513, "end": 1797806971.554933254, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797806971.562743783, "end": 1797806971.567365336, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.575158135, "end": 1797806971.579749495, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797806971.587411644, "end": 1797806971.592175144, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797806971.600058634, "end": 1797806971.604686150, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797806971.612431495, "end": 1797806971.617145022, "rc": 128}
+{"git": "-C odds add -A", "start": 1797806971.624887768, "end": 1797806971.629519675, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797806971.637253897, "end": 1797806971.641967037, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:49", "start": 1797806971.653187373, "end": 1797806971.657864713, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797806971.665918316, "end": 1797806971.670596720, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806971.678373241, "end": 1797806971.682984417, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.690706967, "end": 1797806971.695271757, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806971.703032758, "end": 1797806971.707783085, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.715930322, "end": 1797806971.720612677, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806971.728360305, "end": 1797806971.733101604, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806971.740920965, "end": 1797806971.745581052, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.753503917, "end": 1797806971.758149758, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806971.765967416, "end": 1797806971.770617385, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.778435281, "end": 1797806971.783103043, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806971.790838239, "end": 1797806971.795565311, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806971.803366456, "end": 1797806971.808075738, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.815915978, "end": 1797806971.820417659, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806971.828116483, "end": 1797806971.832803724, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.840539879, "end": 1797806971.845174349, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806971.853032511, "end": 1797806971.857846578, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797806971.865601021, "end": 1797806971.870265486, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.878108447, "end": 1797806971.882766711, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797806971.890401358, "end": 1797806971.895033935, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797806971.902928846, "end": 1797806971.907464161, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797806971.915151526, "end": 1797806971.919781988, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807000.938414739, "end": 1797807001.112882876, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807060.235875763, "end": 1797807060.399434920, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807120.529386747, "end": 1797807120.678655464, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807180.797750516, "end": 1797807180.965581742, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807240.091283045, "end": 1797807240.245869443, "rc": 0}
+{"git": "-C data add -A", "start": 1797807271.350562925, "end": 1797807271.355334337, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797807271.363350958, "end": 1797807271.368534720, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:54", "start": 1797807271.381376645, "end": 1797807271.386134753, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797807271.394018351, "end": 1797807271.398708842, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807271.406387539, "end": 1797807271.411126692, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.418992402, "end": 1797807271.423546027, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807271.431255517, "end": 1797807271.435907596, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.443693106, "end": 1797807271.448245829, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807271.456005684, "end": 1797807271.460719188, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807271.468565526, "end": 1797807271.473268106, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.481140890, "end": 1797807271.485764015, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807271.493424302, "end": 1797807271.498121664, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.505862132, "end": 1797807271.510461512, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807271.518196631, "end": 1797807271.522938387, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807271.530625343, "end": 1797807271.535312318, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.543118308, "end": 1797807271.547717248, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807271.555438397, "end": 1797807271.560067965, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.567785520, "end": 1797807271.572313287, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807271.579979375, "end": 1797807271.584593563, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807271.592276773, "end": 1797807271.596904520, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.604522193, "end": 1797807271.609179052, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807271.616714166, "end": 1797807271.621295142, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807271.629034565, "end": 1797807271.633528809, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807271.641130619, "end": 1797807271.645793218, "rc": 128}
+{"git": "-C odds add -A", "start": 1797807271.653385166, "end": 1797807271.657999085, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797807271.665674842, "end": 1797807271.670246079, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:54", "start": 1797807271.681347222, "end": 1797807271.686080093, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797807271.693875463, "end": 1797807271.698437784, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807271.706191585, "end": 1797807271.711017920, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.718976203, "end": 1797807271.723621439, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807271.731212789, "end": 1797807271.735826536, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.743485279, "end": 1797807271.748032943, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807271.755655131, "end": 1797807271.760208796, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807271.767846880, "end": 1797807271.772459577, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.780300943, "end": 1797807271.784851102, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807271.792437038, "end": 1797807271.797098016, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.804878551, "end": 1797807271.809810042, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807271.817504187, "end": 1797807271.822184030, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807271.829931500, "end": 1797807271.834513598, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.842337079, "end": 1797807271.847032348, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807271.854975649, "end": 1797807271.859617739, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.867497602, "end": 1797807271.872176340, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807271.879877336, "end": 1797807271.884459454, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807271.892155617, "end": 1797807271.896845447, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.904480809, "end": 1797807271.908970504, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807271.916587820, "end": 1797807271.921239638, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807271.928932848, "end": 1797807271.933386517, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807271.941011978, "end": 1797807271.945696208, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807300.964184306, "end": 1797807301.138822486, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807360.265582552, "end": 1797807360.439719908, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807420.568736593, "end": 1797807420.728845983, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807480.855988241, "end": 1797807481.029750100, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807540.161078324, "end": 1797807540.318831378, "rc": 0}
+{"git": "-C data add -A", "start": 1797807571.425869078, "end": 1797807571.430725418, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797807571.438561417, "end": 1797807571.443355778, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 07:59", "start": 1797807571.454579600, "end": 1797807571.459292473, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797807571.467328947, "end": 1797807571.472112518, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807571.480148687, "end": 1797807571.484869754, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.492625943, "end": 1797807571.497216706, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807571.504977013, "end": 1797807571.509670609, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.517420056, "end": 1797807571.522006110, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807571.529713780, "end": 1797807571.534337685, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807571.542081046, "end": 1797807571.546800800, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.554584942, "end": 1797807571.559229315, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807571.567066558, "end": 1797807571.571873194, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.579690138, "end": 1797807571.584282915, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807571.592090817, "end": 1797807571.596789662, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807571.604682333, "end": 1797807571.609391695, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.617211076, "end": 1797807571.621808031, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807571.629457461, "end": 1797807571.634148819, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.642121938, "end": 1797807571.646866094, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807571.656371797, "end": 1797807571.661408296, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807571.669258525, "end": 1797807571.673929177, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.681713170, "end": 1797807571.686313752, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807571.694084630, "end": 1797807571.698958634, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807571.706891733, "end": 1797807571.711491103, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807571.719288560, "end": 1797807571.723989717, "rc": 128}
+{"git": "-C odds add -A", "start": 1797807571.731705255, "end": 1797807571.736339239, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797807571.744081644, "end": 1797807571.748794644, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 07:59", "start": 1797807571.759985255, "end": 1797807571.764683139, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797807571.772610340, "end": 1797807571.777359711, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807571.785113237, "end": 1797807571.789804379, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.797711749, "end": 1797807571.802386951, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807571.810265176, "end": 1797807571.815023286, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.822909270, "end": 1797807571.827539468, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807571.835359288, "end": 1797807571.840099692, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807571.848056028, "end": 1797807571.852862777, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.860767706, "end": 1797807571.865426457, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807571.873329924, "end": 1797807571.878114352, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.885949278, "end": 1797807571.890528931, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807571.898321701, "end": 1797807571.903033994, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807571.910740920, "end": 1797807571.915397357, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.923262522, "end": 1797807571.927885949, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807571.935795876, "end": 1797807571.940426214, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.948232999, "end": 1797807571.952835926, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807571.960514712, "end": 1797807571.965242893, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807571.973070137, "end": 1797807571.977872317, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807571.985565019, "end": 1797807571.990171632, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807571.997813839, "end": 1797807572.002575073, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807572.010434006, "end": 1797807572.015090412, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807572.022760783, "end": 1797807572.027373057, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807600.045916369, "end": 1797807600.263252447, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807660.408865774, "end": 1797807660.569828346, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807720.692229114, "end": 1797807720.873593639, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807781.007903365, "end": 1797807781.182367651, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807840.306158270, "end": 1797807840.457111704, "rc": 0}
+{"git": "-C data add -A", "start": 1797807871.577540741, "end": 1797807871.582483500, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797807871.590430164, "end": 1797807871.595163321, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 08:04", "start": 1797807871.606544969, "end": 1797807871.611295226, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797807871.619163628, "end": 1797807871.623836813, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807871.631515487, "end": 1797807871.636221333, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.644092397, "end": 1797807871.648724255, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807871.656508156, "end": 1797807871.661213080, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.668977617, "end": 1797807871.673546095, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807871.681359868, "end": 1797807871.686177606, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807871.693955201, "end": 1797807871.699127795, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.707089379, "end": 1797807871.711724492, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807871.719429466, "end": 1797807871.724189092, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.731967052, "end": 1797807871.736530632, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807871.744218163, "end": 1797807871.748852440, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807871.756529211, "end": 1797807871.761197181, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.768982686, "end": 1797807871.773572145, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807871.781280443, "end": 1797807871.786098645, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.793915131, "end": 1797807871.798482718, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807871.806237285, "end": 1797807871.810922749, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797807871.818612026, "end": 1797807871.823383156, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.831133858, "end": 1797807871.835720622, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797807871.843401851, "end": 1797807871.848190408, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797807871.856086945, "end": 1797807871.860774016, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797807871.868588499, "end": 1797807871.873398509, "rc": 128}
+{"git": "-C odds add -A", "start": 1797807871.881238735, "end": 1797807871.885927569, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797807871.893680494, "end": 1797807871.898278418, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 08:04", "start": 1797807871.909394473, "end": 1797807871.914052025, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797807871.921931008, "end": 1797807871.926547927, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807871.934238614, "end": 1797807871.938937233, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807871.946687396, "end": 1797807871.951287965, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807871.959038442, "end": 1797807871.963741088, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807871.971562463, "end": 1797807871.976202546, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807871.983886280, "end": 1797807871.988528353, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807871.996346642, "end": 1797807872.001481150, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.011059696, "end": 1797807872.016469850, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807872.024347351, "end": 1797807872.029180945, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.037112930, "end": 1797807872.041739227, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807872.049416221, "end": 1797807872.054147535, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807872.061886989, "end": 1797807872.066617375, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.074458154, "end": 1797807872.079079582, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807872.086800919, "end": 1797807872.091506675, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.099457856, "end": 1797807872.104211300, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807872.112029720, "end": 1797807872.116709127, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797807872.124429744, "end": 1797807872.129158194, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.137253503, "end": 1797807872.141886381, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797807872.149541947, "end": 1797807872.154234863, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797807872.161996082, "end": 1797807872.166565263, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797807872.174326127, "end": 1797807872.179014119, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807900.197402982, "end": 1797807900.376258009, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797807960.503446289, "end": 1797807960.662176236, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808020.777395091, "end": 1797808020.925938281, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808080.045460779, "end": 1797808080.188482993, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808140.312735981, "end": 1797808140.480536880, "rc": 0}
+{"git": "-C data add -A", "start": 1797808171.592837447, "end": 1797808171.597760776, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797808171.605580534, "end": 1797808171.610292060, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 08:09", "start": 1797808171.621411366, "end": 1797808171.626012745, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797808171.633872559, "end": 1797808171.638526177, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808171.646186276, "end": 1797808171.650807833, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.658517764, "end": 1797808171.663093969, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808171.670732508, "end": 1797808171.675316926, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.683471278, "end": 1797808171.687997768, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808171.695697790, "end": 1797808171.700282749, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808171.707984979, "end": 1797808171.712625302, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.720345924, "end": 1797808171.724927156, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808171.732619474, "end": 1797808171.737342922, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.745082201, "end": 1797808171.749613289, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808171.757442143, "end": 1797808171.762241172, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808171.770031573, "end": 1797808171.774731278, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.782425490, "end": 1797808171.787048201, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808171.794684565, "end": 1797808171.799308227, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.807065146, "end": 1797808171.811583420, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808171.819287242, "end": 1797808171.823954785, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808171.831560683, "end": 1797808171.836261310, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.844079543, "end": 1797808171.848768686, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808171.856551015, "end": 1797808171.861295881, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808171.869292150, "end": 1797808171.873896615, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808171.881538311, "end": 1797808171.886259764, "rc": 128}
+{"git": "-C odds add -A", "start": 1797808171.893939940, "end": 1797808171.898553964, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797808171.906174891, "end": 1797808171.910861690, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 08:09", "start": 1797808171.922062979, "end": 1797808171.926799791, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797808171.934828540, "end": 1797808171.939453124, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808171.947169348, "end": 1797808171.951846258, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808171.959610561, "end": 1797808171.964224695, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808171.972017321, "end": 1797808171.976690285, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808171.984444410, "end": 1797808171.989159604, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808171.997031949, "end": 1797808172.001867826, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808172.009795133, "end": 1797808172.014535023, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.022533334, "end": 1797808172.027224780, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808172.035035902, "end": 1797808172.039791400, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.047532040, "end": 1797808172.052184163, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808172.059926757, "end": 1797808172.064575697, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808172.072277183, "end": 1797808172.076949870, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.084734036, "end": 1797808172.089277798, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808172.096937226, "end": 1797808172.101665778, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.109464141, "end": 1797808172.113991012, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808172.121723491, "end": 1797808172.126451965, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808172.134262024, "end": 1797808172.138959774, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.146678712, "end": 1797808172.151245396, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808172.158913571, "end": 1797808172.163536591, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808172.171321864, "end": 1797808172.176011460, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808172.183789349, "end": 1797808172.188502127, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808200.207257985, "end": 1797808200.377323175, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808260.510314356, "end": 1797808260.698393459, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808320.833247050, "end": 1797808321.003100025, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808380.136026256, "end": 1797808380.321700773, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808440.440241601, "end": 1797808440.589512091, "rc": 0}
+{"git": "-C data add -A", "start": 1797808471.705303423, "end": 1797808471.710353734, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797808471.718600203, "end": 1797808471.723404200, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 08:14", "start": 1797808471.734584612, "end": 1797808471.739256782, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797808471.747164673, "end": 1797808471.752144878, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808471.760163386, "end": 1797808471.764877192, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.772726445, "end": 1797808471.777284009, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808471.785025307, "end": 1797808471.789724719, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.797483701, "end": 1797808471.802132055, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808471.809900075, "end": 1797808471.815120097, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808471.825039776, "end": 1797808471.830115225, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.838057116, "end": 1797808471.842771374, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808471.850720095, "end": 1797808471.855456856, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.863757386, "end": 1797808471.868403156, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808471.876230951, "end": 1797808471.880933056, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808471.888756927, "end": 1797808471.893444174, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.901333484, "end": 1797808471.905961871, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808471.913689612, "end": 1797808471.918331985, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.926205096, "end": 1797808471.930796003, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808471.938430027, "end": 1797808471.943143347, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808471.950936718, "end": 1797808471.955589707, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.963740874, "end": 1797808471.968331371, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808471.976159107, "end": 1797808471.980865984, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808471.988691828, "end": 1797808471.993297292, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808472.001231647, "end": 1797808472.006094392, "rc": 128}
+{"git": "-C odds add -A", "start": 1797808472.014334830, "end": 1797808472.019128386, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797808472.027015293, "end": 1797808472.031776260, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 08:14", "start": 1797808472.042974425, "end": 1797808472.047656012, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797808472.055516950, "end": 1797808472.060180673, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808472.067930763, "end": 1797808472.072581644, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.080405583, "end": 1797808472.085073073, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808472.092814398, "end": 1797808472.097555584, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.105475785, "end": 1797808472.110116014, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808472.117861044, "end": 1797808472.122620512, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808472.130459555, "end": 1797808472.135172319, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.143022737, "end": 1797808472.147655062, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808472.155328261, "end": 1797808472.160033356, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.167882072, "end": 1797808472.172515398, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808472.180211537, "end": 1797808472.184907281, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808472.192624530, "end": 1797808472.197288814, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.205053953, "end": 1797808472.209597221, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808472.217287942, "end": 1797808472.221977153, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.229706674, "end": 1797808472.234257606, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808472.242008721, "end": 1797808472.246698387, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808472.254342450, "end": 1797808472.259100403, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.266914435, "end": 1797808472.271425763, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808472.279119828, "end": 1797808472.283845900, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808472.291572605, "end": 1797808472.296211654, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808472.303831586, "end": 1797808472.308460364, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808500.327104847, "end": 1797808500.473112484, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808560.620558404, "end": 1797808560.776563817, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808620.900268627, "end": 1797808621.057207575, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808680.198972814, "end": 1797808680.347352352, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808740.473885900, "end": 1797808740.621759144, "rc": 0}
+{"git": "-C data add -A", "start": 1797808771.729999381, "end": 1797808771.734960310, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797808771.742935180, "end": 1797808771.747609242, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 08:19", "start": 1797808771.758890898, "end": 1797808771.763652470, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797808771.771528159, "end": 1797808771.776178335, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808771.783939843, "end": 1797808771.788560635, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.796382082, "end": 1797808771.801056383, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808771.808844061, "end": 1797808771.813568576, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.821796059, "end": 1797808771.826422220, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808771.834211899, "end": 1797808771.839010438, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808771.846860177, "end": 1797808771.851551661, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.859456604, "end": 1797808771.864171568, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808771.872037756, "end": 1797808771.876771619, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.884575931, "end": 1797808771.889202122, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808771.896942238, "end": 1797808771.901592190, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808771.909311773, "end": 1797808771.914022091, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.922105550, "end": 1797808771.926730859, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808771.934422787, "end": 1797808771.939107088, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.947365019, "end": 1797808771.952691000, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808771.961559749, "end": 1797808771.966356595, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797808771.974356007, "end": 1797808771.979073676, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808771.986854474, "end": 1797808771.991478882, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797808771.999300640, "end": 1797808772.004190682, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797808772.012235333, "end": 1797808772.016976400, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797808772.024791085, "end": 1797808772.029481864, "rc": 128}
+{"git": "-C odds add -A", "start": 1797808772.037242824, "end": 1797808772.041909892, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797808772.049576790, "end": 1797808772.054269352, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 08:19", "start": 1797808772.065425934, "end": 1797808772.070098028, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797808772.077975487, "end": 1797808772.082603632, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808772.090306898, "end": 1797808772.095022443, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.102848565, "end": 1797808772.107442587, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808772.115190817, "end": 1797808772.119876166, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.127690435, "end": 1797808772.132290597, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808772.139998283, "end": 1797808772.144702085, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808772.152401903, "end": 1797808772.157070704, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.164827911, "end": 1797808772.169406804, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808772.177561739, "end": 1797808772.182573161, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.191352297, "end": 1797808772.195955937, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808772.203613434, "end": 1797808772.208258361, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808772.215943109, "end": 1797808772.220619292, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.228394935, "end": 1797808772.233044781, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808772.240817971, "end": 1797808772.245486091, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.253261278, "end": 1797808772.257895214, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808772.265522668, "end": 1797808772.270166974, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797808772.277943400, "end": 1797808772.282594647, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.290382723, "end": 1797808772.294958280, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797808772.302663802, "end": 1797808772.307281046, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797808772.315103953, "end": 1797808772.319758848, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797808772.327693495, "end": 1797808772.332429100, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808800.351385362, "end": 1797808800.515212734, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808860.647784995, "end": 1797808860.799442362, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808920.930302959, "end": 1797808921.091759717, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797808980.215153470, "end": 1797808980.371458740, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797809040.497214184, "end": 1797809040.649875343, "rc": 0}
+{"git": "-C data add -A", "start": 1797809071.760170473, "end": 1797809071.765066424, "rc": 128}
+{"git": "-C data diff --cached --quiet", "start": 1797809071.772968271, "end": 1797809071.777658517, "rc": 128}
+{"git": "-C data commit -q -m 開催日の取得 12/21 08:24", "start": 1797809071.788857710, "end": 1797809071.793541975, "rc": 128}
+{"git": "-C data branch --show-current", "start": 1797809071.801508999, "end": 1797809071.806233116, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797809071.814168486, "end": 1797809071.818868553, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.826604746, "end": 1797809071.831194946, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797809071.838926737, "end": 1797809071.843735742, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.851725336, "end": 1797809071.856319082, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797809071.864139583, "end": 1797809071.868869714, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797809071.876612212, "end": 1797809071.881352051, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.889148133, "end": 1797809071.893770623, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797809071.901427648, "end": 1797809071.906144571, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.913893128, "end": 1797809071.918440046, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797809071.926198257, "end": 1797809071.930830856, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797809071.938504195, "end": 1797809071.943198409, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.950979583, "end": 1797809071.955535569, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797809071.963241039, "end": 1797809071.967949740, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809071.975764288, "end": 1797809071.980337145, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797809071.988078889, "end": 1797809071.992775277, "rc": 128}
+{"git": "-C data push -q -u origin ", "start": 1797809072.000605559, "end": 1797809072.005412875, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809072.013526824, "end": 1797809072.018257863, "rc": 128}
+{"git": "-C data pull -q --rebase -X theirs origin ", "start": 1797809072.026025331, "end": 1797809072.030792492, "rc": 128}
+{"git": "-C data rebase --abort", "start": 1797809072.038551267, "end": 1797809072.043156852, "rc": 128}
+{"git": "-C data pull -q --no-rebase -X ours origin ", "start": 1797809072.050903522, "end": 1797809072.055521984, "rc": 128}
+{"git": "-C odds add -A", "start": 1797809072.063271649, "end": 1797809072.068012640, "rc": 128}
+{"git": "-C odds diff --cached --quiet", "start": 1797809072.075775623, "end": 1797809072.080437377, "rc": 128}
+{"git": "-C odds commit -q -m 開催日の取得 12/21 08:24", "start": 1797809072.091675192, "end": 1797809072.096308562, "rc": 128}
+{"git": "-C odds branch --show-current", "start": 1797809072.104202717, "end": 1797809072.108864120, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797809072.116588194, "end": 1797809072.121249569, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.129206983, "end": 1797809072.133881496, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797809072.141602882, "end": 1797809072.146258230, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.153998537, "end": 1797809072.158622789, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797809072.166366435, "end": 1797809072.171041934, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797809072.178819313, "end": 1797809072.183446602, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.191272815, "end": 1797809072.195886870, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797809072.203549173, "end": 1797809072.208211190, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.216031574, "end": 1797809072.220580817, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797809072.228310172, "end": 1797809072.233038856, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797809072.240808984, "end": 1797809072.245442960, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.253396672, "end": 1797809072.258125340, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797809072.267245031, "end": 1797809072.271976950, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.279736946, "end": 1797809072.284293503, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797809072.292016737, "end": 1797809072.296720964, "rc": 128}
+{"git": "-C odds push -q -u origin ", "start": 1797809072.304396315, "end": 1797809072.309068724, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.316955560, "end": 1797809072.321549957, "rc": 128}
+{"git": "-C odds pull -q --rebase -X theirs origin ", "start": 1797809072.329231660, "end": 1797809072.333927033, "rc": 128}
+{"git": "-C odds rebase --abort", "start": 1797809072.341620463, "end": 1797809072.346229828, "rc": 128}
+{"git": "-C odds pull -q --no-rebase -X ours origin ", "start": 1797809072.353889529, "end": 1797809072.358539236, "rc": 128}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797809100.377264542, "end": 1797809100.538070696, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797809160.672598263, "end": 1797809160.828284684, "rc": 0}
+{"git": "pull -q --ff-only origin trial7-main", "start": 1797809220.952816480, "end": 1797809221.112218870, "rc": 0}
