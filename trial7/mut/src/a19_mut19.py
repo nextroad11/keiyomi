@@ -44,7 +44,7 @@ M = {
 }
 
 import importlib.util as _iu
-_sp = _iu.spec_from_file_location("mut18", "/tmp/audit23/work/mut18.py"); _m18 = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m18)
+_sp = _iu.spec_from_file_location("mut18", __import__("os").path.join(__import__("os").path.dirname(__file__), "a18_mut18.py")); _m18 = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m18)
 for _k in ("R1", "R2", "R3", "R5", "R8"): M[_k] = _m18.M[_k]   # 第18回の見逃し変異を、今の版に当て直す
 TESTS = {"check": "scripts/test_prerace_check.py", "extra": "scripts/test_prerace_extra.py", "full": "scripts/test_prerace.py"}
 def prep(name):
