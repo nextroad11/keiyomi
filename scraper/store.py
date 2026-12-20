@@ -103,7 +103,7 @@ class _AnchorGuard:
         return self._s.write("".join(out))
 
     def write_anchor(self, line: str):
-        if self._dirty:   # 空白だけを書いた行でも改行してから出す（控えの行は必ず行の始めから。第21回の監査 指摘3）
+        if self._dirty:   # 空白だけを書いた行でも改行してから出す（この見張りを通る文字の書き込みについて、控えの行は行の始めから。\r で終わる書き込み・標準エラーの書きかけ・buffer への直接の書き込みは見ない。今のコードにその書き方は無い。第21回・第22回の監査）
             self._s.write("\n")
         self._s.write(line + "\n"); self._s.flush(); self._bol = True; self._dirty = False
 
