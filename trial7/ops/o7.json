@@ -1,0 +1,1 @@
+{"races": 4, "first_min": 2, "gap_min": 1, "note": "第3項 6：実行機の作業プロセスを SIGKILL してログの途中を欠けさせる（o7）", "events": [[4, "killrunner", 0]]}
