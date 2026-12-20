@@ -1,0 +1,1 @@
+{"br": "trial7f", "races": 6, "first_min": 3, "gap_min": 1, "note": "第3項 6：実行機の作業プロセスの SIGKILL でログの途中が欠ける（o9）", "events": [[5, "killrunner", 0]]}
