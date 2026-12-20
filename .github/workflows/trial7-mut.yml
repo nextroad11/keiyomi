@@ -30,7 +30,7 @@ jobs:
       - name: 変異（担当 ${{ matrix.i }}/24）
         run: |
           test "$(git -C base rev-parse HEAD)" = a6d1611de852d257cc5ad122a92b0b147089d82f
-          (cd tools/trial7/mut/src && sha256sum -c SHA256SUMS)
+          (cd tools && sha256sum -c trial7/mut/src/SHA256SUMS)
           mkdir -p out; rm -rf base/.git
           MUT_BASE=$PWD/base MUT_SRC_DIR=$PWD/tools/trial7/mut/src EV7_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial7/mut/mutall.py run ALL --worker ${{ matrix.i }}/24
       - name: 結果を trial7-evidence に置く
