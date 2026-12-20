@@ -27,6 +27,17 @@ jobs:
           f=$(git diff --name-only HEAD~1 HEAD -- trial7/ops | tail -1); [ -n "$f" ] || f=trial7/ops/default.json
           echo "場面のファイル: $f 試行 ${{ github.run_attempt }}"; cat "$f"
           bash trial7/run_day.sh "$f" "$RUNNER_TEMP/t7out"
+      - name: 証拠を試験用ブランチ trial7-evidence に保存（成果物の取り出しはこの作業環境から届かないため）
+        if: always()
+        env: { GH_TOKEN_PUSH: "${{ github.token }}" }
+        run: |
+          url="https://x-access-token:${GH_TOKEN_PUSH}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 --branch trial7-evidence "$url" ev 2>/dev/null || { mkdir ev && git -C ev init -q -b trial7-evidence && git -C ev remote add origin "$url"; }
+          d="ev/${{ github.workflow_ref }}"; d="ev/$(echo '${{ github.run_id }}-${{ github.run_attempt }}')"; mkdir -p "$d"
+          cp -r "$RUNNER_TEMP/t7out/." "$d/" 2>/dev/null; (cd "$d" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 -r sha256sum > MANIFEST.sha256)
+          git -C ev config user.name keiyomi-trial7; git -C ev config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C ev add -A && git -C ev commit -q -m "試験7 証拠 ${{ github.run_id }}-${{ github.run_attempt }}" || true
+          for i in 1 2 3 4 5; do git -C ev push -q origin trial7-evidence && break; git -C ev pull -q --rebase origin trial7-evidence; done
       - name: 証拠を保存
         if: always()
         uses: actions/upload-artifact@v4
