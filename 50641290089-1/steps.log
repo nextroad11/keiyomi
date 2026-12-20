@@ -1,0 +1,13 @@
+00:04:45 開始 コード=4f5f78629b65c1403595d8ffefca56ca45aebfad 場面=trial7/trigger/day1e.json レース数=36 実行=50641290089/1
+00:44:49 場面：通信 {"latency": 2.0, "jitter": 0.5}
+00:49:49 場面：通信 {"latency": 0.3, "jitter": 0.2, "fail_rate": 0.3}
+00:53:50 場面：通信 {"latency": 0.3, "jitter": 0.2}
+00:53:50 場面：元データの書き込みができない
+00:55:49 元データの書き込みを戻す
+01:04:50 場面：通信 {"latency": 0.3, "jitter": 0.2, "slow_kinds": {"pw158ou": 70}, "ignore_timeout": true}
+01:08:49 場面：通信 {"latency": 0.3, "jitter": 0.2}
+01:15:05 場面：取得の本体 pid=59111 を SIGKILL
+01:25:01 場面：取得の本体 pid=67473 を SIGKILL
+01:35:16 場面：取得の本体 pid=75874 を SIGKILL
+01:56:18 ループ終了 0
+01:56:18 終わり
