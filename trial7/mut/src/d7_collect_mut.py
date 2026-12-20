@@ -26,4 +26,7 @@ MUT = {
  'C22': ('きっかけで絞らない', [(F, 'r.get("event") not in EVENTS or ', '')]),
  'C23': ('実行のブランチ（headBranch）で絞らない', [(F, ' or r.get("headBranch") != branch]', ']')]),
  'C24': ('きっかけの欄が無い実行を集める', [(F, 'r.get("event") not in EVENTS', 'r.get("event", "schedule") not in EVENTS')]),
+ 'C26': ('ANCHOR の頭の1文字＋*** だけを見る（独立監査の D4）', [(F, 'MPRE = re.compile(rb"(?:A(?:N(?:C(?:H(?:O(?:R)?)?)?)?)?)?\\*\\*\\*")', 'MPRE = re.compile(rb"(?:A)?\\*\\*\\*")')]),
+ 'C27': ('main への push の実行を集めない（独立監査の D7）', [(F, 'EVENTS = {"schedule", "workflow_dispatch", "push"}', 'EVENTS = {"schedule", "workflow_dispatch"}')]),
+ 'C28': ('起動係（workflow_dispatch）の実行を集めない', [(F, 'EVENTS = {"schedule", "workflow_dispatch", "push"}', 'EVENTS = {"schedule", "push"}')]),
 }
