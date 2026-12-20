@@ -33,6 +33,7 @@ st = st.replace("${{ github.event.inputs.force }}", "1").replace("${{ github.eve
 st = st.replace("git pull -q --ff-only origin main", "git pull -q --ff-only origin trial7-gh")
 print(st)
 PY
+[ -s "$OUT/loop.sh" ] || { log "ループの本文を取り出せない（止める）"; exit 1; }
 mkdir -p "$WS/.t7bin"; REALGIT=$(command -v git); REALPY=$(command -v python)
 cat > "$WS/.t7bin/git" <<SH
 #!/bin/bash
