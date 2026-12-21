@@ -1,0 +1,2904 @@
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'data': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+fatal: cannot change to 'odds': No such file or directory
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+Traceback (most recent call last):
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 291, in <module>
+    main()
+  File "/home/runner/work/keiyomi/keiyomi/scraper/daily.py", line 61, in main
+    top = cl.get(*ENTRY)
+          ^^^^^^^^^^^^^^
+  File "/home/runner/work/keiyomi/keiyomi/scraper/jra.py", line 47, in get
+    raise RuntimeError(f"取得できません {path} {cname}")
+RuntimeError: 取得できません /JRADB/accessD.html pw01dli00/F3
+この回は失敗（次の分に続ける）
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/keiyomi/keiyomi/data/cards_synth.json'
+model.json がまだありません（学習を先に）
