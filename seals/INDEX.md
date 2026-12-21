@@ -1,6 +1,6 @@
 # 証拠一覧（evindex.py が自動で作る。手で書き換えない）
 
-件数 66。照合が合わないもの 4。封の台帳 SEALS.log：63 行、連鎖の問題 0、先頭の行の SHA-256 `fda05a23702edc53549122246113979429daabcff0765d0f1588d7c3972e5227`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 59 行（それより後ろの 4 行は、まだ外の基準が無い）。
+件数 89。照合が合わないもの 4。封の台帳 SEALS.log：87 行、連鎖の問題 0、先頭の行の SHA-256 `f7157802a29369bdcd3cd74ca7c9fa24d93013986c2e4dcf88aae61a03b66f35`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 63 行（それより後ろの 24 行は、まだ外の基準が無い）。
 
 「包みの終了コード」は evrun が包んだコマンドの終了コード（確認の道具の判定ではない）。「判定」は stdout.txt の最後の「結果:」の行。
 
@@ -8,8 +8,8 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | runs | 20261220T230624-selftest-6d8a3a | selftest | 成功 | 0 |  | 2026-12-20T23:06:24 | a6d1611d | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | runs | 20261220T230625-selftest-fail-3941e8 | selftest-fail | 失敗 | 3 |  | 2026-12-20T23:06:25 | a6d1611d | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
-| runs | 20261220T230808-mutall-a6d1611d-w0-of2-32a8ac | mutall-a6d1611d-w0-of2 | （記録なし） | None |  | 2026-12-20T23:08:08 | a6d1611d | 封なし | 欠損・不一致あり | MANIFEST なし |
-| runs | 20261220T230808-mutall-a6d1611d-w1-of2-19b886 | mutall-a6d1611d-w1-of2 | （記録なし） | None |  | 2026-12-20T23:08:08 | a6d1611d | 封なし | 欠損・不一致あり | MANIFEST なし |
+| runs | 20261220T230808-mutall-a6d1611d-w0-of2-32a8ac | mutall-a6d1611d-w0-of2 | 成功 | 0 |  | 2026-12-20T23:08:08 | a6d1611d | 封なし | 欠損・不一致あり |  |
+| runs | 20261220T230808-mutall-a6d1611d-w1-of2-19b886 | mutall-a6d1611d-w1-of2 | 成功 | 0 |  | 2026-12-20T23:08:08 | a6d1611d | 封なし | 欠損・不一致あり |  |
 | runs | 20261220T232500-gh-probe-50637105849-608b4c | gh-probe-50637105849 | 成功 | 0 |  | 2026-12-20T23:25:00 | a6d1611d | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | runs | 20261220T232537-analyze-probe-50637105849-ff0028 | analyze-probe-50637105849 | 成功 | 0 |  | 2026-12-20T23:25:37 | a6d1611d | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | runs | 20261220T233733-gh-ops-o4-cancelled-50637885482-f2416b | gh-ops-o4-cancelled-50637885482 | 成功 | 0 |  | 2026-12-20T23:37:33 | a6d1611d | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
@@ -63,7 +63,30 @@
 | runs | 20261221T052236-final-e47b51ff-test_prerace_check-5a0b9f | final-e47b51ff-test_prerace_check | 中断（SIGTERM を受けて止めた。終了コード -9） | -9 |  | 2026-12-21T05:22:36 | e47b51ff | 封と合う | 照合一致 |  |
 | runs | 20261221T052300-cmut7-c77f52a3-3cd9a1 | cmut7-c77f52a3 | 成功 | 0 |  | 2026-12-21T05:23:00 | c77f52a3 | 封と合う | 照合一致 |  |
 | runs | 20261221T052422-final-c77f52a3-test_collect_anchors-98fb09 | final-c77f52a3-test_collect_anchors | 成功 | 0 | 全項目合格 | 2026-12-21T05:24:22 | c77f52a3 | 封と合う | 照合一致 |  |
-| runs | 20261221T052423-final-c77f52a3-test_prerace-a244e6 | final-c77f52a3-test_prerace | （記録なし） | None |  | 2026-12-21T05:24:23 | c77f52a3 | 封なし | 欠損・不一致あり | MANIFEST なし |
+| runs | 20261221T052423-final-c77f52a3-test_prerace-a244e6 | final-c77f52a3-test_prerace | 中断（SIGTERM を受けて止めた。終了コード -9） | -9 |  | 2026-12-21T05:24:23 | c77f52a3 | 封と合う | 照合一致 |  |
+| runs | 20261221T053158-cmut7-28cddd4f-8ec29c | cmut7-28cddd4f | 成功 | 0 |  | 2026-12-21T05:31:58 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T053323-final-28cddd4f-test_collect_anchors-1a2b22 | final-28cddd4f-test_collect_anchors | 成功 | 0 | 全項目合格 | 2026-12-21T05:33:23 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T053326-final-28cddd4f-test_prerace-4dcf8e | final-28cddd4f-test_prerace | 成功 | 0 | 全項目合格 | 2026-12-21T05:33:26 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T055941-final-28cddd4f-test_prerace_check-e7c96d | final-28cddd4f-test_prerace_check | 成功 | 0 | 全項目合格 | 2026-12-21T05:59:41 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060230-final-28cddd4f-test_prerace_extra-9899d3 | final-28cddd4f-test_prerace_extra | 成功 | 0 | 全項目合格 | 2026-12-21T06:02:30 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060454-final-28cddd4f-test_prerace_points-714e68 | final-28cddd4f-test_prerace_points | 成功 | 0 | 全項目合格 | 2026-12-21T06:04:54 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060457-final-28cddd4f-test_prerace_timing-35234b | final-28cddd4f-test_prerace_timing | 成功 | 0 | 全項目合格 | 2026-12-21T06:04:57 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060708-final-28cddd4f-test_predict_extra-a25b06 | final-28cddd4f-test_predict_extra | 成功 | 0 | 全項目合格 | 2026-12-21T06:07:08 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060716-final-28cddd4f-test_snapshot-a0415e | final-28cddd4f-test_snapshot | 成功 | 0 |  | 2026-12-21T06:07:16 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T060718-final-28cddd4f-test_save_shell-658b97 | final-28cddd4f-test_save_shell | 成功 | 0 | 全項目合格 | 2026-12-21T06:07:18 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T063331-gh-mutall-50660647118-03e2dc | gh-mutall-50660647118 | 成功 | 0 |  | 2026-12-21T06:33:31 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T082846-note-day3-invalid-0edc3a | note-day3-invalid | 成功 | 0 |  | 2026-12-21T08:28:46 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T100555-gh-mutall-50676502445-cb800b | gh-mutall-50676502445 | 成功 | 0 |  | 2026-12-21T10:05:55 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T100604-mutant-table-28cddd4f-c70041 | mutant-table-28cddd4f | 失敗 | 1 |  | 2026-12-21T10:06:04 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T100623-mutant-table-28cddd4f-b-b04dae | mutant-table-28cddd4f-b | 成功 | 0 |  | 2026-12-21T10:06:23 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T105720-gh-run-50673126087-day4-fe8049 | gh-run-50673126087-day4 | 成功 | 0 |  | 2026-12-21T10:57:20 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T105727-gh-run-50673130622-day4-72ce6f | gh-run-50673130622-day4 | 成功 | 0 |  | 2026-12-21T10:57:27 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T105753-analyze-day4-50673126087-e1809b | analyze-day4-50673126087 | 成功 | 0 |  | 2026-12-21T10:57:53 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T105754-analyze-day4-50673130622-b0d954 | analyze-day4-50673130622 | 成功 | 0 |  | 2026-12-21T10:57:54 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261221T105814-note-day4-invalid-9fd30c | note-day4-invalid | 成功 | 0 |  | 2026-12-21T10:58:14 | 28cddd4f | 封と合う | 照合一致 |  |
+| imported | audit7d2_20261221 | 第7回 再監査（2回目）の報告書と監査人の作業フォルダ | 条件つき合格 | None |  |  |  | 封と合う | 欠損・不一致あり | 不一致:ev/root/runs/20261221T050254-T-symlink-497925/stdout.txt; リンク:ev/root/runs/20261221T050254-T-symlink-497925/stdout.txt |
+| imported | audit7d3_20261221 | 第7回 再監査（3回目）の報告書と監査人の作業フォルダ | 条件つき合格 | None |  |  |  | 封と合う | 照合一致 |  |
+| imported | audit7d4_20261221 | 第7回 再監査（4回目）の報告書と監査人の作業フォルダ | 合格 | None |  |  |  | 封と合う | 照合一致 |  |
 | imported | audit7d_20261221 | 第7回 独立監査（領域D）の報告書全文と監査人の作業フォルダ（/tmp/audit7d の写し） | 条件つき合格 | None |  |  |  | 封と合う | 欠損・不一致あり | 不一致:work/ev/root/runs/T-symlink/stdout.txt; リンク:work/ev/root/runs/T-symlink/stdout.txt |
 | imported | audit_eval_v2_20261220 | 第9項 評価仕様v2の独立監査（全文と監査人の道具・出力） | 条件つき合格 | None |  |  |  | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
 | imported | correction_20261221_final3f926da2 | 訂正：final-3f926da2-test_prerace の状態（開発担当が途中で止めた） | 訂正 | None |  |  |  | 封と合う（封を始める前の実行（2026-12-21 に後から封をした。封より前の書き換えは封では見つけられない）） | 照合一致 |  |
