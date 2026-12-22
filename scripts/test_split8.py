@@ -138,6 +138,15 @@ f.write_bytes(orig)   # 戻しても mtime が変わるので、この写しは�
 rc, log = sp("prepare", "--root", str(r9), "--id", sid, "--work", str(w), "--data", str(C / "data"), ok=False); assert rc == 4, (rc, log)
 ok.append("G1-D 予想の間に写しが変わったら、予想の出力を公開しない（終了 4）。戻した写しも使わない（終了 4）")
 sp("publish", "--root", str(r9), "--data", str(C / "data"), "--odds", str(C / "odds"), "--slot", "1300"); sid = (r9 / "snap" / "LATEST").read_text().strip()
+# 写しの中身だけを同じ大きさで書き換え、時刻も戻す（軽い一覧では分からない）→ 予想の後の SHA-256 の比べで止める（終了 4）
+sp("prepare", "--root", str(r9), "--id", sid, "--work", str(w), "--data", str(C / "data"))
+f2 = next((r9 / "snap" / sid / "data" / "enc").rglob("*.json")); st2 = f2.stat(); o2 = f2.read_bytes()
+with open(f2, "r+b") as fh: fh.write(bytes([o2[0] ^ 1]))   # 同じ inode・同じ大きさ
+os.utime(f2, ns=(st2.st_atime_ns, st2.st_mtime_ns))
+rc, log = sp("finish", "--root", str(r9), "--id", sid, "--work", str(w), ok=False); assert rc == 4, (rc, log)
+with open(f2, "r+b") as fh: fh.write(o2[:1])   # 戻す（写しはハードリンクなので、作業木の同じファイルも書き換わっていた）
+ok.append("G1-D 写しの中身を同じ大きさ・同じ時刻のまま書き換えても、予想の後の SHA-256 で見つけて公開しない（終了 4）")
+sp("publish", "--root", str(r9), "--data", str(C / "data"), "--odds", str(C / "odds"), "--slot", "1301"); sid = (r9 / "snap" / "LATEST").read_text().strip()
 # 予想が持ち物の外に書いた → 公開しない（終了 5）
 sp("prepare", "--root", str(r9), "--id", sid, "--work", str(w), "--data", str(C / "data"))
 g = w / "data" / "enc" / "live" / f"{DATE}.json"; t = g.read_bytes(); g.unlink(); g.write_bytes(t)   # 新しい inode（予想が書いた）
