@@ -1,12 +1,26 @@
 # 証拠一覧（evindex.py が自動で作る。手で書き換えない）
 
-件数 2。照合が合わないもの 0。封の台帳 SEALS.log：2 行、連鎖の問題 1、末尾の行（いちばん新しい行）の SHA-256 `9a7d3984f036518dc44cc20d22f78f6b224b7a1acda359c8e29dbba4c95e3eaa`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 2 行（それより後ろの 0 行は、まだ外の基準が無い）。
+件数 18。照合が合わないもの 2。封の台帳 SEALS.log：18 行、連鎖の問題 0、末尾の行（いちばん新しい行）の SHA-256 `5ee8691924da7cfc9819c1c910f3ac3fa41000a708d985afdead8cda07a4c9df`。封があるのにフォルダが無いもの 0。外の写し（GitHub）と一致：先頭から 2 行（それより後ろの 16 行は、まだ外の基準が無い）。
 
 「包みの終了コード」は evrun が包んだコマンドの終了コード（確認の道具の判定ではない）。「判定」は stdout.txt の最後の「結果:」の行。
-
-- 連鎖の問題：前に照合した記録（EXTCHECK.json）が無いのに、外の写しがある（記録の削除の疑い。初めての照合なら人が確かめて作り直す）
 
 | 種類 | 実行ID | ラベル | 状態 | 包みの終了コード | 判定 | 開始 | prerace のコミット | 封 | 照合 | 欠損・不一致 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | runs | 20261222T232459-g0-check-start-fe78bd | g0-check-start | 成功 | 0 |  | 2026-12-22T23:24:59 | 28cddd4f | 封と合う | 照合一致 |  |
 | runs | 20261222T232855-g0-record-740825 | g0-record | 成功 | 0 |  | 2026-12-22T23:28:55 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261222T232915-extcheck-init-2f9174 | extcheck-init | 成功 | 0 |  | 2026-12-22T23:29:15 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261222T232949-acc-by-minute-day2-9340ac | acc-by-minute-day2 | 成功 | 0 |  | 2026-12-22T23:29:49 | 28cddd4f | 封と合う | 照合一致 |  |
+| runs | 20261222T233858-t5-regression-880623 | t5-regression | 成功 | 0 | 全項目合格 | 2026-12-22T23:38:58 | 3fe81e32 | 封と合う | 照合一致 |  |
+| runs | 20261222T235308-g1-local-L1-faa56f | g1-local-L1 | 中断（SIGTERM を受けて止めた。終了コード -15） | -15 |  | 2026-12-22T23:53:08 | eef6bf9f | 封と合う | 欠損・不一致あり | 不一致:out_c8/py.jsonl |
+| runs | 20261222T235633-note-g1-local-L1-invalid-1fc133 | note-g1-local-L1-invalid | 成功 | 0 |  | 2026-12-22T23:56:33 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T000047-g1-local-L2-a7b8ab | g1-local-L2 | 成功 | 0 |  | 2026-12-23T00:00:47 | eef6bf9f | 封と合う | 欠損・不一致あり | 不一致:out_old/res.jsonl; 一覧に無いファイル:out_old/run.json.tmp |
+| runs | 20261223T002817-g1c-real-eef6bf9f-a3421f | g1c-real-eef6bf9f | 失敗 | 1 |  | 2026-12-23T00:28:17 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T002840-g1c-real-eef6bf9f-b-5c036f | g1c-real-eef6bf9f-b | 成功 | 0 |  | 2026-12-23T00:28:40 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T005622-g1-local-L2-old-summary-0f7bdc | g1-local-L2-old-summary | 成功 | 0 |  | 2026-12-23T00:56:22 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T005635-note-evidence-mistake-L2-8ede77 | note-evidence-mistake-L2 | 成功 | 0 |  | 2026-12-23T00:56:35 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T005645-note-evidence-mistake-L2b-d817af | note-evidence-mistake-L2b | 成功 | 0 |  | 2026-12-23T00:56:45 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T005725-g1-local-L3-f1b2b3 | g1-local-L3 | 成功 | 0 |  | 2026-12-23T00:57:25 | eef6bf9f | 封と合う | 照合一致 |  |
+| runs | 20261223T013329-g1a-fetchonly-vs-both-90c243 | g1a-fetchonly-vs-both | 成功 | 0 |  | 2026-12-23T01:33:29 | 03cfc63a | 封と合う | 照合一致 |  |
+| runs | 20261223T013330-d8-split-mut-Y-90521c | d8-split-mut-Y | 成功 | 0 |  | 2026-12-23T01:33:30 | 03cfc63a | 封と合う | 照合一致 |  |
+| runs | 20261223T014753-g5-excluded7-66d3ed | g5-excluded7 | 失敗 | 1 |  | 2026-12-23T01:47:53 | 03cfc63a | 封と合う | 照合一致 |  |
+| runs | 20261223T014942-g5-excluded7-b-27a9ed | g5-excluded7-b | 成功 | 0 |  | 2026-12-23T01:49:42 | 03cfc63a | 封と合う | 照合一致 |  |
