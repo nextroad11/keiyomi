@@ -74,6 +74,20 @@ jobs:
             done
           }
           set +e   # 1回の失敗でループ全体を止めない
+          # 第8回 A（G1）：config/collect.json に "split": true があるときだけ、取得と予想を分けて動かす（docs/SPEC_split_v8.md）。
+          # 取得係（このループ）は予想と保存を待たない。予想係（scripts/pred8.sh）と保存係（scripts/save8.sh）は裏で動き、落ちたら10秒後に起こし直す。
+          SPLIT=0; R8=/tmp/keiyomi8; LK=$R8/tree.lock
+          if [ -f config/collect.json ] && [ -f scripts/split8.py ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('config/collect.json')).get('split') is True else 1)"; then
+            SPLIT=1; mkdir -p $R8; rm -f $R8/STOP
+            ( while [ ! -f $R8/STOP ]; do bash scripts/pred8.sh; [ -f $R8/STOP ] || { echo "予想係を起こし直す"; sleep 10; }; done ) &
+            ( while [ ! -f $R8/STOP ]; do bash scripts/save8.sh; [ -f $R8/STOP ] || { echo "保存係を起こし直す"; sleep 10; }; done ) &
+            echo "取得と予想を分けて動かす（第8回）"
+          fi
+          split_final() {   # 予想係・保存係を止め、最新の写しをもう1回予想して、最後の保存をする
+            touch $R8/STOP; wait
+            rm -f $R8/STOP; KEIYOMI8_ONCE=1 bash scripts/pred8.sh
+            bash scripts/save8.sh final
+          }
           end=$((SECONDS + 345*60)); n=0; fails=0
           while [ $SECONDS -lt $end ]; do
             h=$(TZ=Asia/Tokyo date +%H)
@@ -83,36 +97,45 @@ jobs:
             # 1分ごとに最新のコードに入れ替わるので、そのときのコードが --raw を知っている場合だけ渡す（元に戻した直後も止まらないように）
             rawarg=""; grep -q -- '"--raw"' scraper/daily.py && rawarg="--raw raw"
             t1=$(date +%s.%N); rawdef=0
+            lw=0
+            if [ $SPLIT = 1 ]; then exec 9>$LK; flock 9; lw=$(python3 -c "import time;print(round(time.time()-$t1,2))"); fi   # 作業木のロック（保存係の commit の間だけ待つ）
             python scraper/daily.py --data data --odds odds $rawarg --done-flag /tmp/daily_done; rc=$?
             t2=$(date +%s.%N)
             if [ $rc -eq 3 ]; then fails=$((fails+1)); echo "JRAに届かない（${fails}回続けて）"; elif [ $rc -ne 0 ]; then echo "この回は失敗（次の分に続ける）"; else fails=0; fi
             if [ "${fails:-0}" -ge 4 ]; then
               # この実行機からJRAに届かない状態が続いた。保存して、別の実行機で取り直す
-              save; echo "別の実行機に切り替える"
+              if [ $SPLIT = 1 ]; then flock -u 9; split_final; else save; fi; echo "別の実行機に切り替える"
               gh workflow run daily.yml --ref main -f force=${{ github.event.inputs.force || '0' }} -R ${{ github.repository }} || true
               break
             fi
+            if [ $SPLIT = 1 ]; then t3=$(date +%s.%N); n=$((n+1)); t4=$t3   # 分けて動かすとき：予想と保存は裏で（ここでは待たない）
+            else
             python model/predict.py --data data --odds odds || echo "予想の計算に失敗（次の分に続ける）"
             t3=$(date +%s.%N)
             n=$((n+1))
             if [ -f /tmp/keiyomi_save_now ]; then rm -f /tmp/keiyomi_save_now; save   # 買い目の確定・通知の直後はすぐ保存
             elif [ $((n % 5)) -eq 0 ]; then save; fi
             t4=$(date +%s.%N)
+            fi
             # 追加の時点（15分前など）は、取得・予想・保存が済んだ後の、この分の残り時間にだけ取る（第4回指示書 第3項：既存の取得を遅らせない）。
             # 締め切りは次の分の境目の8秒前。超えそうなら止め、境目の2秒前には必ず打ち切る（次の分の取得は、これまでどおり境目に始まる）
             left=$((60 - 10#$(date +%S)))
             if [ -f config/collect.json ] && grep -q -- '"--extra-only"' scraper/daily.py && [ $left -ge 20 ]; then
               timeout -s KILL $((left - 2)) python scraper/daily.py --data data --odds odds $rawarg --extra-only --until $(( $(date +%s) + left - 8 )) || echo "追加の時点を打ち切り（次の分の取得を優先）"
             fi
+            if [ $SPLIT = 1 ]; then   # この分の写しを公開して、予想係に渡す（失敗してもこの分の取得は記録に残る。公開なしとして数える）
+              python3 scripts/split8.py publish --root $R8 --data data --odds odds --slot $(TZ=Asia/Tokyo date -d @${t1%.*} +%H%M) >/dev/null || echo "写しの公開に失敗（この分は予想に渡らない）"
+              flock -u 9
+            fi
             t5=$(date +%s.%N)
             # 1回ごとの所要時間（取得・予想・保存・追加）。分が飛んだときの遅れの記録に使う（/tmp だけ。保存はしない）
-            python -c "import json;print(json.dumps({'start':$t1,'daily':round($t2-$t1,2),'predict':round($t3-$t2,2),'save':round($t4-$t3,2),'extra':round($t5-$t4,2),'raw_deferred':$rawdef}))" >> /tmp/keiyomi_timing.jsonl 2>/dev/null || true
+            python -c "import json;print(json.dumps({'start':$t1,'daily':round($t2-$t1,2),'predict':round($t3-$t2,2),'save':round($t4-$t3,2),'extra':round($t5-$t4,2),'raw_deferred':$rawdef,'split':$SPLIT,'lockwait':$lw}))" >> /tmp/keiyomi_timing.jsonl 2>/dev/null || true
             # 設定ありのときだけ、所要時間の1行を実行ログにも出す（12/19 の確認：通信・保存・予想の時間と遅れ。秒数だけで中身は出さない）
             if [ -f config/collect.json ]; then tail -1 /tmp/keiyomi_timing.jsonl 2>/dev/null | sed 's/^/TIMING /'; fi
             [ -f /tmp/daily_done ] && break
             sec=$(date +%S); sleep $((60 - 10#$sec))   # 10# がないと 08・09 秒が8進数とみなされて止まる
           done
-          save final
+          if [ $SPLIT = 1 ]; then split_final; else save final; fi
           # 時間切れ（約6時間）で終わったのに、まだ全レースが終わっていなければ、定時実行を待たずに次の実行を自分で起動して引き継ぐ
           # （12/12 は定時実行が動かず、14時から取得が止まった）
           h=$(TZ=Asia/Tokyo date +%H)
