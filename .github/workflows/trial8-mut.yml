@@ -29,7 +29,7 @@ jobs:
       - run: pip install -r base/scraper/requirements.txt -r base/model/requirements.txt pyyaml
       - name: 基準
         run: |
-          test "$(git -C base rev-parse HEAD)" = "${{ steps.s.outputs.sha }}"; (cd tools && sha256sum -c trial8/mut/src/SHA256SUMS); rm -rf base/.git; mkdir -p out
+          test "$(git -C base rev-parse HEAD)" = "${{ steps.s.outputs.sha }}"; (cd tools/trial8/mut/src && sha256sum -c SHA256SUMS); rm -rf base/.git; mkdir -p out
           MUT_BASE=$PWD/base MUT_BASE_SHA=${{ steps.s.outputs.sha }} MUT_SRC_DIR=$PWD/tools/trial8/mut/src EV8_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial8/mut/mutall8.py run DEV:M0
           grep -q '"result": "基準の合格"' out/results.jsonl
       - name: 基準の結果を trial8-evidence に置く
@@ -64,7 +64,7 @@ jobs:
       - name: 変異（担当 ${{ matrix.i }}/24）
         run: |
           test "$(git -C base rev-parse HEAD)" = "${{ needs.baseline.outputs.sha }}"
-          (cd tools && sha256sum -c trial8/mut/src/SHA256SUMS); mkdir -p out; rm -rf base/.git
+          (cd tools/trial8/mut/src && sha256sum -c SHA256SUMS); mkdir -p out; rm -rf base/.git
           MUT_BASE=$PWD/base MUT_BASE_SHA=${{ needs.baseline.outputs.sha }} MUT_SRC_DIR=$PWD/tools/trial8/mut/src EV8_RUN_DIR=$PWD/out TMPDIR=$RUNNER_TEMP python tools/trial8/mut/mutall8.py run ALL --worker ${{ matrix.i }}/24
       - name: 結果を trial8-evidence に置く
         if: always()
