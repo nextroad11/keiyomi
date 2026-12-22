@@ -53,6 +53,7 @@ cat > "$CODE/.t8bin/python" <<SH
 export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9
 case " \$* " in
   *model/predict.py*)
+    if [ -f "$OUT/pred_off" ]; then echo "{\"t\": \$(date +%s.%N), \"fault\": \"predoff\"}" >> "$OUT/faults.jsonl"; exit 0; fi   # 取得だけの試験（予想を動かさない）
     if [ -f "$OUT/fault_pred_sleep" ]; then s=\$(cat "$OUT/fault_pred_sleep"); rm -f "$OUT/fault_pred_sleep"; echo "{\"t\": \$(date +%s.%N), \"fault\": \"predsleep\", \"secs\": \$s}" >> "$OUT/faults.jsonl"; sleep "\$s"; fi ;;
 esac
 lv="data/enc/live/$TODAY.json"; m0=\$(stat -c %Y.%N "\$lv" 2>/dev/null || echo 0); s=\$(date +%s.%N)
@@ -67,6 +68,7 @@ chmod +x "$CODE/.t8bin/"*
 export PATH="$CODE/.t8bin:$PATH" APP_PASS=test-only-not-real KEIYOMI_DEV=0 NTFY_TOPIC= GH_TOKEN= FAKEJRA=1 FAKEJRA_HARNESS="$HZ/harness" FAKEJRA_RACES="$RACES" FAKEJRA_CTRL="$OUT/ctrl.json" \
        FAKEJRA_REQLOG="$OUT/reqlog.jsonl" LT_CARDS="$CODE/data/cards_synth.json" LT_TIMING="$OUT/py.jsonl" PYTHONPATH="$HZ/site" FAKEJRA_T0=$T0
 echo "{\"latency\": $(J latency 0.3), \"jitter\": $(J jitter 0.2)}" > "$OUT/ctrl.json"; rm -rf /tmp/daily_done /tmp/keiyomi_save_now /tmp/keiyomi_timing.jsonl /tmp/keiyomi_feat_* /tmp/keiyomi8
+[ "$(J pred_off False)" = True ] && { touch "$OUT/pred_off"; log "場面：予想を動かさない（取得だけ）"; }
 python3 "$HZ/preflight8.py" "$SCEN" "$OUT" "$CODE" "$T0" "$RACES" || { log "予行の機械確認に失敗（本試験をしない）"; exit 2; }
 ( while true; do echo "{\"t\": $(date +%s.%N), \"load\": \"$(cut -d' ' -f1-3 /proc/loadavg)\", \"mem_avail_kb\": $(awk '/MemAvailable/{print $2}' /proc/meminfo), \"disk_avail_kb\": $(df -k . | awk 'NR==2{print $4}'), \"cpu\": \"$(head -1 /proc/stat | cut -c6-)\"}" >> "$OUT/res.jsonl"; sleep 1; done ) &
 RES=$!
@@ -83,6 +85,8 @@ while IFS=$'\t' read -r m k v; do
   case "$k" in
     ctrl) echo "$v" | sed 's/\\"/"/g' > "$OUT/ctrl.json"; log "場面：通信 $(cat "$OUT/ctrl.json")" ;;
     predsleep) echo "$v" > "$OUT/fault_pred_sleep"; log "場面：次の予想の前に ${v}秒止める" ;;
+    predoff) touch "$OUT/pred_off"; log "場面：予想を動かさない（取得だけ）" ;;
+    predon) rm -f "$OUT/pred_off"; log "場面：予想を戻す" ;;
     predkill) p=""; for i in $(seq 1 240); do p=$(pgrep -f "model/predict.py" | head -1); [ -n "$p" ] && break; sleep 0.5; done
       if [ -n "$p" ]; then kill -9 "$p" 2>/dev/null && { log "場面：予想 pid=$p を SIGKILL"; echo "{\"t\": $(date +%s.%N), \"fault\": \"predkill\", \"pid\": $p}" >> "$OUT/faults.jsonl"; }; else log "予想が見つからない"; fi ;;
     killmain)
