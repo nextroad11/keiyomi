@@ -1,0 +1,17 @@
+{
+ "kind": "通常",
+ "seed": 8001,
+ "races": 12,
+ "venues": [
+  "06"
+ ],
+ "first_min": 20,
+ "gap_min": 7,
+ "events": [],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S1",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}

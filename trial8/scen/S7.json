@@ -1,0 +1,70 @@
+{
+ "kind": "複合障害",
+ "seed": 8007,
+ "races": 12,
+ "venues": [
+  "06"
+ ],
+ "first_min": 20,
+ "gap_min": 7,
+ "events": [
+  [
+   25,
+   "ctrl",
+   {
+    "latency": 1.0,
+    "jitter": 0.4,
+    "fail_rate": 0.2
+   }
+  ],
+  [
+   30,
+   "killmain",
+   "5"
+  ],
+  [
+   31,
+   "killmain",
+   "1"
+  ],
+  [
+   45,
+   "killmain",
+   "15"
+  ],
+  [
+   50,
+   "ledgerro",
+   ""
+  ],
+  [
+   52,
+   "ledgerrw",
+   ""
+  ],
+  [
+   60,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ],
+  [
+   75,
+   "ledgerro",
+   ""
+  ],
+  [
+   76,
+   "ledgerrw",
+   ""
+  ]
+ ],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S7",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}

@@ -1,0 +1,70 @@
+name: 試験8 開催日の取得（3群の比較）
+# 第8回指示書 第7項（G2）。試験用ブランチ trial8-gh の trial8/trigger/ に場面のファイルを push すると動く。
+# 3群（旧版 795a4c94・第7回 28cddd4f・第8回の候補）を、同じ場面・同じ開始時刻・同じ偽のサイト・同じ乱数で、別々の実行機で同時に動かす。
+# 本番の main・data・odds・raw には書かない（データは trial8-<場面>-<実行>-<群> の試験用ブランチ）。Secrets は使わない。JRA にはアクセスしない。
+# 成果物（artifact）は上げない（保存の容量を使わない）。証拠は trial8-evidence の runs/ に push する。
+on:
+  push:
+    branches: [trial8-gh]
+    paths: ["trial8/trigger/**"]
+permissions:
+  contents: write
+concurrency:
+  group: trial8-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        grp: [old, c7, c8]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}", fetch-depth: 2, path: h }
+      - name: 場面と版
+        id: s
+        run: |
+          f=$(git -C h diff --name-only HEAD~1 HEAD -- trial8/trigger | tail -1); [ -n "$f" ] || { echo "場面のファイルが無い"; exit 1; }
+          echo "f=$f" >> $GITHUB_OUTPUT; cat "h/$f"
+          python3 - "h/$f" "${{ matrix.grp }}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1])); g = sys.argv[2]
+          sha = {"old": "795a4c941077c0517905b1ac3f99b13807ba12a3", "c7": "28cddd4f7a64aeb425a0fe81dd0c3ae8a6276c00", "c8": s["c8_sha"]}[g]
+          print(f"sha={sha}"); print(f"id={s['id']}")
+          PY
+      - uses: actions/checkout@v4
+        with: { ref: "${{ steps.s.outputs.sha }}", fetch-depth: 1, path: code }
+      - name: 版の確かめ
+        run: |
+          got=$(git -C code rev-parse HEAD); echo "$got"; [ "$got" = "${{ steps.s.outputs.sha }}" ] || { echo "版が違う"; exit 1; }
+          echo "$got" > code/.t8_sha
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r code/scraper/requirements.txt -r code/model/requirements.txt pyyaml
+      - name: 試験用のデータのブランチを作る（基の架空データの写し）
+        env: { GH_TOKEN_PUSH: "${{ github.token }}" }
+        run: |
+          url="https://x-access-token:${GH_TOKEN_PUSH}@github.com/${{ github.repository }}"
+          BR="trial8-${{ steps.s.outputs.id }}-${{ github.run_id }}-${{ matrix.grp }}"; echo "BR=$BR" >> $GITHUB_ENV
+          git init -q b && cd b && git remote add origin "$url"
+          for d in data odds; do git fetch -q --depth 1 origin trial8-base-$d && git push -q origin FETCH_HEAD:refs/heads/$BR-$d; done
+          git ls-remote origin "refs/heads/$BR-*"
+      - name: 1分ごとに取得（その版のループ）
+        env:
+          GH_TOKEN_PUSH: ${{ github.token }}
+        run: bash h/trial8/run_day8.sh "h/${{ steps.s.outputs.f }}" "$RUNNER_TEMP/out" code "$BR"
+      - name: 証拠を trial8-evidence に保存
+        if: always()
+        env: { GH_TOKEN_PUSH: "${{ github.token }}" }
+        run: |
+          url="https://x-access-token:${GH_TOKEN_PUSH}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 --branch trial8-evidence "$url" ev
+          d="ev/runs/${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.grp }}"; mkdir -p "$d"
+          cp -r "$RUNNER_TEMP/out/." "$d/" 2>/dev/null
+          echo "{\"run_id\": \"${{ github.run_id }}\", \"attempt\": \"${{ github.run_attempt }}\", \"grp\": \"${{ matrix.grp }}\", \"sha\": \"${{ steps.s.outputs.sha }}\", \"harness\": \"${{ github.sha }}\", \"scen\": \"${{ steps.s.outputs.f }}\", \"br\": \"$BR\"}" > "$d/actions.json"
+          (cd "$d" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 -r sha256sum > MANIFEST.sha256)
+          git -C ev config user.name keiyomi-trial8; git -C ev config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C ev add -A && git -C ev commit -q -m "試験8 証拠 ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.grp }}" || true
+          for i in 1 2 3 4 5 6 7 8; do git -C ev push -q origin trial8-evidence && break; sleep $((i * 3)); git -C ev pull -q --rebase origin trial8-evidence; done

@@ -1,0 +1,25 @@
+{
+ "kind": "初回の予想の遅れ",
+ "seed": 8008,
+ "races": 36,
+ "venues": [
+  "06",
+  "05",
+  "09"
+ ],
+ "first_min": 30,
+ "gap_min": 2,
+ "events": [
+  [
+   0,
+   "predsleep",
+   "80"
+  ]
+ ],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S8",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}

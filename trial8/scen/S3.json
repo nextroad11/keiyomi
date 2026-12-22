@@ -1,0 +1,52 @@
+{
+ "kind": "遅延",
+ "seed": 8003,
+ "races": 36,
+ "venues": [
+  "06",
+  "05",
+  "09"
+ ],
+ "first_min": 30,
+ "gap_min": 2,
+ "events": [
+  [
+   40,
+   "ctrl",
+   {
+    "latency": 2.0,
+    "jitter": 0.5
+   }
+  ],
+  [
+   45,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ],
+  [
+   80,
+   "ctrl",
+   {
+    "latency": 2.0,
+    "jitter": 0.5
+   }
+  ],
+  [
+   85,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ]
+ ],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S3",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}

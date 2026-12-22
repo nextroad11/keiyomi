@@ -1,0 +1,52 @@
+{
+ "kind": "障害",
+ "seed": 8004,
+ "races": 12,
+ "venues": [
+  "06"
+ ],
+ "first_min": 20,
+ "gap_min": 7,
+ "events": [
+  [
+   30,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2,
+    "fail_rate": 0.3
+   }
+  ],
+  [
+   40,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ],
+  [
+   70,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2,
+    "fail_rate": 0.3
+   }
+  ],
+  [
+   80,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ]
+ ],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S4",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}

@@ -1,0 +1,65 @@
+{
+ "kind": "遅延＋障害",
+ "seed": 8005,
+ "races": 36,
+ "venues": [
+  "06",
+  "05",
+  "09"
+ ],
+ "first_min": 30,
+ "gap_min": 2,
+ "events": [
+  [
+   40,
+   "ctrl",
+   {
+    "latency": 2.0,
+    "jitter": 0.5
+   }
+  ],
+  [
+   45,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2,
+    "fail_rate": 0.3
+   }
+  ],
+  [
+   49,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ],
+  [
+   60,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2,
+    "slow_kinds": {
+     "pw158ou": 70
+    },
+    "ignore_timeout": true
+   }
+  ],
+  [
+   64,
+   "ctrl",
+   {
+    "latency": 0.3,
+    "jitter": 0.2
+   }
+  ]
+ ],
+ "latency": 0.3,
+ "jitter": 0.2,
+ "id": "S5",
+ "stop_min": 120,
+ "t0": null,
+ "c8_sha": null
+}
