@@ -1,0 +1,27 @@
+name: データ品質の点検（手動）
+# Step 2：軽量な DQ チェッカー（scripts/dq_check.py）を、指定の期間で1回流す。読むだけ（data・odds に書かない、push しない）。
+# 出力は件数とレースIDだけ（オッズや払戻の値は出さない）。手動でだけ動く。
+on:
+  workflow_dispatch:
+    inputs:
+      from: { description: "最初の日（YYYYMMDD）", default: "20261124" }
+      to: { description: "最後の日（YYYYMMDD）", default: "20261227" }
+permissions:
+  contents: read
+jobs:
+  dq:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: data, path: data }
+      - uses: actions/checkout@v4
+        with: { ref: odds, path: odds }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scraper/requirements.txt
+      - name: 点検
+        env:
+          APP_PASS: ${{ secrets.APP_PASS }}
+        run: python scripts/dq_check.py --data data --odds odds --from "${{ github.event.inputs.from }}" --to "${{ github.event.inputs.to }}"
