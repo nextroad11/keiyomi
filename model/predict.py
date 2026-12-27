@@ -360,8 +360,6 @@ def main():
         prev = old["races"].get(rid, {})
         p = predict_race(rid, r, rows, exl.get(rid), model) or {"rid": rid, "post": r.get("post"), "venue": r.get("venue"), "rno": r.get("rno")}
         # 金額（本線の3連複と、試験運用の3連単）。決まっていない買い目は、いまの残り予算で仮に計算する
-        if cap == prod.DAY_CAP and day_ev >= prod.BIG_EV:
-            cap = prod.BIG_CAP
         room = cap - day_used - tri_used   # 3連複と3連単を合わせた1日の上限
         # 実際にお金を賭ける券種だけに金額を付ける（config/bet.json の types）。ほかは記録だけ（100円均等の参考成績）
         if "trio" in prod.BET_TYPES and p.get("trio"):

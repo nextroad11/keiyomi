@@ -198,8 +198,8 @@ def pair_picks(sa, sm, nos, waku, win_odds: dict, place_odds: dict, pairs: dict)
 
 # ---------- 金額の決め方（本番の賭け方。REPORT.md 第6回） ----------
 # 1点の金額＝ケリー基準×0.25（基準の元手100万円）、100円単位。100円に届かない組は見送り（Step 2 の案）。1レース30,000円まで。
-# 1日50,000円まで。その日すでに決めた買い目の見込み利益が6,000円を超えたら「勝負日」として1日100,000円まで。
-KELLY, BANK, RACE_CAP, DAY_CAP, BIG_CAP, BIG_EV = 0.25, 1_000_000, 30000, 50000, 100000, 6000
+# 1日50,000円まで。（「勝負日」の上限 big_cap は、設定で1日の上限と同じ値になっていて働いていなかったので外した：Step 2 の案）
+KELLY, BANK, RACE_CAP, DAY_CAP = 0.25, 1_000_000, 30000, 50000
 # 金額の倍率（config/bet.json の scale。1/10 なら 0.1）。上限も一緒に縮める。1点の最低は100円のまま
 try:
     import json as _json
@@ -210,7 +210,7 @@ except Exception:  # noqa: BLE001
     SCALE, BET_TYPES, REAL_BUY = 1.0, ["trio", "tri"], True
 if SCALE != 1.0:
     _r = lambda v: max(100, int(round(v * SCALE / 100)) * 100)
-    BANK, RACE_CAP, DAY_CAP, BIG_CAP, BIG_EV = BANK * SCALE, _r(RACE_CAP), _r(DAY_CAP), _r(BIG_CAP), BIG_EV * SCALE
+    BANK, RACE_CAP, DAY_CAP = BANK * SCALE, _r(RACE_CAP), _r(DAY_CAP)
 # 記録だけのパターン（お金は賭けない）。条件は experiments/29_patterns.py で基準決め期間だけから決めた
 PATTERNS = {
     "honsen": {"kind": "trio", "pmin": 0.06, "th": 1.0, "cap": 3, "unit": 1000},          # 本線：固い組に厚く
@@ -242,9 +242,9 @@ try:
     ANA_RACE_CAP = int(_cfg.get("ana_race_cap", ANA_RACE_CAP)); TRI_UNIT = int(_cfg.get("tri_unit", TRI_UNIT))
 except Exception:  # noqa: BLE001
     pass
-# 上限を直接決めたとき（config/bet.json の race_cap・day_cap・big_cap）はそちらを使う
+# 上限を直接決めたとき（config/bet.json の race_cap・day_cap）はそちらを使う
 try:
-    RACE_CAP = int(_cfg.get("race_cap", RACE_CAP)); DAY_CAP = int(_cfg.get("day_cap", DAY_CAP)); BIG_CAP = int(_cfg.get("big_cap", BIG_CAP))
+    RACE_CAP = int(_cfg.get("race_cap", RACE_CAP)); DAY_CAP = int(_cfg.get("day_cap", DAY_CAP))
 except Exception:  # noqa: BLE001
     pass
 
