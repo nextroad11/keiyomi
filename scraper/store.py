@@ -17,6 +17,19 @@ ROOT = Path(__file__).resolve().parent.parent
 DEV_PUB = ROOT / "keys" / "dev_pub.txt"
 
 
+def _atomic_write(f: Path, text: str) -> None:
+    """一時ファイルに書いてから os.replace で名前を付け替える（原子的書き込み）。
+    書き込み中に中身が変わったファイルを読まれない・強制終了で書きかけを残さない。
+    取得と予想を分けたとき（scripts/split8.py）の写し（ハードリンク）の中身も、これで変わらない（同じ inode を上書きしない）。"""
+    tmp = f.with_name(f"{f.name}.tmp{os.getpid()}")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, f)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
 class Store:
     def __init__(self, data: Path):
         self.data = Path(data)
@@ -38,8 +51,8 @@ class Store:
             raw = gzip.compress(raw, 9)
         f = self.data / "enc" / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(encrypt_bytes(self.key, raw)), encoding="utf-8")
+        _atomic_write(f, json.dumps(encrypt_bytes(self.key, raw)))
         if self.dev:
             g = self.data / "dev" / rel
             g.parent.mkdir(parents=True, exist_ok=True)
-            g.write_text(json.dumps(seal(self.dev, raw)), encoding="utf-8")
+            _atomic_write(g, json.dumps(seal(self.dev, raw)))
