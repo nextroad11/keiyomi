@@ -1,0 +1,35 @@
+{
+ "latency": 0.3,
+ "jitter": 0.2,
+ "t0": 1798384320,
+ "c8_sha": "8162230d8c0abff250d678499fc9c9d2a2258456",
+ "stop_min": 25,
+ "id": "Q3",
+ "kind": "予想の強制終了（3回）",
+ "seed": 9103,
+ "races": 24,
+ "venues": [
+  "06",
+  "05"
+ ],
+ "first_min": 8,
+ "gap_min": 1,
+ "events": [
+  [
+   5,
+   "predkill",
+   ""
+  ],
+  [
+   12,
+   "predkill",
+   ""
+  ],
+  [
+   18,
+   "predkill",
+   ""
+  ]
+ ],
+ "start_jst": "2026-12-28T00:12:00+09:00"
+}
