@@ -1,0 +1,34 @@
+{
+ "latency": 0.3,
+ "jitter": 0.2,
+ "t0": null,
+ "c8_sha": null,
+ "stop_min": 25,
+ "id": "Q3",
+ "kind": "予想の強制終了（3回）",
+ "seed": 9103,
+ "races": 24,
+ "venues": [
+  "06",
+  "05"
+ ],
+ "first_min": 8,
+ "gap_min": 1,
+ "events": [
+  [
+   5,
+   "predkill",
+   ""
+  ],
+  [
+   12,
+   "predkill",
+   ""
+  ],
+  [
+   18,
+   "predkill",
+   ""
+  ]
+ ]
+}

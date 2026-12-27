@@ -1,0 +1,17 @@
+{
+ "latency": 0.3,
+ "jitter": 0.2,
+ "t0": null,
+ "c8_sha": null,
+ "stop_min": 25,
+ "id": "Q1",
+ "kind": "通常（5分ごとの保存）",
+ "seed": 9101,
+ "races": 12,
+ "venues": [
+  "06"
+ ],
+ "first_min": 8,
+ "gap_min": 2,
+ "events": []
+}

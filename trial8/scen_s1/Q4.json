@@ -1,0 +1,19 @@
+{
+ "latency": 0.6,
+ "jitter": 0.3,
+ "t0": null,
+ "c8_sha": null,
+ "stop_min": 25,
+ "id": "Q4",
+ "kind": "混雑（3場36R・遅い応答）",
+ "seed": 9104,
+ "races": 36,
+ "venues": [
+  "06",
+  "05",
+  "09"
+ ],
+ "first_min": 8,
+ "gap_min": 1,
+ "events": []
+}
