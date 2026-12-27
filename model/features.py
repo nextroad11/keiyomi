@@ -62,7 +62,7 @@ def runners_frame(races: list[dict]) -> pd.DataFrame:
                 "rid": r["id"], "date": r["date"], "jcd": r["jcd"], "surface": surf, "distance": r.get("distance"),
                 "going": r.get("going"), "cls": class_level(r.get("cls"), r.get("name")), "n": n,
                 "no": x["no"], "waku": x.get("waku"), "hid": x.get("hid"), "jockey": (x.get("jockey") or "").lstrip("▲△☆★◇ "),
-                "pos": x.get("pos"), "time": secs(x.get("time")), "f3": x.get("f3"),
+                "pos": x.get("pos"), "pos_text": x.get("pos_text"), "time": secs(x.get("time")), "f3": x.get("f3"),
                 "corner1": _first_corner(x.get("corner")), "body": x.get("body"), "body_diff": x.get("body_diff"),
                 "weight": x.get("weight"), "sex": sa[:1] or None, "age": _int(sa[1:]),
                 "pop": x.get("pop"), "odds": o.get("win"), "pmin": o.get("pmin"),
