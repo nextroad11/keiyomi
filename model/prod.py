@@ -197,7 +197,7 @@ def pair_picks(sa, sm, nos, waku, win_odds: dict, place_odds: dict, pairs: dict)
 
 
 # ---------- 金額の決め方（本番の賭け方。REPORT.md 第6回） ----------
-# 1点の金額＝ケリー基準×0.25（基準の元手100万円）、100円単位・最低100円。1レース30,000円まで。
+# 1点の金額＝ケリー基準×0.25（基準の元手100万円）、100円単位。100円に届かない組は見送り（Step 2 の案）。1レース30,000円まで。
 # 1日50,000円まで。その日すでに決めた買い目の見込み利益が6,000円を超えたら「勝負日」として1日100,000円まで。
 KELLY, BANK, RACE_CAP, DAY_CAP, BIG_CAP, BIG_EV = 0.25, 1_000_000, 30000, 50000, 100000, 6000
 # 金額の倍率（config/bet.json の scale。1/10 なら 0.1）。上限も一緒に縮める。1点の最低は100円のまま
@@ -255,7 +255,8 @@ def stakes(entries: list[dict], room: int) -> list[int]:
     for e in entries:
         p, o = e["p"], e["o"]
         f = max(0.0, (p * o - 1) / (o - 1)) * KELLY if o > 1 else 0
-        st.append(max(100, int(round(BANK * f / 100)) * 100))
+        v = int(round(BANK * f / 100)) * 100
+        st.append(v if v >= 100 else 0)   # ケリー基準の金額が100円に届かない組は見送り（以前は100円に切り上げていた）
     cap = min(RACE_CAP, max(0, room))
     tot = sum(st)
     if tot > cap:

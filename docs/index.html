@@ -452,7 +452,7 @@ function renderRecord(){
     </tbody></table></div></div>`;
   const PT={honsen:{n:"本線（3連複・1点1,000円）",c:0,r:0,races:0,hit:0},ana:{n:"大穴（3連単・1点100円）",c:0,r:0,races:0,hit:0},trio_v5:{n:"比較：3連複 12/14までの条件（期待値1.0以上・1点100円）",c:0,r:0,races:0,hit:0}};
   rs.forEach(r=>Object.entries(r.pat||{}).forEach(([k,x])=>{ const o=PT[k]; if(!o||!x.cost) return; o.c+=x.cost; o.r+=x.ret||0; o.races++; if(x.ret) o.hit++; }));
-  html += `<div class="card"><h2>記録だけのパターン <span class="sub">11/28〜・本線は記録だけ（大穴は本番、1点100円の成績）</span></h2><div class="tw"><table><thead><tr><th>パターン</th><th class="r">レース</th><th class="r">的中</th><th class="r">投資</th><th class="r">回収率</th></tr></thead><tbody>
+  html += `<div class="card"><h2>記録だけのパターン <span class="sub">11/28〜・本線・大穴とも記録だけ（お金は付けない。設定の types に入っていない）</span></h2><div class="tw"><table><thead><tr><th>パターン</th><th class="r">レース</th><th class="r">的中</th><th class="r">投資</th><th class="r">回収率</th></tr></thead><tbody>
     ${Object.values(PT).map(o=>`<tr><td>${o.n}</td><td class="r num">${o.races}</td><td class="r num">${o.hit}</td><td class="r num">${yen(o.c)}</td><td class="r num ${o.c&&o.r>=o.c?"pos":"neg"}">${o.c?pct(o.r/o.c,1):"—"}</td></tr>`).join("")}
     </tbody></table></div><p class="note" style="margin-top:6px">本線：3連複でAIの確率6%以上・期待値1以上の組を上位3点。大穴：単勝20倍以上の馬を1着に置いた3連単で、期待値1以上の並びを確率の高い順に20点まで。比較：12/19から、今の条件（期待値1.1以上）と12/14までの条件（1.0以上）を並べて記録しています。<b>過去の検証の数字（本線161%・大穴240%など）は、検証の作り方に誤りが見つかったため無効です（再検証中）。</b></p></div>`;
   html += `<div class="card" id="virt-card"><h2>全レースの仮想予想 <span class="sub">買い・見送りに関係なく記録（11/28〜）</span></h2><p class="muted" style="margin:0">読み込み中…</p></div>`;

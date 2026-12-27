@@ -180,7 +180,9 @@ def predict_race(rid, r, rows, ex_snaps, model):
     out["fav"] = fav
     out["favout"] = round(float(1 - top3[nos.index(fav)]), 4)
     ex = latest(ex_snaps)
-    if ex and sorted(ex["nos"]) == sorted(ex["nos"]):
+    # 3連系オッズの写しに、今の出走馬が全部入っているときだけ使う（取消の後の写しに取消の馬が残っているのはよい。
+    # 以前は sorted(ex["nos"]) == sorted(ex["nos"]) で常に真になり、出走馬の欠けた写しでもオッズ0のまま買い目を出していた）
+    if ex and set(nos) <= set(int(x) for x in ex["nos"]):
         enos = sorted(ex["nos"])
         tri = odds_codec.unpack(enos, ex["tri"], True); trio = odds_codec.unpack(enos, ex["trio"], False)
         # 取消の馬を除いた並びに合わせる
