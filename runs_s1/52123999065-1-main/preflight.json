@@ -1,0 +1,61 @@
+{
+ "scen": "Q3-1.json",
+ "t0": 1798384320.0,
+ "code": "/home/runner/work/keiyomi/keiyomi/code",
+ "checks": [
+  {
+   "name": "開始が 08:30〜14:30（日本時間）（手元の試験：外れても止めない）",
+   "ok": true,
+   "detail": "2026-12-28T00:12:00+09:00"
+  },
+  {
+   "name": "終わりが同じ日の 17:00 より前（手元の試験：17:00 は外れても止めない）",
+   "ok": true,
+   "detail": "2026-12-28T00:37:00+09:00"
+  },
+  {
+   "name": "レースの予定が日付をまたがない",
+   "ok": true,
+   "detail": "00:20〜00:43"
+  },
+  {
+   "name": "期待するレース数",
+   "ok": true,
+   "detail": "24 / 24"
+  },
+  {
+   "name": "全出走表がある（架空の出走表の数 ≥ レース数）",
+   "ok": true,
+   "detail": "40 件"
+  },
+  {
+   "name": "偽のサイトのハッシュを記録",
+   "ok": true,
+   "detail": "aaf1a8a208dbb6725c9db1f693db2d05cd7d0ed5bb733f47afef26454347c9b4"
+  },
+  {
+   "name": "乱数の種がある",
+   "ok": true,
+   "detail": "9103"
+  },
+  {
+   "name": "架空データの印（README_SYNTHETIC.md）",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "python から外へ届かない（届かない代理）",
+   "ok": true,
+   "detail": "届かない URLError"
+  },
+  {
+   "name": "jra の通信が偽のサイトに替わる",
+   "ok": true,
+   "detail": "FakeSession"
+  }
+ ],
+ "allow_anytime": true,
+ "site_sha256": "aaf1a8a208dbb6725c9db1f693db2d05cd7d0ed5bb733f47afef26454347c9b4",
+ "seed": 9103,
+ "ok": true
+}
