@@ -48,4 +48,29 @@ ok(np.abs(w_strong - T.BW_W0).max() < 1e-3 and np.abs(w_weak - T.BW_W0).max() > 
 st = prod.stakes([{"p": 0.0101, "o": 100.0}, {"p": 0.2, "o": 10.0}], room=50000)
 f = (0.0101 * 100 - 1) / 99 * prod.KELLY * prod.BANK
 ok(f < 50 and st[0] == 0 and st[1] >= 100, f"ケリーの金額 {f:.0f}円の組は0円（見送り）、十分な組は100円以上")
+# 7 指数の基準タイムに未来のレースが混ざらない：後のレースを足しても、前のレースの指数は変わらない
+def mk(day, rid, t):
+    return {"id": rid, "date": day, "jcd": "05", "distance": 1600, "surface": "芝",
+            "runners": [{"no": i, "pos": i, "time": f"1:3{i}.{t}", "f3": 34.0 + i * 0.1, "hid": f"h{i}{rid}"} for i in range(1, 9)]}
+early = [mk(f"2020{m:02d}05", f"E{m}", 1) for m in range(1, 13)] * 1
+early = [dict(r, id=f"{r['id']}_{k}") for k in range(4) for r in early]   # 1年に48レース
+late = [mk("20210705", f"L{k}", 9) for k in range(40)]
+fa = F.add_figures(F.runners_frame(early), "20211231"); fb = F.add_figures(F.runners_frame(early + late), "20211231")
+a = fa.set_index(["rid", "no"])["fig"]; b = fb.set_index(["rid", "no"])["fig"].loc[a.index]
+ok(np.allclose(a.fillna(99), b.fillna(99)), "後の時期のレースを足しても、前のレースの指数は変わらない（基準タイムは前の四半期まで）")
+ok(fa[fa.date < "20200401"]["fig"].isna().all(), "最初の四半期は、それより前のレースが無いので指数が無い（未来から作らない）")
+
+# 8 取消・除外は過去走・騎乗に数えない
+r0 = {"id": "P", "date": "20200105", "jcd": "06", "distance": 1200, "surface": "ダ", "runners": [
+    {"no": 1, "pos": 1, "hid": "hx", "jockey": "J1"}, {"no": 2, "pos": None, "pos_text": "取消", "hid": "hy", "jockey": "J2"}]}
+r1 = {"id": "Q", "date": "20200201", "jcd": "06", "distance": 1200, "surface": "ダ", "runners": [
+    {"no": 1, "pos": 1, "hid": "hy", "jockey": "J2"}, {"no": 2, "pos": 2, "hid": "hx", "jockey": "J1"}]}
+h = F.add_history(F.add_figures(F.runners_frame([r0, r1]), "20201231")).set_index(["rid", "hid"])
+ok(h.loc[("Q", "hy"), "runs"] == 0 and h.loc[("Q", "hx"), "runs"] == 1, "取消の馬は過去走に数えない（出走した馬は1走と数える）")
+
+# 9 学習と予想で、レース内の標準化が同じ（取消を外した後の馬だけで標準化）
+g = pd.DataFrame({"rid": ["R"] * 4, "odds": [2.0, 4.0, 8.0, 16.0], "runs": [1, 2, 3, 4], "sex": ["牡"] * 4,
+                  **{c: [1.0, 2.0, 3.0, 5.0] for c in F.FEATURES if c not in ("runs_log", "female")}})
+tz = F.finalize(g); pz = prod.zscore_race(g)
+ok(all(np.allclose(tz["z_" + c], pz["z_" + c]) for c in F.FEATURES), "学習の標準化（finalize）と予想の標準化（zscore_race）が同じ値")
 print("結果：全項目合格")

@@ -124,13 +124,13 @@ def main():
     df = F.runners_frame(races)
     df = F.add_figures(df, last)
     df = F.add_history(df)
-    df = F.finalize(df)
     # 競走中止・失格の馬も出走していたので、市場の確率・特徴・Plackett-Luce の分母に残す（以前は pos のある馬だけに絞っていた）。
     # 取消・除外（出走していない）と、記録どうしが食い違うレースは外す
     bad = conflict_rids(races)
     df = df[(df.surface != "障害") & df.odds.notna() & ~df.pos_text.isin(SCRATCH) & ~df.rid.isin(bad)].copy().reset_index(drop=True)
     print(f"記録が食い違うので外したレース {len(bad)}、競走中止・失格で残した馬 {int(df.pos.isna().sum())}", flush=True)
-    inv = 1 / df.odds; df["p_mkt"] = inv / inv.groupby(df.rid).transform("sum"); df["logp_mkt"] = np.log(df.p_mkt)
+    # レース内の標準化は、外した後の馬だけで行う（予想の prod.zscore_race と同じ順番：Step 2。以前は取消・除外を含めて標準化してから外していた）
+    df = F.finalize(df)
     tr = df[df.date >= START]
     W3, WM, ST = fit_win(tr)
     print("勝ち馬モデル 学習", tr.rid.nunique(), "レース", flush=True)

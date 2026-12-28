@@ -86,15 +86,25 @@ def _int(s):
         return None
 
 
+def _quarter(d: str) -> str:
+    return d[:4] + str((int(d[4:6]) - 1) // 3 * 3 + 1).zfill(2) + "01"
+
+
 def add_figures(df: pd.DataFrame, train_end: str) -> pd.DataFrame:
-    """走破タイム指数・上がり指数（レース後に分かる値。次のレースからの特徴量に使う）。"""
+    """走破タイム指数・上がり指数（レース後に分かる値。次のレースからの特徴量に使う）。
+    基準タイムは四半期ごとに、その四半期より前（かつ train_end まで）のレースだけで作る（Step 2：以前は train_end までの全部で1回作り、
+    学習期間の中の古いレースの指数に、後のレースのタイムが混ざっていた）。"""
     df = df.copy()
     ok = df["pos"].notna() & df["time"].notna() & (df["surface"] != "障害")
-    tr = df[ok & (df["date"] <= train_end)]
     key = ["jcd", "surface", "distance"]
-    std_t = tr.groupby(key)["time"].agg(["median", "std", "count"]).rename(columns={"median": "t_mu", "std": "t_sd", "count": "t_n"})
-    std_f = tr[tr["f3"].notna()].groupby(key)["f3"].agg(["median", "std"]).rename(columns={"median": "f_mu", "std": "f_sd"})
-    df = df.join(std_t, on=key).join(std_f, on=key)
+    q = df["date"].map(_quarter)
+    parts = []
+    for q0, idx in df.groupby(q).groups.items():
+        tr = df[ok & (df["date"] < q0) & (df["date"] <= train_end)]
+        std_t = tr.groupby(key)["time"].agg(["median", "std", "count"]).rename(columns={"median": "t_mu", "std": "t_sd", "count": "t_n"})
+        std_f = tr[tr["f3"].notna()].groupby(key)["f3"].agg(["median", "std"]).rename(columns={"median": "f_mu", "std": "f_sd"})
+        parts.append(df.loc[idx, key].join(std_t, on=key).join(std_f, on=key)[["t_mu", "t_sd", "t_n", "f_mu", "f_sd"]])
+    df = df.join(pd.concat(parts)) if parts else df.assign(t_mu=np.nan, t_sd=np.nan, t_n=np.nan, f_mu=np.nan, f_sd=np.nan)
     df.loc[df["t_n"].fillna(0) < 30, ["t_mu", "t_sd", "f_mu", "f_sd"]] = np.nan  # 少なすぎるコースは使わない
     df["t_z"] = (df["time"] - df["t_mu"]) / df["t_sd"]
     df["f_z"] = (df["f3"] - df["f_mu"]) / df["f_sd"]
@@ -111,6 +121,9 @@ def add_figures(df: pd.DataFrame, train_end: str) -> pd.DataFrame:
     df["fig"] = df["fig"].clip(-5, 5)
     df["f3fig"] = df["f3fig"].clip(-5, 5)
     return df
+
+
+SCRATCH = ("取消", "除外")
 
 
 def add_history(df: pd.DataFrame) -> pd.DataFrame:
@@ -156,8 +169,10 @@ def add_history(df: pd.DataFrame) -> pd.DataFrame:
                 "jk_rate": (jw + 5 * 0.07) / (jn + 5),
                 "jk_n": math.log1p(jn),
             })
-        # その日のレースが終わってから履歴に足す
+        # その日のレースが終わってから履歴に足す（取消・除外の馬は出走していないので、過去走にも騎乗にも数えない：Step 2）
         for i, x in g.iterrows():
+            if x.get("pos_text") in SCRATCH:
+                continue
             if x["hid"]:
                 posrel = (x["pos"] - 1) / max(1, x["n"] - 1) if x["pos"] == x["pos"] and x["pos"] is not None else None
                 c1rel = (x["corner1"] - 1) / max(1, x["n"] - 1) if x["corner1"] == x["corner1"] and x["corner1"] is not None else None
